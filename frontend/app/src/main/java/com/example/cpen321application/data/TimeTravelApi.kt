@@ -22,6 +22,9 @@ interface TimeTravelApi {
     @GET("api/activities")
     suspend fun activities(@Query("city") city: String, @Query("interest") interest: String?): ActivitiesResponse
 
+    @GET("api/activities/search")
+    suspend fun searchActivities(@Query("city") city: String, @Query("query") query: String): ActivitiesResponse
+
     @POST("api/activities/{activityId}/reviews")
     suspend fun reviewActivity(@Path("activityId") activityId: String, @Body body: ReviewRequest): ReviewResponse
 

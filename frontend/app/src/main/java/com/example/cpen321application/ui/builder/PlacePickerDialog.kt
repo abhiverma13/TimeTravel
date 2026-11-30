@@ -15,14 +15,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.cpen321application.data.MIN_PLACE_SEARCH_LENGTH
 import com.example.cpen321application.data.TravelActivity
 import com.example.cpen321application.ui.common.ErrorNote
 import com.example.cpen321application.ui.common.Neo
@@ -43,15 +40,19 @@ import com.example.cpen321application.ui.theme.Sky
 
 private const val PICKER_MAX_HEIGHT_DP = 360
 
-/** Lists the destination's places, with a search box; each place can be marked must-see or avoided. */
+/**
+ * Lists the destination's places with a search box; each place can be marked must-see or avoided. Typing filters the
+ * places already listed at once; for 3 characters or more, the live search's places replace them when it answers.
+ */
 @Composable
 fun PlacePickerDialog(
     picker: PlacePickerState,
     choices: Map<String, PlaceChoice>,
+    onQueryChange: (String) -> Unit,
     onChoose: (String, PlaceChoice) -> Unit,
     onDone: () -> Unit,
 ) {
-    var query by remember { mutableStateOf("") }
+    val query = picker.query.trim()
     NeoDialog(
         title = "Must-see and avoid",
         onDismissRequest = onDone,
@@ -59,21 +60,22 @@ fun PlacePickerDialog(
         buttons = { NeoButton("Done", onClick = onDone, compact = true, modifier = Modifier.testTag(TestTags.PLACE_PICKER_DONE)) },
     ) {
         TextField(
-            value = query,
-            onValueChange = { query = it },
+            value = picker.query,
+            onValueChange = onQueryChange,
             label = { Text("Search places") },
             singleLine = true,
             shape = Neo.FieldShape,
             colors = neoFieldColors(),
-            modifier = Modifier.fillMaxWidth().neoField(),
+            modifier = Modifier.fillMaxWidth().neoField().testTag(TestTags.PLACE_PICKER_SEARCH),
         )
+        val places = picker.found ?: picker.places.filter { it.name.contains(query, ignoreCase = true) }
+        val searching = query.length >= MIN_PLACE_SEARCH_LENGTH && picker.found == null
         when {
-            picker.loading -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { NeoLoader() }
+            picker.loading || (searching && places.isEmpty()) -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { NeoLoader() }
             picker.error != null -> ErrorNote(picker.error)
             else -> {
-                val places = picker.places.filter { it.name.contains(query.trim(), ignoreCase = true) }
                 if (places.isEmpty()) {
-                    Text("No places match \"${query.trim()}\".", style = MaterialTheme.typography.bodySmall, color = InkSoft)
+                    Text("No places match \"$query\".", style = MaterialTheme.typography.bodySmall, color = InkSoft)
                 }
                 LazyColumn(modifier = Modifier.heightIn(max = PICKER_MAX_HEIGHT_DP.dp)) {
                     items(places, key = { it.id }) { place -> PlaceRow(place, choices[place.id] ?: PlaceChoice.NEUTRAL, onChoose) }

@@ -4,12 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cpen321application.data.AdjustRequest
 import com.example.cpen321application.data.GeoPoint
+import com.example.cpen321application.data.MIN_PLACE_SEARCH_LENGTH
+import com.example.cpen321application.data.PLACE_SEARCH_DELAY_MS
 import com.example.cpen321application.data.Trip
 import com.example.cpen321application.data.TripSummary
 import com.example.cpen321application.data.ReviewListItem
 import com.example.cpen321application.data.ReviewTags
 import com.example.cpen321application.data.TimeTravelRepository
 import com.example.cpen321application.data.TravelActivity
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +40,9 @@ data class ExploreUiState(
     val searchedCity: String? = null,
     val activities: List<TravelActivity> = emptyList(),
     val error: String? = null,
+    /** A place search inside the city on screen, and its places (null until the live search answers). */
+    val placeQuery: String = "",
+    val placeResults: List<TravelActivity>? = null,
     /** The activity whose rating dialog is open. */
     val rating: TravelActivity? = null,
     val submittingReview: Boolean = false,
@@ -53,6 +60,7 @@ data class ExploreUiState(
 class ExploreViewModel(private val repository: TimeTravelRepository, initialCity: String) : ViewModel() {
     private val mutableState = MutableStateFlow(ExploreUiState(city = initialCity))
     val state: StateFlow<ExploreUiState> = mutableState.asStateFlow()
+    private var placeSearch: Job? = null
 
     fun onCityChange(city: String) {
         mutableState.update { it.copy(city = city) }
@@ -71,7 +79,8 @@ class ExploreViewModel(private val repository: TimeTravelRepository, initialCity
             mutableState.update { it.copy(error = "Enter a city to explore.") }
             return
         }
-        mutableState.update { it.copy(loading = true, error = null) }
+        placeSearch?.cancel()
+        mutableState.update { it.copy(loading = true, error = null, placeQuery = "", placeResults = null) }
         viewModelScope.launch {
             repository.activities(city, state.value.interest).fold(
                 onSuccess = { activities ->
@@ -80,6 +89,24 @@ class ExploreViewModel(private val repository: TimeTravelRepository, initialCity
                 onFailure = { error ->
                     mutableState.update { it.copy(loading = false, error = error.message, activities = emptyList()) }
                 },
+            )
+        }
+    }
+
+    /** Searches the city on screen live, after a pause in typing, once the text has 3 characters or more. */
+    fun onPlaceQueryChange(query: String) {
+        mutableState.update { it.copy(placeQuery = query, placeResults = null) }
+        placeSearch?.cancel()
+        val text = query.trim()
+        val city = state.value.searchedCity
+        if (text.length < MIN_PLACE_SEARCH_LENGTH || city == null) {
+            return
+        }
+        placeSearch = viewModelScope.launch {
+            delay(PLACE_SEARCH_DELAY_MS)
+            repository.searchActivities(city, text).fold(
+                onSuccess = { found -> mutableState.update { if (it.placeQuery.trim() == text) it.copy(placeResults = found) else it } },
+                onFailure = { error -> mutableState.update { it.copy(error = error.message) } },
             )
         }
     }
@@ -110,6 +137,7 @@ class ExploreViewModel(private val repository: TimeTravelRepository, initialCity
                             submittingReview = false,
                             rating = null,
                             activities = current.activities.map { if (it.id == updated.id) updated else it },
+                            placeResults = current.placeResults?.map { if (it.id == updated.id) updated else it },
                             confirmation = "Thanks! Your review of ${updated.name} was saved.$badge",
                         )
                     }

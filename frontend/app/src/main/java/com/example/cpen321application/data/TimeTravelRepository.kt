@@ -6,6 +6,12 @@ import kotlinx.coroutines.flow.Flow
 private const val HTTP_UNAUTHORIZED = 401
 private const val HTTP_NOT_FOUND = 404
 
+/** A place search this short is filtered on the phone; longer ones also ask Google Places through the back-end. */
+const val MIN_PLACE_SEARCH_LENGTH = 3
+
+/** How long typing must pause before a place search is sent, so one search goes out per word, not per letter. */
+const val PLACE_SEARCH_DELAY_MS = 400L
+
 /** The app's single entry point to the back-end and the stored session. */
 class TimeTravelRepository(
     private val api: TimeTravelApi,
@@ -56,6 +62,10 @@ class TimeTravelRepository(
     /** A city's activities, best community score first; `interest` narrows them to one tag. */
     suspend fun activities(city: String, interest: String?): Result<List<TravelActivity>> =
         apiCall { api.activities(city, interest) }.map { response -> response.activities }
+
+    /** Live place search: the city's places whose name contains `query`, with what Google Places finds for it. */
+    suspend fun searchActivities(city: String, query: String): Result<List<TravelActivity>> =
+        apiCall { api.searchActivities(city, query) }.map { response -> response.activities }
 
     /**
      * Saves the traveller's rating and tags, with where they are (if known) so a visit can be verified. Returns the review

@@ -3,10 +3,14 @@ package com.example.cpen321application.ui.builder
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cpen321application.data.GenerateTripRequest
+import com.example.cpen321application.data.MIN_PLACE_SEARCH_LENGTH
+import com.example.cpen321application.data.PLACE_SEARCH_DELAY_MS
 import com.example.cpen321application.data.TimeTravelRepository
 import com.example.cpen321application.data.TravelActivity
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,8 +26,17 @@ val PACES = listOf("relaxed" to "Relaxed", "moderate" to "Moderate", "packed" to
 /** The group a trip is planned for. */
 data class TripGroup(val id: String, val name: String)
 
-/** The must-see and avoid picker: the destination's places, while it is open. */
-data class PlacePickerState(val loading: Boolean = true, val places: List<TravelActivity> = emptyList(), val error: String? = null)
+/**
+ * The must-see and avoid picker, while it is open: the destination's places, the search text, and what the live search
+ * found for it (null until it answers).
+ */
+data class PlacePickerState(
+    val loading: Boolean = true,
+    val places: List<TravelActivity> = emptyList(),
+    val error: String? = null,
+    val query: String = "",
+    val found: List<TravelActivity>? = null,
+)
 
 data class TripBuilderUiState(
     val city: String,
@@ -65,6 +78,7 @@ class TripBuilderViewModel(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(TripBuilderUiState(city = homeCity, interests = profileInterests.toSet(), group = group))
     val state: StateFlow<TripBuilderUiState> = mutableState.asStateFlow()
+    private var placeSearch: Job? = null
 
     // Must-see and avoid choices are places in one city, so a new destination clears them.
     fun onCityChange(city: String) = mutableState.update { it.copy(city = city, error = null, placeChoices = emptyMap()) }
@@ -108,7 +122,30 @@ class TripBuilderViewModel(
         }
     }
 
-    fun closePlacePicker() = mutableState.update { it.copy(placePicker = null) }
+    /** Filters the picker as the traveller types; after a pause, a search of 3 characters or more also asks Google Places. */
+    fun onPlaceQueryChange(query: String) {
+        mutableState.update { it.copy(placePicker = it.placePicker?.copy(query = query, found = null)) }
+        placeSearch?.cancel()
+        val text = query.trim()
+        if (text.length < MIN_PLACE_SEARCH_LENGTH) {
+            return
+        }
+        val city = state.value.city.trim()
+        placeSearch = viewModelScope.launch {
+            delay(PLACE_SEARCH_DELAY_MS)
+            repository.searchActivities(city, text).onSuccess { found ->
+                mutableState.update { current ->
+                    val picker = current.placePicker
+                    if (picker == null || picker.query.trim() != text) current else current.copy(placePicker = picker.copy(found = found))
+                }
+            }
+        }
+    }
+
+    fun closePlacePicker() {
+        placeSearch?.cancel()
+        mutableState.update { it.copy(placePicker = null) }
+    }
 
     fun choosePlace(activityId: String, choice: PlaceChoice) = mutableState.update {
         val next = (it.placeChoices[activityId] ?: PlaceChoice.NEUTRAL).toggled(choice)

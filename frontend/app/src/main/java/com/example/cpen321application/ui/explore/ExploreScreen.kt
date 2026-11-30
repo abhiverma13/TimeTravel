@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.example.cpen321application.data.MIN_PLACE_SEARCH_LENGTH
 import com.example.cpen321application.data.TravelActivity
 import com.example.cpen321application.ui.common.CategoryTags
 import com.example.cpen321application.ui.common.EmptyNote
@@ -104,6 +105,7 @@ fun ExploreScreen(viewModel: ExploreViewModel) {
         ) {
             item { CitySearch(state.city, state.loading, viewModel::onCityChange, viewModel::search) }
             item { InterestFilter(state.interest, viewModel::onInterestSelected) }
+            state.searchedCity?.let { city -> item { PlaceSearch(city, state.placeQuery, viewModel::onPlaceQueryChange) } }
             exploreResults(state, CardActions(onRate = viewModel::startRating, onAdd = viewModel::startAddToTrip, onReviews = viewModel::openReviews))
         }
     }
@@ -150,6 +152,7 @@ private fun LazyListScope.exploreResults(state: ExploreUiState, actions: CardAct
         state.activities.isEmpty() -> item {
             EmptyNote("No activities found for ${state.searchedCity}.", modifier = inset, tag = TestTags.EXPLORE_EMPTY)
         }
+        state.placeQuery.trim().length >= MIN_PLACE_SEARCH_LENGTH -> placeResults(state, actions)
         else -> {
             item { SectionHeader("Best-rated in ${state.searchedCity}", Sky, modifier = inset.padding(top = 6.dp)) }
             items(state.activities, key = { it.id }) { activity ->
@@ -157,6 +160,39 @@ private fun LazyListScope.exploreResults(state: ExploreUiState, actions: CardAct
             }
         }
     }
+}
+
+// What the live place search found in the city, or a loader until it answers.
+private fun LazyListScope.placeResults(state: ExploreUiState, actions: CardActions) {
+    val inset = Modifier.padding(horizontal = Gutter)
+    val query = state.placeQuery.trim()
+    val found = state.placeResults
+    when {
+        found == null -> item {
+            Box(modifier = Modifier.fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.Center) { NeoLoader() }
+        }
+        found.isEmpty() -> item { EmptyNote("No places match \"$query\" in ${state.searchedCity}.", modifier = inset) }
+        else -> {
+            item {
+                SectionHeader("Places matching \"$query\"", Sky, modifier = inset.padding(top = 6.dp).testTag(TestTags.EXPLORE_PLACE_RESULTS))
+            }
+            items(found, key = { it.id }) { activity -> ActivityCard(activity = activity, actions = actions, modifier = inset) }
+        }
+    }
+}
+
+// Searches places by name inside the city on screen, live on Google Places once the text has 3 characters.
+@Composable
+private fun PlaceSearch(city: String, query: String, onQueryChange: (String) -> Unit) {
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        label = { Text("Search places in $city") },
+        singleLine = true,
+        shape = Neo.FieldShape,
+        colors = neoFieldColors(),
+        modifier = Modifier.padding(horizontal = Gutter).fillMaxWidth().neoField().testTag(TestTags.EXPLORE_PLACE_SEARCH),
+    )
 }
 
 @Composable
