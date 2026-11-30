@@ -12,6 +12,8 @@ import { createTravellerRouter } from './friends/travellerRoutes';
 import type { FriendService } from './friends/friendService';
 import { createGroupRouter } from './groups/groupRoutes';
 import type { GroupService } from './groups/groupService';
+import { createTripPhotoRouter } from './trips/tripPhotoRoutes';
+import { TripPhotoService } from './trips/tripPhotos';
 import { createTripRouter } from './trips/tripRoutes';
 import type { TripService } from './trips/tripService';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
@@ -46,6 +48,7 @@ export function createApp(dependencies: AppDependencies): Express {
   app.use('/api/users', createUserRouter(dependencies.authService));
   app.use('/api/activities', createActivityRouter(dependencies.authService, dependencies.activityService));
   app.use('/api/groups', createGroupRouter(dependencies.authService, dependencies.groupService));
+  app.use('/api/trips/:tripId/photos', createTripPhotoRouter(dependencies.authService, new TripPhotoService(dependencies.tripService)));
   app.use('/api/trips', createTripRouter(dependencies.authService, dependencies.tripService));
   app.use('/api/travellers', createTravellerRouter(dependencies.authService, dependencies.friendService));
   app.use('/api/friends', createFriendRouter(dependencies.authService, dependencies.friendService));

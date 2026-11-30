@@ -12,6 +12,7 @@ import { type SimulatedDay, simulateDay } from './engine/daySchedule';
 import { dayContext, paceSettings, planTrip } from './engine/planner';
 import type { Candidate, GeoPoint, Pace, PlanRequest, TransportMode, CalendarDay } from './engine/types';
 import { type CopiedFrom, type Lodging, type Trip, type TripDay, type TripDocument, TripModel } from './tripModel';
+import { TripPhotoModel } from './tripPhotoModel';
 import { ROUTED_CANDIDATES, type TravelTimeService } from './travelTimes';
 import { addDays, clockFromMinutes, minutesFromClock, tripDays } from './tripCalendar';
 import { type Budget, selectActivities } from './tripOptions';
@@ -396,6 +397,7 @@ export class TripService {
       throw new HttpError(403, 'Only the traveller who planned this trip can delete it');
     }
     await TripModel.deleteOne({ _id: trip._id });
+    await TripPhotoModel.deleteMany({ tripId: trip._id });
   }
 
   /** A frozen copy of a trip the traveller may see, for sharing it in a post. */

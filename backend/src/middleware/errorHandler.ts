@@ -14,6 +14,11 @@ export class HttpError extends Error {
   }
 }
 
+// A body over its route's size limit, as Express's body parsers report it.
+function isTooLargeError(error: unknown): boolean {
+  return error instanceof Error && 'type' in error && error.type === 'entity.too.large';
+}
+
 function isMalformedJsonError(error: unknown): boolean {
   return error instanceof SyntaxError && 'type' in error && error.type === 'entity.parse.failed';
 }
@@ -35,6 +40,10 @@ export function errorHandler(error: unknown, _request: Request, response: Respon
   if (error instanceof ZodError) {
     const details = error.issues.map((issue) => `${issue.path.join('.') || 'body'}: ${issue.message}`);
     response.status(400).json({ error: 'Invalid request', details });
+    return;
+  }
+  if (isTooLargeError(error)) {
+    response.status(413).json({ error: 'The request body is too large' });
     return;
   }
   if (isMalformedJsonError(error)) {
