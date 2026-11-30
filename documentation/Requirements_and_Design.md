@@ -37,6 +37,7 @@
 | 2026-11-17 | 3.6 | Retook the Trip screen: "Live" is now a small tag, and the planning time and candidate count are gone. |
 | 2026-11-29 | 3.1, 3.2, 3.4, 3.5, 3.6, 4.6 | After the final action items: Plan Trip is now Create Trip (the feature keeps its name, Trip planning); the Sign in feature is Authentication; a new Profile management feature holds Edit Profile and Set Account Privacy; finding travellers is a step of Add Friend rather than a use case; and no feature name joins two ideas (Activities, Groups, Trip map). |
 | 2026-11-29 | 4.1, 4.5, 4.6 | After the final action items asked for one-way dependencies, every arrow in the dependency diagram points one way, as the code does. A component that needs to hear about changes registers a listener with the one that makes them; the Activity Service is given the Trip Engine's visit check and the Group Service its group's trips; and live events have their own Live Event Service, so the services that publish them no longer depend on the Trip Sync Service. |
+| 2026-11-29 | 4.8 | Added how the trip-planning algorithm works, after the final action items asked how it prioritizes interests and manages time. |
 
 ---
 
@@ -605,3 +606,38 @@ The PlantUML sources are in [`res/`](res/).
     - **Implementation**: Each open trip screen keeps one Socket.io connection subscribed to the trip's room. A saved change is broadcast as `tripUpdated` with the full trip, so devices re-render without another request; suggestions are pushed the same way (`suggestionAdded`). An instrumented app test checks the last step too: a change made elsewhere is gone from the open trip screen within 2 seconds.
 3. [**Google Places cost**](#nfr3)
     - **Implementation**: The Activity Service records each city's fetch time (`citycatalogues.fetchedAt`) and serves the stored catalogue for 7 days, fetching only on a miss or after expiry and keeping the older copy if a refresh fails; after a failed refresh it serves that copy for an hour before asking Google again, so an outage does not turn every request into another round of searches. Generation reads candidates through `listActivities`, so only an entered lodging calls Places. The timer's venue-status lookups are bounded separately to once per venue every 6 hours (`activities.statusCheckedAt`).
+
+### **4.8. Trip-Planning Algorithm**
+
+The Trip Engine ([`backend/src/trips/engine/`](../backend/src/trips/engine/)) turns a trip's details into a day-by-day plan. Choosing and ordering stops to collect the most value without breaking opening hours or the day's hours is an Orienteering Problem with Time Windows, which is NP-hard, so the engine uses a fast heuristic that plans a 5-day trip in under 3 seconds (NFR 1).
+
+1. **What the trip may contain.** The city's activities within the trip's budget, minus the places the organizer avoids and, for a group trip, every member's vetoes.
+2. **How it prioritizes interests.** Each activity has a *community score*: a weighted average of the city's mean rating (worth 5 votes), Google's rating (worth up to 20 votes) and TimeTravel reviews, with verified reviews counting twice, so one 5-star review cannot outrank a well-reviewed landmark. The planner maximizes each activity's *utility*:
+    - For a traveller: the score times 1.5 if the activity matches one of their interests, and times 0.5 if it does not. With no interests chosen, the utility is the score.
+    - For a group: the multiplier grows from 0.5 to 1.5 with the share of members who picked the activity's best-matching interest.
+    - A must-see place gets 1000 more, so it always comes first.
+3. **Pruning.** Places more than 25 km from the lodging (unless must-see) and places never open long enough during the trip's hours are dropped. The 40 with the highest utility are kept, which keeps the search fast.
+4. **How it manages time.** Every day starts and ends at the lodging, within the day's hours; the first day starts at the arrival time and the last ends by the departure time. A day is checked by walking its route in order:
+    - Each stop is reached after the travel time from the previous place (from Google Routes between the lodging and the 12 best places, estimated from distance otherwise), plus the pace's buffer before every stop after the first (relaxed 30 minutes, moderate 15, packed 5).
+    - The stop starts once the place is open, on the next quarter hour, unless waiting for the quarter hour would miss its closing time. A route is rejected if any visit misses its opening hours or the traveller cannot be back at the lodging before the day ends.
+5. **Building each day.**
+    - *Greedy insertion*: repeatedly add the stop, at the position in the route, with the best value per minute, utility / (visit length + extra travel)<sup>e</sup>, until the pace's limit (3, 5 or 7 stops) is reached or nothing else fits.
+    - *Local search*, for up to 200 ms per day: reorder the stops (reverse a stretch, or move one stop) to get back to the lodging sooner, or swap a stop for an unscheduled one of higher utility; after each change, greedy insertion fills the freed time. It stops when no change helps.
+    - The day is built three times, with e = 1, 0.5 and 0 (from value per minute to raw value), and the version with the most utility, then the least travel, is kept. A place used on one day is not used again in the trip.
+
+```
+planTrip(activities, request):
+    ranked = prune(activities, request)                  // within 25 km, open during the trip, top 40 by utility
+    used = {}
+    for each day of the trip:
+        pool = ranked without used
+        best = none
+        for e in [1, 0.5, 0]:
+            day = greedyFill(empty day, pool, e)         // best utility / (visit + extra travel)^e, up to the pace's limit
+            day = localSearch(day, pool, 200 ms / 3)     // reorder or swap, refill the freed time, while it helps
+            best = better of best and day                // more utility, then less travel
+        used = used + best's stops
+    return the days
+```
+
+Adjusting a trip (removing, moving or adding a stop, re-planning a day, or accepting a suggestion) reuses steps 4 and 5 for that day only, keeping locked and already started stops where they are.
