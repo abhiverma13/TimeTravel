@@ -37,6 +37,7 @@
 | 2026-11-29 | 2.1.1, 3.2 | Added the tests of `GET /api/activities/search`, the live place search, including that a repeated search does not call Google Places again for 7 days (NFR 3). |
 | 2026-11-29 | 4.1, 4.2 | Added `BrowseSearchActivitiesTest`, so the end-to-end tests cover every use case of the Activities feature (Browse & Search Activities, with the live place search, and Rate & Review Activity), after the final action items; the Rate & Review log is from a new run. |
 | 2026-11-29 | 4.1, 4.2 | Added `AddPlaceToTripTest` and `DeleteTripTest`, so the end-to-end tests cover every use case of the Trip planning feature (Create Trip, Add Place to Trip, Delete Trip), after the final action items. |
+| 2026-11-29 | 4.1, 4.2 | Added `CreateGroupTest`, `JoinGroupTest`, `SetGroupPreferencesTest` and `LeaveGroupTest`, and how User B takes part in the two-user tests, after the final action items asked for end-to-end tests of every use case of the Groups feature. |
 
 ---
 
@@ -252,6 +253,14 @@ The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../fronte
 
 **How to run them**: start the back-end and the emulator, run `./scripts/run-frontend-e2e-tests.sh` (or `.\scripts\run-frontend-e2e-tests.ps1` on Windows) from the repository root, sign in when prompted, and press Enter. The script runs `:app:connectedDebugAndroidTest` for every class in `e2e`. To run one test, use Android Studio or, with both APKs installed, `adb shell am instrument -w -e class com.example.cpen321application.e2e.<TestClass> com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner`, which captured the logs below (Pixel 9 emulator, Android 16).
 
+**User B.** Join Group and Leave Group need a group another traveller owns, and Remove Member needs another traveller to join. As the course allows for two-user use cases, the tests act as User A, and User B's steps are done by hand:
+
+1. On a second phone or emulator, sign in to TimeTravel with another Google account (User B).
+2. In Groups, tap "Create a group", name it (for example "Crew B"), and note its invite code.
+3. Run the tests with that code: `USER_B_INVITE_CODE=<code> ./scripts/run-frontend-e2e-tests.sh` (in PowerShell, `$env:USER_B_INVITE_CODE = '<code>'` before `.\scripts\run-frontend-e2e-tests.ps1`), or add `-e userBInviteCode <code>` to `adb shell am instrument`.
+
+Without the code, the tests that need User B are skipped; the others run as usual.
+
 ### 4.2. Tests
 
 - **Use Case: Create Trip** ([formal specification](Requirements_and_Design.md#uc3)): [`CreateTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/CreateTripTest.kt)
@@ -413,6 +422,109 @@ The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../fronte
     Time: 14.58
 
     OK (1 test)
+    ```
+
+- **Use Case: Create Group** (use case 10 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`CreateGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/CreateGroupTest.kt)
+
+  Two tests: `createsAGroupWithAnInviteCode` (1 to 4) and `refusesAGroupWithoutAName` (2a). The first deletes its group at the end.
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | 1. On the Groups tab, the organizer taps "Create a group". | Click `tabGroups`, then `groupsCreateButton`. |
+    | 2. The app asks for the group's name. | (The dialog's `groupNameField` is shown.) |
+    | 2a. The name is empty. | Click `groupDialogConfirm` with the name empty. |
+    | 2a1. The app shows "Give your group a name." and creates nothing. | Wait until `groupDialogError` is displayed. Check "Give your group a name." is displayed. Click "Cancel". |
+    | 3. The organizer enters a name and taps Create. | Type "Crew &lt;number&gt;" into `groupNameField`. Click `groupDialogConfirm`. |
+    | 4. The system creates the group with a unique 6-character invite code, and the app opens its page. | Wait until `groupInviteCode` is displayed. Check the name is displayed, the code is 6 letters or digits, and one `groupMember` is listed. |
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.CreateGroupTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    11-29 22:03:12.091 I TestRunner: run started: 2 tests
+    11-29 22:03:19.782 I TestRunner: finished: refusesAGroupWithoutAName(com.example.cpen321application.e2e.CreateGroupTest)
+    11-29 22:03:25.759 I TestRunner: finished: createsAGroupWithAnInviteCode(com.example.cpen321application.e2e.CreateGroupTest)
+    11-29 22:03:25.770 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
+    ```
+
+- **Use Case: Join Group** (use case 11 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`JoinGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/JoinGroupTest.kt)
+
+  Three tests: `joinsAGroupWithItsCode` (1 to 3, with User B), `refusesAShortCode` (2a) and `refusesAnUnknownCode` (3a). The first leaves the group again at the end.
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | 1. On the Groups tab, the traveller taps "Join with a code". | Click `tabGroups`, then `groupsJoinButton`. |
+    | 2. The traveller enters the invite code a friend shared and taps Join. | Type User B's invite code into `groupCodeField`. Click `groupDialogConfirm`. |
+    | 2a. The code is not 6 characters. | Type "ABC" into `groupCodeField`. Click `groupDialogConfirm`. |
+    | 2a1. The app shows "Invite codes are 6 characters." | Wait until `groupDialogError` is displayed. Check "Invite codes are 6 characters." is displayed. Click "Cancel". |
+    | 3. The system adds the traveller to the group, and the app opens its page. | Wait until `groupInviteCode` is displayed. Check it shows User B's code, at least two `groupMember` rows are listed, and `groupLeaveButton` exists. |
+    | 3a. No group has the code. | Type "QQQQQQ" into `groupCodeField`. Click `groupDialogConfirm`. |
+    | 3a1. The app shows "No group has that invite code". | Wait until `groupDialogError` is displayed. Check "No group has that invite code" is displayed. Click "Cancel". |
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.JoinGroupTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    11-29 22:05:59.490 I TestRunner: run started: 3 tests
+    11-29 22:06:08.719 I TestRunner: finished: refusesAShortCode(com.example.cpen321application.e2e.JoinGroupTest)
+    11-29 22:06:15.064 I TestRunner: finished: joinsAGroupWithItsCode(com.example.cpen321application.e2e.JoinGroupTest)
+    11-29 22:06:19.355 I TestRunner: finished: refusesAnUnknownCode(com.example.cpen321application.e2e.JoinGroupTest)
+    11-29 22:06:19.363 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
+    ```
+
+- **Use Case: Set Group Preferences** (use case 12 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`SetGroupPreferencesTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/SetGroupPreferencesTest.kt)
+
+  Two tests, each on a group it creates and deletes at the end: `savesInterestsForTheGroup` (1 and 2) and `vetoesAStopAndClearsTheVetoes` (3 to 5).
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | 1. On the group's page, the member chooses their interests for the group and taps "Save interests". | Create a group. Click the "Museums" chip. Click `groupSaveInterests`. |
+    | 2. The system saves them for the group's trips, and the app confirms. | Wait until "Interests saved for this group." is displayed. |
+    | 3. In one of the group's trips, the member opens a stop's options and taps "Veto for this group". | On a new group, check "You haven't vetoed anything. Veto a stop from any group trip." is displayed. Click `groupCreateTrip` and plan a one-day Vancouver trip 35 days ahead. Click the first `stopActionsButton`, then `stopActionVeto`. |
+    | 4. The system records the veto, so the group's next plans leave the place out, and the app confirms. | Wait until "&lt;place&gt;: this group's next plans leave it out" is displayed. |
+    | 5. Back on the group's page, the member sees their vetoes and can clear them. | Press back. Wait until "You vetoed 1 place." is displayed. Click "Clear vetoes". Wait until "Vetoes cleared." is displayed, and check "You haven't vetoed anything. Veto a stop from any group trip." is displayed. |
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.SetGroupPreferencesTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    11-29 22:06:22.896 I TestRunner: run started: 2 tests
+    11-29 22:06:40.086 I TestRunner: finished: vetoesAStopAndClearsTheVetoes(com.example.cpen321application.e2e.SetGroupPreferencesTest)
+    11-29 22:06:45.390 I TestRunner: finished: savesInterestsForTheGroup(com.example.cpen321application.e2e.SetGroupPreferencesTest)
+    11-29 22:06:45.417 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
+    ```
+
+- **Use Case: Leave Group** (use case 13 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`LeaveGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/LeaveGroupTest.kt)
+
+  Two tests, each in User B's group: `leavesAGroup` (1 to 4) and `cancelKeepsTheMembership` (2a). The second leaves the group at the end.
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | 1. On the page of a group they joined, the member taps "Leave group". | Join User B's group. (In `leavesAGroup`, first count the group cards on the Groups tab, then open the group again.) Click `groupLeaveButton`. |
+    | 2. The app asks "Leave this group?". | Wait until "Leave this group?" is displayed. |
+    | 2a. The member taps Cancel. | Click "Cancel". |
+    | 2a1. The dialog closes and the member stays in the group. | Wait until "Leave this group?" is gone. Check `groupLeaveButton` exists. |
+    | 3. The member taps Leave. | Click `confirmButton`. |
+    | 4. The system removes them, so they lose the group's trips at once, and the app returns to the Groups tab without the group. | Wait until `groupsCreateButton` is displayed. Check there is one `groupCard` fewer than before. |
+
+    The group's owner cannot leave (the back-end refuses with 409); their page shows "Delete group" instead, which Delete Group tests.
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.LeaveGroupTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    11-29 22:06:48.163 I TestRunner: run started: 2 tests
+    11-29 22:06:59.054 I TestRunner: finished: cancelKeepsTheMembership(com.example.cpen321application.e2e.LeaveGroupTest)
+    11-29 22:07:07.559 I TestRunner: finished: leavesAGroup(com.example.cpen321application.e2e.LeaveGroupTest)
+    11-29 22:07:07.571 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
     ```
 
 - **Use Case: View & Adjust Trip** ([formal specification](Requirements_and_Design.md#uc4)): [`ViewAdjustTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/ViewAdjustTripTest.kt)
