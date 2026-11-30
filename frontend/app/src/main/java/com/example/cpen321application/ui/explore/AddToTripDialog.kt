@@ -42,7 +42,7 @@ fun AddToTripDialog(adding: AddToTripState, onChooseTrip: (TripSummary) -> Unit,
         when {
             adding.loading -> Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { NeoLoader() }
             trip != null -> DayChoices(trip, onChooseDay)
-            adding.trips.isEmpty() -> EmptyNote("You have no trips to this city yet. Plan one first, then add places to it.")
+            adding.trips.isEmpty() -> EmptyNote("You have no trips to this city yet. Create one first, then add places to it.")
             else -> TripChoices(adding.trips, onChooseTrip)
         }
         if (adding.error != null) {
