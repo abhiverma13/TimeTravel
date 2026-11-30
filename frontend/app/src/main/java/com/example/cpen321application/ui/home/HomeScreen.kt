@@ -85,11 +85,11 @@ fun HomeScreen(
         ) {
             Text("Hi, ${user.name.substringBefore(' ')}", style = MaterialTheme.typography.displayMedium, color = Ink)
             HomeActionCard(
-                title = "Plan a trip",
+                title = "Create a trip",
                 subtitle = "Dates, lodging, interests and pace in; a ranked, time-feasible, day-by-day plan out.",
-                onClick = actions.onPlanTrip,
+                onClick = actions.onCreateTrip,
                 look = ActionLook(Blue, Icons.AutoMirrored.Filled.ArrowForward, Lime),
-                modifier = Modifier.testTag(TestTags.HOME_PLAN_TRIP),
+                modifier = Modifier.testTag(TestTags.HOME_CREATE_TRIP),
             )
             HomeActionCard(
                 title = "Groups",
@@ -117,7 +117,7 @@ fun HomeScreen(
 
 /** What the home screen can ask the app to do. */
 data class HomeActions(
-    val onPlanTrip: () -> Unit,
+    val onCreateTrip: () -> Unit,
     val onGroups: () -> Unit,
     val onOpenTrip: (String) -> Unit,
     val onDeleteTrip: (String) -> Unit,

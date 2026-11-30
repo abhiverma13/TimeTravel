@@ -30,7 +30,7 @@ class ViewAdjustTripTest : E2eTest() {
         startOnHome()
 
         // The trip to adjust: two days in Vancouver from 11:00, when the places are open.
-        clickTag(TestTags.HOME_PLAN_TRIP)
+        clickTag(TestTags.HOME_CREATE_TRIP)
         typeInto(TestTags.TRIP_CITY_FIELD, "Vancouver")
         chooseTripDates(firstDay, firstDay.plusDays(1))
         chooseTime("Start", "11:00")

@@ -226,7 +226,7 @@ private fun NavGraphBuilder.tabScreens(
             recentTrips = recentTrips,
             newTripIds = extras.unread.state.collectAsState().value.freshIn(NotificationAreas.TRIPS).mapNotNull { it.tripId }.toSet(),
             actions = HomeActions(
-                onPlanTrip = { navController.navigate(Routes.tripBuilder()) },
+                onCreateTrip = { navController.navigate(Routes.tripBuilder()) },
                 onGroups = { extras.selectTab(Routes.GROUPS) },
                 onOpenTrip = { navController.navigate(Routes.trip(it)) },
                 onDeleteTrip = home::deleteTrip,
@@ -361,7 +361,7 @@ private fun NavGraphBuilder.groupScreens(navController: NavHostController, sessi
             },
             actions = GroupDetailActions(
                 onBack = navController::popBackStack,
-                onPlanTrip = { id, name -> navController.navigate(Routes.tripBuilder(TripGroup(id, name))) },
+                onCreateTrip = { id, name -> navController.navigate(Routes.tripBuilder(TripGroup(id, name))) },
                 onOpenTrip = { navController.navigate(Routes.trip(it)) },
             ),
         )

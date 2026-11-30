@@ -75,7 +75,7 @@ private const val CODE_TILT = -3f
 /** Where the group page sends the traveller next. */
 data class GroupDetailActions(
     val onBack: () -> Unit,
-    val onPlanTrip: (groupId: String, groupName: String) -> Unit,
+    val onCreateTrip: (groupId: String, groupName: String) -> Unit,
     val onOpenTrip: (String) -> Unit,
 )
 
@@ -122,7 +122,7 @@ private fun GroupContent(
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         InviteCard(group)
-        PlanGroupTripCard(onClick = { actions.onPlanTrip(group.id, group.name) })
+        CreateGroupTripCard(onClick = { actions.onCreateTrip(group.id, group.name) })
         if (group.isOwner && state.requests.isNotEmpty()) {
             JoinRequestsCard(state.requests, onAnswer = viewModel::answer)
         }
@@ -187,11 +187,11 @@ private fun shareInviteCode(context: Context, group: Group) {
 }
 
 @Composable
-private fun PlanGroupTripCard(onClick: () -> Unit) {
-    NeoCard(onClick = onClick, color = Blue, modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_PLAN_TRIP)) {
+private fun CreateGroupTripCard(onClick: () -> Unit) {
+    NeoCard(onClick = onClick, color = Blue, modifier = Modifier.fillMaxWidth().testTag(TestTags.GROUP_CREATE_TRIP)) {
         Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Plan a group trip", style = MaterialTheme.typography.headlineMedium, color = Card)
+                Text("Create a group trip", style = MaterialTheme.typography.headlineMedium, color = Card)
                 Text(
                     "One plan for everyone: the activities most of you want, nothing anyone vetoed.",
                     style = MaterialTheme.typography.bodyMedium,

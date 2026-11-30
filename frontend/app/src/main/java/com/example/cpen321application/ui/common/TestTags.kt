@@ -75,7 +75,7 @@ object TestTags {
     const val REVIEWS_BUTTON = "reviewsButton"
     const val VERIFIED_BADGE = "verifiedBadge"
 
-    const val HOME_PLAN_TRIP = "homePlanTrip"
+    const val HOME_CREATE_TRIP = "homeCreateTrip"
     const val RECENT_TRIP = "recentTrip"
     const val DELETE_TRIP = "deleteTrip"
 
@@ -108,7 +108,7 @@ object TestTags {
     const val GROUP_DIALOG_CONFIRM = "groupDialogConfirm"
     const val GROUP_DIALOG_ERROR = "groupDialogError"
     const val GROUP_INVITE_CODE = "groupInviteCode"
-    const val GROUP_PLAN_TRIP = "groupPlanTrip"
+    const val GROUP_CREATE_TRIP = "groupCreateTrip"
     const val GROUP_TRIP = "groupTrip"
     const val GROUP_MEMBER = "groupMember"
     const val GROUP_SAVE_INTERESTS = "groupSaveInterests"

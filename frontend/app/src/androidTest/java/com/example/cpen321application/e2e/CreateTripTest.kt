@@ -21,18 +21,18 @@ private const val FIRST_DAY_OFFSET = 7L
 private const val TOO_LONG_EXTRA_DAYS = 8L
 
 /**
- * Use Case 3, Plan Trip, as designed in documentation/Testing.md section 4.2: the main success scenario and each failure
+ * Use Case 3, Create Trip, as designed in documentation/Testing.md section 4.2: the main success scenario and each failure
  * scenario the phone can trigger are separate tests, so a failure points at one step.
  */
 @RunWith(AndroidJUnit4::class)
-class PlanTripTest : E2eTest() {
+class CreateTripTest : E2eTest() {
     private val firstDay = LocalDate.now().plusDays(FIRST_DAY_OFFSET)
     private val lastDay = firstDay.plusDays(TRIP_DAYS - 1L)
 
-    // 1-2. "Plan a trip" opens the Trip Builder.
+    // 1-2. "Create a trip" opens the Trip Builder.
     private fun openTripBuilder() {
         startOnHome()
-        clickTag(TestTags.HOME_PLAN_TRIP)
+        clickTag(TestTags.HOME_CREATE_TRIP)
         tagged(TestTags.TRIP_CITY_FIELD).assertIsDisplayed()
         tagged(TestTags.GENERATE_BUTTON).performScrollTo().assertTextContains("Generate trip")
     }

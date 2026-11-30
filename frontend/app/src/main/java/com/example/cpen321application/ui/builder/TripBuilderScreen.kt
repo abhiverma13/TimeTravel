@@ -79,7 +79,7 @@ fun TripBuilderScreen(viewModel: TripBuilderViewModel, onBack: () -> Unit, onTri
     }
 
     Scaffold(
-        topBar = { NeoTopBar(title = state.group?.let { "Plan for ${it.name}" } ?: "Trip Builder", onBack = onBack) },
+        topBar = { NeoTopBar(title = state.group?.let { "Trip for ${it.name}" } ?: "Trip Builder", onBack = onBack) },
     ) { innerPadding ->
         Column(
             modifier = Modifier

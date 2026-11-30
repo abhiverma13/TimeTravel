@@ -43,7 +43,7 @@ abstract class E2eTest {
 
     /** Waits for the signed-in home screen (the Trips tab). */
     fun startOnHome() {
-        waitFor(hasTestTag(TestTags.HOME_PLAN_TRIP), START_TIMEOUT_MS)
+        waitFor(hasTestTag(TestTags.HOME_CREATE_TRIP), START_TIMEOUT_MS)
     }
 
     fun waitFor(matcher: SemanticsMatcher, timeoutMs: Long = SERVER_TIMEOUT_MS) {

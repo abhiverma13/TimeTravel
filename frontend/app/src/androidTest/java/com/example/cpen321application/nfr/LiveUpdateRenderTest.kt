@@ -42,7 +42,7 @@ class LiveUpdateRenderTest : E2eTest() {
         // A trip to change, open and live.
         val firstDay = LocalDate.now().plusDays(FIRST_DAY_OFFSET)
         startOnHome()
-        clickTag(TestTags.HOME_PLAN_TRIP)
+        clickTag(TestTags.HOME_CREATE_TRIP)
         typeInto(TestTags.TRIP_CITY_FIELD, "Vancouver")
         chooseTripDates(firstDay, firstDay.plusDays(1))
         chooseTime("Start", "11:00")

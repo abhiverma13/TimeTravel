@@ -56,7 +56,7 @@ private fun minutes(clockTime: String): Int {
     return hours * MINUTES_PER_HOUR + minutes
 }
 
-/** Create Trip and Plan Trip: collects the trip details and asks the Trip Engine for a plan. */
+/** Create Trip: collects the trip details and asks the Trip Engine for a plan. */
 class TripBuilderViewModel(
     private val repository: TimeTravelRepository,
     homeCity: String,
