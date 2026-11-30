@@ -1,6 +1,6 @@
-@startuml seq_plan_trip
+@startuml seq_create_trip
 !include style.iuml
-title Plan Trip
+title Create Trip
 
 actor "Trip Organizer" as Organizer
 participant "Android App" as App

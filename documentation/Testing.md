@@ -32,6 +32,7 @@
 | 2026-11-17 | 2.1.1, 3, 4.2 | Added the tests of `DELETE /api/trips/:tripId`, renamed NFR 3 to Google Places cost, and made Cancel in Rate & Review a step of the main scenario, after CP2 feedback that it is not a failure. |
 | 2026-11-17 | 2.1.2, 2.3, 2.4, 2.5, 3.2 | Recorded the back-end run on `d7fdffb`, the commit with Delete Trip: its coverage screenshots, the uncovered lines of `tripService.ts` (moved by the new code) and the NFR 1 and NFR 2 logs. |
 | 2026-11-17 | 2.1.1, 4.2 | Fixed the links to the `DELETE /api/trips/:tripId` tests. The trip screen now shows a small "Live" tag, so the View & Adjust Trip test waits for it. |
+| 2026-11-29 | 4 | Plan Trip is now Create Trip, after the final action items: the test class is `CreateTripTest`, the home button is tagged `homeCreateTrip`, and the log is from a new run. |
 
 ---
 
@@ -248,7 +249,7 @@ The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../fronte
 
 ### 4.2. Tests
 
-- **Use Case: Plan Trip** ([formal specification](Requirements_and_Design.md#uc3)): [`PlanTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/PlanTripTest.kt)
+- **Use Case: Create Trip** ([formal specification](Requirements_and_Design.md#uc3)): [`CreateTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/CreateTripTest.kt)
 
   The scenario is split into five tests, one for the main success scenario and one for each failure scenario the phone can trigger, so a failure points at one step: `refusesATripWithoutADestination` (3a), `refusesATripWithoutDates` (3b), `refusesATripLongerThanSevenDays` (3c), `refusesADayShorterThanTwoHours` (4a) and `generatesADayByDayPlanAfterTheArrival` (3 to 7). Each starts on the home screen and opens the Trip Builder (steps 1 and 2).
 
@@ -256,7 +257,7 @@ The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../fronte
 
     | **Scenario Steps** | **Test Case Steps** |
     | ------------------ | ------------------- |
-    | 1. The organizer taps "Plan a trip" on the home screen. | Click the node tagged `homePlanTrip`. |
+    | 1. The organizer taps "Create a trip" on the home screen. | Click the node tagged `homeCreateTrip`. |
     | 2. The app shows the Trip Builder, with the destination and interests prefilled from the organizer's profile. | Check the node tagged `tripCityField` is displayed. Check the button tagged `generateButton` with text "Generate trip" is displayed. |
     | 3a. The destination is empty. | Clear `tripCityField`. Click `generateButton`. |
     | 3a1. The app shows "Enter a destination city." and does not generate. | Check `tripError` has text "Enter a destination city.". Check the Trip Builder is still displayed. |
@@ -276,15 +277,15 @@ The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../fronte
 
   - **Test Logs:**
     ```
-    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.PlanTripTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.CreateTripTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
     $ adb logcat -d -s TestRunner
-    11-17 17:34:19.257 I TestRunner: run started: 5 tests
-    11-17 17:34:28.754 I TestRunner: finished: refusesATripWithoutADestination(com.example.cpen321application.e2e.PlanTripTest)
-    11-17 17:34:40.101 I TestRunner: finished: generatesADayByDayPlanAfterTheArrival(com.example.cpen321application.e2e.PlanTripTest)
-    11-17 17:34:45.515 I TestRunner: finished: refusesATripLongerThanSevenDays(com.example.cpen321application.e2e.PlanTripTest)
-    11-17 17:34:48.842 I TestRunner: finished: refusesATripWithoutDates(com.example.cpen321application.e2e.PlanTripTest)
-    11-17 17:34:54.733 I TestRunner: finished: refusesADayShorterThanTwoHours(com.example.cpen321application.e2e.PlanTripTest)
-    11-17 17:34:54.755 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
+    11-29 21:04:31.199 I TestRunner: run started: 5 tests
+    11-29 21:04:50.086 I TestRunner: finished: refusesATripWithoutADestination(com.example.cpen321application.e2e.CreateTripTest)
+    11-29 21:05:18.361 I TestRunner: finished: generatesADayByDayPlanAfterTheArrival(com.example.cpen321application.e2e.CreateTripTest)
+    11-29 21:05:29.440 I TestRunner: finished: refusesATripLongerThanSevenDays(com.example.cpen321application.e2e.CreateTripTest)
+    11-29 21:05:36.742 I TestRunner: finished: refusesATripWithoutDates(com.example.cpen321application.e2e.CreateTripTest)
+    11-29 21:05:48.774 I TestRunner: finished: refusesADayShorterThanTwoHours(com.example.cpen321application.e2e.CreateTripTest)
+    11-29 21:05:48.846 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
     ```
 
 - **Use Case: Rate & Review Activity** ([formal specification](Requirements_and_Design.md#uc2)): [`RateReviewActivityTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/RateReviewActivityTest.kt)
@@ -324,7 +325,7 @@ The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../fronte
 
     | **Scenario Steps** | **Test Case Steps** |
     | ------------------ | ------------------- |
-    | (Set-up: a trip to adjust.) | Click `homePlanTrip`. Replace the text in `tripCityField` with "Vancouver". Choose a start date 10 days from today and an end date a day later. Open the "Start" dropdown and choose 11:00. Click `generateButton`, wait until a node tagged `tripDay` is displayed, and go back to home. |
+    | (Set-up: a trip to adjust.) | Click `homeCreateTrip`. Replace the text in `tripCityField` with "Vancouver". Choose a start date 10 days from today and an end date a day later. Open the "Start" dropdown and choose 11:00. Click `generateButton`, wait until a node tagged `tripDay` is displayed, and go back to home. |
     | 1. The traveller opens a trip from the home screen's recent trips. | Click the first node tagged `recentTrip` (the newest trip). |
     | 2. The app shows the trip timeline, connects to live updates and shows "Live". | Wait until `liveStatus` shows "LIVE" and a stop's "HH:MM to HH:MM" line is displayed. Read the first two stops' names (from their menu buttons, "Options for &lt;stop&gt;") and the first stop's times. |
     | 3. The traveller opens a stop's menu and locks it. | Click the first `stopActionsButton`, then `stopActionLock`. |

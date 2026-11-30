@@ -130,7 +130,7 @@ The back-end tests start their own in-memory MongoDB, so they need neither Docke
 
 On macOS / Linux, run `./scripts/run-frontend-e2e-tests.sh` and `./scripts/run-frontend-nfr-tests.sh`.
 
-They need Docker running, `frontend/local.properties` set up as in section 2, and the `Pixel_9` emulator. Each script starts the back-end, installs and launches the app, and waits: sign in inside the app, then press Enter in the terminal to run the tests. A suite with no test files is skipped. The end-to-end tests cover Plan Trip, Rate & Review Activity and View & Adjust Trip; each creates the trip it needs.
+They need Docker running, `frontend/local.properties` set up as in section 2, and the `Pixel_9` emulator. Each script starts the back-end, installs and launches the app, and waits: sign in inside the app, then press Enter in the terminal to run the tests. A suite with no test files is skipped. The end-to-end tests cover Create Trip, Rate & Review Activity and View & Adjust Trip; each creates the trip it needs.
 
 See [`documentation/Testing.md`](documentation/Testing.md) for details.
 

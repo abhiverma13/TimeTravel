@@ -35,6 +35,7 @@
 | 2026-11-17 | 3.2, 4.1, 4.4, 4.5, 4.6 | After CP2 feedback that "and" in a component's name mixes concerns, each component is named for one job: the User Service, the Activity Service, and the Trip Sync Service and Disruption Service, split as they are in the code. The dependency diagram shows names only, the use case diagram has larger text, and each sequence diagram shows every failure scenario of its specification. |
 | 2026-11-17 | 3.6 | Retook the Trips, Trip and Group screens to show deleting a trip and how a trip's stops were picked. |
 | 2026-11-17 | 3.6 | Retook the Trip screen: "Live" is now a small tag, and the planning time and candidate count are gone. |
+| 2026-11-29 | 3.1, 3.2, 3.4, 3.5, 3.6, 4.6 | After the final action items: Plan Trip is now Create Trip (the feature keeps its name, Trip planning); the Sign in feature is Authentication; a new Profile management feature holds Edit Profile and Set Account Privacy; finding travellers is a step of Add Friend rather than a use case; and no feature name joins two ideas (Activities, Groups, Trip map). |
 
 ---
 
@@ -52,24 +53,25 @@ Planning a trip is a scheduling problem, but every tool treats it as a search pr
 
 A **trip** is everything a traveller plans for one city and set of dates: the dates and hours, lodging, interests, pace and other options, the group it belongs to (if any), and its day-by-day plan of timed stops.
 
-1. **F1 Sign in** (CP1): sign in with Google (the back-end verifies the Google ID token and issues its own session token), sign out, and set a home city and interests that prefill searches and trips.
-2. **F2 Explore & review activities** (CP1, extended in CP2): browse a city's activities, rate and tag them, and read others' reviews. A review written at the place during the reviewer's trip is verified and counts double.
-3. **F3 Trip planning** (CP1, extended in CP2): our own algorithm turns a trip's details into a ranked, time-feasible, day-by-day plan, with every stop starting on a quarter hour (09:15, not 09:07). It uses the traveller's way of getting around, budget, and places to see or avoid, with travel times from Google Routes. A place found in Explore can be added to a trip, and the traveller who planned a trip can delete it.
-4. **F4 Collaborative trips, live** (CP2): friends join a group with an invite code, and every member's interests and vetoes shape its trips. Any member can adjust a stop or re-plan a day, and every member's open app updates within seconds. Members joining or leaving reach every member's app as they happen, with a red dot on the Groups tab until they look.
-5. **F5 Disruption suggestions** (CP2, extended in CP3): when rain threatens an outdoor stop or a venue closes, members see a suggested new day next to the day as it is, and accept or decline it. Nothing changes until a member accepts.
-6. **F6 Friends** (CP2): travellers find each other, become friends by request, and make their account private (details and posts for friends only). Requests and their answers arrive as they happen, with a red dot on the Profile tab.
-7. **F7 Trip feed** (CP2, extended in CP3): travellers share trips with a rating and caption to the Friends and Everyone feeds, like and comment on them, and copy them onto new dates. A copy shared unchanged joins the original's card, which shows who planned the trip, how many travellers took it and their average rating; a changed copy asks whether to link back.
-8. **F8 Trip map and live location** (CP2): a map of each day's stops and route with the traveller's position. On the trip's day, arriving within 100 m ticks a stop off. Group members can share their positions while the map is open; positions are never stored.
-9. **F9 Nearby trips** (CP2): a group's owner opens a group trip to nearby travellers, who see its plan (never the lodging or anyone's position) and can ask to join; the owner accepts or declines.
+1. **F1 Authentication** (CP1): sign in with Google (the back-end verifies the Google ID token and issues its own session token), and sign out.
+2. **F2 Profile management** (CP1, extended in CP2): set a home city and interests that prefill searches and trips, and make the account private (details and posts for friends only) or public.
+3. **F3 Activities** (CP1, extended in CP2): browse a city's activities, rate and tag them, and read others' reviews. A review written at the place during the reviewer's trip is verified and counts double.
+4. **F4 Trip planning** (CP1, extended in CP2): our own algorithm turns a trip's details into a ranked, time-feasible, day-by-day plan, with every stop starting on a quarter hour (09:15, not 09:07). It uses the traveller's way of getting around, budget, and places to see or avoid, with travel times from Google Routes. A place found in Explore can be added to a trip, and the traveller who planned a trip can delete it.
+5. **F5 Groups** (CP2): friends join a group with an invite code, and every member's interests and vetoes shape its trips. Any member can adjust a stop or re-plan a day, and every member's open app updates within seconds. Members joining or leaving reach every member's app as they happen, with a red dot on the Groups tab until they look.
+6. **F6 Disruption suggestions** (CP2, extended in CP3): when rain threatens an outdoor stop or a venue closes, members see a suggested new day next to the day as it is, and accept or decline it. Nothing changes until a member accepts.
+7. **F7 Friends** (CP2): travellers find each other by name or email and become friends by request. Requests and their answers arrive as they happen, with a red dot on the Profile tab.
+8. **F8 Trip feed** (CP2, extended in CP3): travellers share trips with a rating and caption to the Friends and Everyone feeds, like and comment on them, and copy them onto new dates. A copy shared unchanged joins the original's card, which shows who planned the trip, how many travellers took it and their average rating; a changed copy asks whether to link back.
+9. **F9 Trip map** (CP2): a map of each day's stops and route with the traveller's position. On the trip's day, arriving within 100 m ticks a stop off. Group members can share their positions while the map is open; positions are never stored.
+10. **F10 Nearby trips** (CP2): a group's owner opens a group trip to nearby travellers, who see its plan (never the lodging or anyone's position) and can ask to join; the owner accepts or declines.
 
 How the features satisfy the project scope:
 
 | **Project-scope requirement** | **Feature** | **How we satisfy it** |
 | --- | --- | --- |
 | Authentication via an external authentication service | F1 | Google Identity Services; the back-end verifies the ID token and issues its own session token. |
-| At least one feature uses an external service through an API | F2, F3 | Google Places for the activity catalogue, opening hours and lodging; Google Routes for travel times (4.3). |
-| At least one feature changes app content or state in response to an external event | F4, F5 | A member's edit changes the plan, and a forecast change or venue closure produces a suggestion; both are pushed over Socket.io to every open device. |
-| At least one feature involves logic or computation we implement ourselves | F3, F5 | The Trip Engine: candidate pruning, scoring, and constrained day scheduling with local search (an Orienteering Problem with Time Windows). |
+| At least one feature uses an external service through an API | F3, F4 | Google Places for the activity catalogue, opening hours and lodging; Google Routes for travel times (4.3). |
+| At least one feature changes app content or state in response to an external event | F5, F6 | A member's edit changes the plan, and a forecast change or venue closure produces a suggestion; both are pushed over Socket.io to every open device. |
+| At least one feature involves logic or computation we implement ourselves | F4, F6 | The Trip Engine: candidate pruning, scoring, and constrained day scheduling with local search (an Orienteering Problem with Time Windows). |
 
 ### **3.2. Use Case Diagram**
 
@@ -90,50 +92,50 @@ Source: [`res/use_case_diagram.svg`](res/use_case_diagram.svg).
 
 Actions use the same words everywhere: travellers *add* and *remove* friends, places, comments and members; *accept* or *decline* requests and suggestions; and *create* or *delete* groups and posts.
 
-- Use cases for feature 1: **Sign in**
+- Use cases for feature 1: **Authentication**
   1. **Sign In**: the traveller signs in with Google and stays signed in across restarts for 7 days.
   2. **Sign Out**: the traveller signs out; the app forgets the session on this device.
+- Use cases for feature 2: **Profile management**
   3. **Edit Profile**: the traveller sets their home city and interests.
-- Use cases for feature 2: **Explore & review activities**
-  4. **Browse & Search Activities**: the traveller lists a city's activities by community score, optionally for one interest, and reads their reviews.
-  5. **Rate & Review Activity**: the traveller rates an activity 1 to 5 stars, optionally with a review and tags; a review written at the place during their trip is verified.
-- Use cases for feature 3: **Trip planning**
-  6. **Plan Trip**: the organizer enters the destination, dates, hours, lodging, interests, pace, way of getting around, budget, and places to see or avoid, and receives the trip's day-by-day plan with how its stops were picked.
-  7. **Add Place to Trip**: a traveller adds an activity from Explore to a day of a trip; on a full day, the lowest-ranked unlocked stops make room.
-  8. **Delete Trip**: the traveller who planned a trip deletes it; a group trip goes for every member.
-- Use cases for feature 4: **Collaborative trips, live**
-  9. **Create Group**: the organizer names a group and gets an invite code.
-  10. **Join Group**: a traveller joins a group with its invite code.
-  11. **Set Group Preferences**: a member sets their interests and vetoes activities for the group's trips.
-  12. **Leave Group**: a member leaves; they lose the group's trips at once.
-  13. **Remove Member**: the group's owner removes a member, who loses the group's trips at once.
-  14. **Delete Group**: the group's owner deletes the group and its trips.
-  15. **View & Adjust Trip**: a traveller locks, moves or removes a stop, or re-plans a day; every member sees the change live.
-- Use cases for feature 5: **Disruption suggestions**
-  16. **Accept or Decline Disruption Suggestion**: a member compares the suggested day with the day as it is, then accepts it (the trip changes for everyone) or declines it.
-- Use cases for feature 6: **Friends**
-  17. **Find Travellers**: a traveller searches for others by name or email and opens a profile.
-  18. **Add Friend**: a traveller sends a friend request.
+  4. **Set Account Privacy**: a traveller makes their account private or public.
+- Use cases for feature 3: **Activities**
+  5. **Browse & Search Activities**: the traveller lists a city's activities by community score, optionally for one interest, and reads their reviews.
+  6. **Rate & Review Activity**: the traveller rates an activity 1 to 5 stars, optionally with a review and tags; a review written at the place during their trip is verified.
+- Use cases for feature 4: **Trip planning**
+  7. **Create Trip**: the organizer enters the destination, dates, hours, lodging, interests, pace, way of getting around, budget, and places to see or avoid, and receives the trip's day-by-day plan with how its stops were picked.
+  8. **Add Place to Trip**: a traveller adds an activity from Explore to a day of a trip; on a full day, the lowest-ranked unlocked stops make room.
+  9. **Delete Trip**: the traveller who planned a trip deletes it; a group trip goes for every member.
+- Use cases for feature 5: **Groups**
+  10. **Create Group**: the organizer names a group and gets an invite code.
+  11. **Join Group**: a traveller joins a group with its invite code.
+  12. **Set Group Preferences**: a member sets their interests and vetoes activities for the group's trips.
+  13. **Leave Group**: a member leaves; they lose the group's trips at once.
+  14. **Remove Member**: the group's owner removes a member, who loses the group's trips at once.
+  15. **Delete Group**: the group's owner deletes the group and its trips.
+  16. **View & Adjust Trip**: a traveller locks, moves or removes a stop, or re-plans a day; every member sees the change live.
+- Use cases for feature 6: **Disruption suggestions**
+  17. **Accept or Decline Disruption Suggestion**: a member compares the suggested day with the day as it is, then accepts it (the trip changes for everyone) or declines it.
+- Use cases for feature 7: **Friends**
+  18. **Add Friend**: a traveller finds another by name or email, opens their profile and sends a friend request.
   19. **Accept or Decline Friend Request**: a traveller answers a request sent to them.
   20. **Remove Friend**: a traveller removes a friend, or a request they sent.
-  21. **Set Account Privacy**: a traveller makes their account private or public.
-- Use cases for feature 7: **Trip feed**
-  22. **Share Trip**: a traveller posts a trip with a star rating and an optional caption; a copied trip they changed asks whether to link back to the original.
-  23. **Browse Feed**: a traveller reads the Friends or Everyone feed, optionally for one city, or one traveller's posts.
-  24. **Like or Unlike Post**: a traveller likes a post, or takes the like back.
-  25. **Add or Remove Comment**: a traveller comments on a post or removes their comment; a post's author can remove any comment on it.
-  26. **Delete Post**: a post's author deletes it; copies linked to it become posts of their own.
-  27. **Copy Shared Trip**: a traveller copies a shared trip into their own trips on new dates.
-  28. **See Who Took a Trip**: a traveller lists who shared a trip, with each one's rating and caption.
-- Use cases for feature 8: **Trip map and live location**
-  29. **View Trip Map**: a traveller sees a day's stops, the route, their position and the distance to the next stop.
-  30. **Tick Off Stops on Arrival**: on the trip's day, arriving within 100 m of a stop marks it visited for everyone in the trip.
-  31. **Share Location with Group**: a group member shares their position with the members who have the map open.
-- Use cases for feature 9: **Nearby trips**
-  32. **Find Nearby Trips**: a traveller sees open trips near them in the Groups tab's Nearby trips.
-  33. **Ask to Join Trip**: a traveller asks to join an open trip's group, with an optional note.
-  34. **Open or Close Trip to Nearby Travellers**: a group's owner opens a group trip to nearby travellers, or closes it.
-  35. **Accept or Decline Join Request**: the group's owner accepts a request, adding the traveller to the group, or declines it.
+- Use cases for feature 8: **Trip feed**
+  21. **Share Trip**: a traveller posts a trip with a star rating and an optional caption; a copied trip they changed asks whether to link back to the original.
+  22. **Browse Feed**: a traveller reads the Friends or Everyone feed, optionally for one city, or one traveller's posts.
+  23. **Like or Unlike Post**: a traveller likes a post, or takes the like back.
+  24. **Add or Remove Comment**: a traveller comments on a post or removes their comment; a post's author can remove any comment on it.
+  25. **Delete Post**: a post's author deletes it; copies linked to it become posts of their own.
+  26. **Copy Shared Trip**: a traveller copies a shared trip into their own trips on new dates.
+  27. **See Who Took a Trip**: a traveller lists who shared a trip, with each one's rating and caption.
+- Use cases for feature 9: **Trip map**
+  28. **View Trip Map**: a traveller sees a day's stops, the route, their position and the distance to the next stop.
+  29. **Tick Off Stops on Arrival**: on the trip's day, arriving within 100 m of a stop marks it visited for everyone in the trip.
+  30. **Share Location with Group**: a group member shares their position with the members who have the map open.
+- Use cases for feature 10: **Nearby trips**
+  31. **Find Nearby Trips**: a traveller sees open trips near them in the Groups tab's Nearby trips.
+  32. **Ask to Join Trip**: a traveller asks to join an open trip's group, with an optional note.
+  33. **Open or Close Trip to Nearby Travellers**: a group's owner opens a group trip to nearby travellers, or closes it.
+  34. **Accept or Decline Join Request**: the group's owner accepts a request, adding the traveller to the group, or declines it.
 
 ### **3.5. Formal Use Case Specifications (5 Most Major Use Cases)**
 
@@ -191,14 +193,14 @@ Actions use the same words everywhere: travellers *add* and *remove* friends, pl
 
 <a name="uc3"></a>
 
-#### Use Case 3: Plan Trip
+#### Use Case 3: Create Trip
 
 **Description**: The organizer describes a trip and receives a ranked, time-feasible, day-by-day plan.
 
 **Primary actor(s)**: Trip Organizer (secondary: Google Places API, Google Routes API)
 
 **Main success scenario**:
-1. The organizer taps "Plan a trip" on the home screen.
+1. The organizer taps "Create a trip" on the home screen.
 2. The app shows the Trip Builder, with the destination and interests prefilled from the organizer's profile.
 3. The organizer enters the destination city and chooses the trip's first and last day.
 4. The organizer optionally changes the daily start and end times, sets arrival and departure times, enters their lodging, and changes the interests and pace.
@@ -576,8 +578,8 @@ Source: [`res/dependency_diagram.svg`](res/dependency_diagram.svg).
 ![Sequence diagram: Browse & Search Activities](images/seq_browse_search_activities.png)
 2. [**Rate & Review Activity**](#uc2)\
 ![Sequence diagram: Rate & Review Activity](images/seq_rate_review_activity.png)
-3. [**Plan Trip**](#uc3)\
-![Sequence diagram: Plan Trip](images/seq_plan_trip.png)
+3. [**Create Trip**](#uc3)\
+![Sequence diagram: Create Trip](images/seq_create_trip.png)
 4. [**View & Adjust Trip**](#uc4)\
 ![Sequence diagram: View & Adjust Trip](images/seq_view_adjust_trip.png)
 5. [**Accept or Decline Disruption Suggestion**](#uc5)\
