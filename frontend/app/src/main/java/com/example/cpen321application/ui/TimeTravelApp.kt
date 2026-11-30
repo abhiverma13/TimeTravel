@@ -76,6 +76,7 @@ import com.example.cpen321application.ui.theme.Sun
 import com.example.cpen321application.ui.theme.Tangerine
 import com.example.cpen321application.ui.trip.TripDependencies
 import com.example.cpen321application.ui.trip.TripScreen
+import com.example.cpen321application.ui.trip.TripPhotosViewModel
 import com.example.cpen321application.ui.trip.TripViewModel
 
 private object Routes {
@@ -339,6 +340,7 @@ private fun NavGraphBuilder.tripScreens(navController: NavHostController, sessio
                 TripViewModel(TripDependencies(it.repository, it.groups, it.liveTrips, session.user.id), tripId)
             },
             share = appViewModel(key = "share-$tripId") { SharePostViewModel(it.posts, tripId) },
+            photos = appViewModel(key = "photos-$tripId") { TripPhotosViewModel(it.tripPhotos, tripId) },
             onBack = navController::popBackStack,
             onOpenMap = { navController.navigate(Routes.tripMap(tripId)) },
         )

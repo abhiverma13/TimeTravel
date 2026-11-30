@@ -127,6 +127,9 @@ object TestTags {
     const val ADD_TO_TRIP_BUTTON = "addToTripButton"
     const val ADD_TRIP_CHOICE = "addTripChoice"
     const val ADD_DAY_CHOICE = "addDayChoice"
+    const val TRIP_PHOTOS_ADD = "tripPhotosAdd"
+    const val TRIP_PHOTO = "tripPhoto"
+    const val TRIP_PHOTO_REMOVE = "tripPhotoRemove"
 
     fun ratingStar(stars: Int): String = "ratingStar$stars"
 }

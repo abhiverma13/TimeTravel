@@ -83,7 +83,13 @@ private const val PULSE_MILLIS = 900
 private val LiveDot = 10.dp
 
 @Composable
-fun TripScreen(viewModel: TripViewModel, share: SharePostViewModel, onBack: () -> Unit, onOpenMap: () -> Unit) {
+fun TripScreen(
+    viewModel: TripViewModel,
+    share: SharePostViewModel,
+    photos: TripPhotosViewModel,
+    onBack: () -> Unit,
+    onOpenMap: () -> Unit,
+) {
     val state by viewModel.state.collectAsState()
     val sharing by share.state.collectAsState()
     val message by viewModel.message.collectAsState()
@@ -121,17 +127,18 @@ fun TripScreen(viewModel: TripViewModel, share: SharePostViewModel, onBack: () -
                 if (busy) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(4.dp), color = Ink, trackColor = Lime)
                 }
-                Timeline(current.trip, live, suggestions, viewModel)
+                Timeline(current.trip, live, suggestions, viewModel, photos)
             }
         }
     }
     if (sharing.open) {
         SharePostDialog(sharing, share)
     }
+    PhotoDialog(photos)
 }
 
 @Composable
-private fun Timeline(trip: Trip, live: LiveStatus, suggestions: List<Suggestion>, viewModel: TripViewModel) {
+private fun Timeline(trip: Trip, live: LiveStatus, suggestions: List<Suggestion>, viewModel: TripViewModel, photos: TripPhotosViewModel) {
     LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 28.dp)) {
         item { LiveBanner(live) }
         items(suggestions, key = { "suggestion-${it.id}" }) { suggestion ->
@@ -153,6 +160,8 @@ private fun Timeline(trip: Trip, live: LiveStatus, suggestions: List<Suggestion>
                 stopActions(viewModel, StopPosition(dayIndex, stopIndex, day.stops.size), stop, isGroupTrip = trip.groupId != null)
             }
         }
+        // After the days, so the plan stays first on screen.
+        item { PhotosSection(photos) }
     }
 }
 

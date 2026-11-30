@@ -14,6 +14,7 @@ class AppContainer(context: Context) {
         GoogleSignInClient(BuildConfig.GOOGLE_CLIENT_ID),
     )
     val groups = GroupRepository(retrofit.create(GroupApi::class.java))
+    val tripPhotos = TripPhotoRepository(retrofit.create(TripPhotoApi::class.java))
     val friends = FriendRepository(retrofit.create(FriendApi::class.java))
     val posts = PostRepository(retrofit.create(PostApi::class.java))
     val nearby = NearbyRepository(retrofit.create(NearbyApi::class.java))

@@ -224,3 +224,18 @@ data class TripSummary(
 )
 
 data class TripsResponse(val trips: List<TripSummary>)
+
+/** Who added a trip photo. */
+data class PhotoAuthor(val id: String, val name: String)
+
+/** A photo on a trip, as listed; its image is fetched on its own. */
+data class TripPhoto(
+    val id: String,
+    val tripId: String,
+    val addedBy: PhotoAuthor,
+    /** True when the traveller added it, so they may remove it. */
+    val mine: Boolean = false,
+    val createdAt: String,
+)
+
+data class TripPhotosResponse(val photos: List<TripPhoto>)
