@@ -36,6 +36,7 @@
 | 2026-11-29 | 2.5 | The session check moved to `src/auth/authenticate.ts` when the back-end's dependencies were made one-way; its uncovered line is the same. |
 | 2026-11-29 | 2.1.1, 3.2 | Added the tests of `GET /api/activities/search`, the live place search, including that a repeated search does not call Google Places again for 7 days (NFR 3). |
 | 2026-11-29 | 4.1, 4.2 | Added `BrowseSearchActivitiesTest`, so the end-to-end tests cover every use case of the Activities feature (Browse & Search Activities, with the live place search, and Rate & Review Activity), after the final action items; the Rate & Review log is from a new run. |
+| 2026-11-29 | 4.1, 4.2 | Added `AddPlaceToTripTest` and `DeleteTripTest`, so the end-to-end tests cover every use case of the Trip planning feature (Create Trip, Add Place to Trip, Delete Trip), after the final action items. |
 
 ---
 
@@ -245,7 +246,7 @@ Without mocks, the external service clients are not reached: Google Places (`pla
 
 [`frontend/app/src/androidTest/java/com/example/cpen321application/e2e/`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/)
 
-There is one test class per use case. They cover every use case of three features: **Activities** (Browse & Search Activities, Rate & Review Activity). Shared steps (waiting for the back-end, picking dates and times, scrolling) are in [`androidTest/.../testing/E2eTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/testing/E2eTest.kt), outside the `e2e` folder so the course script does not run it as a test.
+There is one test class per use case. They cover every use case of three features: **Activities** (Browse & Search Activities, Rate & Review Activity) and **Trip planning** (Create Trip, Add Place to Trip, Delete Trip). Shared steps (waiting for the back-end, picking dates and times, scrolling) are in [`androidTest/.../testing/E2eTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/testing/E2eTest.kt), outside the `e2e` folder so the course script does not run it as a test.
 
 The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../frontend/app/src/main/java/com/example/cpen321application/ui/common/TestTags.kt)), so they depend on wording only where they check it. As the course requires, each test starts on the home screen signed in and runs against the real back-end without mocks. Each test creates the trips it needs, and dates are computed from the day it runs.
 
@@ -290,6 +291,61 @@ The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../fronte
     11-29 21:05:36.742 I TestRunner: finished: refusesATripWithoutDates(com.example.cpen321application.e2e.CreateTripTest)
     11-29 21:05:48.774 I TestRunner: finished: refusesADayShorterThanTwoHours(com.example.cpen321application.e2e.CreateTripTest)
     11-29 21:05:48.846 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
+    ```
+
+- **Use Case: Add Place to Trip** (use case 8 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`AddPlaceToTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/AddPlaceToTripTest.kt)
+
+  Two tests. Each first reads Vancouver's best-rated place in Explore and creates a two-day Vancouver trip 21 days ahead with that place marked: Avoid in `addsAPlaceToADayOfATrip`, so the plan leaves it out, and Must-see in `refusesAPlaceAlreadyInTheTrip` (3a), so the plan has it.
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | 1. On a place's card in Explore, the traveller taps Add to trip. | Click `tabExplore`, search "Vancouver", and click the `addToTripButton` on the card of the best-rated place. |
+    | 2. The app lists the traveller's trips to the city. | Wait until "Add &lt;place&gt;" and an `addTripChoice` with the text "Vancouver, &lt;first day&gt; to &lt;last day&gt;" are displayed. |
+    | 3. The traveller chooses the trip, then a day. | Click the newest such `addTripChoice`. Click the `addDayChoice` of the first day. |
+    | 4. The system adds the place where it adds the least travel; on a full day, the lowest-ranked unlocked stops make room. | Wait until the confirmation "Added &lt;place&gt; to your Vancouver trip" is displayed. |
+    | 5. The trip shows the place on that day. | Click `tabTrips` and open the newest trip. Scroll the timeline to &lt;place&gt; and check it is displayed. |
+    | 3a. The place is already in the trip. | (In `refusesAPlaceAlreadyInTheTrip`.) Steps 1 to 3 as above. |
+    | 3a1. The app shows "That place is already in this trip" and the trip is unchanged. | Wait until "That place is already in this trip" is displayed. Click "Cancel". |
+
+    Failure scenario 2a (the traveller has no trip to the city) needs a second city the test account has no trip to. Explore loads a new city only through Google Places, which the local back-end used for these runs does not have, so it is checked by hand on the deployed back-end as part of the release checks.
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.AddPlaceToTripTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    11-29 21:56:53.253 I TestRunner: run started: 2 tests
+    11-29 21:57:17.355 I TestRunner: finished: refusesAPlaceAlreadyInTheTrip(com.example.cpen321application.e2e.AddPlaceToTripTest)
+    11-29 21:57:33.436 I TestRunner: finished: addsAPlaceToADayOfATrip(com.example.cpen321application.e2e.AddPlaceToTripTest)
+    11-29 21:57:33.456 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
+    ```
+
+- **Use Case: Delete Trip** (use case 9 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`DeleteTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/DeleteTripTest.kt)
+
+  Two tests. Each first creates a one-day Vancouver trip on a day no other test uses (30 and 31 days ahead), so the trip cards for that day are this test's.
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | 1. On one of their trips in the recent trips, the traveller who planned it taps the delete button. | On the home screen, click the `deleteTrip` button of the newest `recentTrip` for that day. |
+    | 2. The app asks "Delete trip?", naming the city and dates. | Wait until "Delete trip?" is displayed. Check "Delete your Vancouver trip" is displayed. |
+    | 2a. The traveller taps Cancel. | (In `cancelKeepsTheTrip`.) Click "Cancel". |
+    | 2a1. The dialog closes and the trip stays. | Wait until "Delete trip?" is gone. Check the number of trip cards for that day is unchanged. |
+    | 3. The traveller taps Delete. | Click `confirmButton`. |
+    | 4. The system deletes the trip, for every member of its group, and the app removes it from the list. | Wait until "Delete trip?" is gone and there is one trip card fewer for that day. |
+
+    A member who did not plan a group trip has no delete button (the back-end refuses with 403); showing that needs a second account, so the back-end interface tests cover it.
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.DeleteTripTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    11-29 21:57:36.733 I TestRunner: run started: 2 tests
+    11-29 21:57:51.456 I TestRunner: finished: cancelKeepsTheTrip(com.example.cpen321application.e2e.DeleteTripTest)
+    11-29 21:57:58.916 I TestRunner: finished: deletesATripTheyPlanned(com.example.cpen321application.e2e.DeleteTripTest)
+    11-29 21:57:58.931 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
     ```
 
 - **Use Case: Browse & Search Activities** ([formal specification](Requirements_and_Design.md#uc1)): [`BrowseSearchActivitiesTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/BrowseSearchActivitiesTest.kt)
