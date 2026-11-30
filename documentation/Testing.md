@@ -39,6 +39,7 @@
 | 2026-11-29 | 4.1, 4.2 | Added `AddPlaceToTripTest` and `DeleteTripTest`, so the end-to-end tests cover every use case of the Trip planning feature (Create Trip, Add Place to Trip, Delete Trip), after the final action items. |
 | 2026-11-29 | 4.1, 4.2 | Added `CreateGroupTest`, `JoinGroupTest`, `SetGroupPreferencesTest` and `LeaveGroupTest`, and how User B takes part in the two-user tests, after the final action items asked for end-to-end tests of every use case of the Groups feature. |
 | 2026-11-29 | 4.1, 4.2 | Added `RemoveMemberTest` and `DeleteGroupTest`, so the end-to-end tests cover every use case of the Groups feature too; the View & Adjust Trip log is from a new run. |
+| 2026-11-29 | 2.3, 2.4, 2.5 | New coverage screenshots, and a high-level explanation of the uncovered branches, after the final action items asked for 100% coverage or an explanation of what is left. |
 
 ---
 
@@ -169,6 +170,13 @@ Without mocks, the external service clients are not reached: Google Places (`pla
 - **`src/nearby/nearbyService.ts` (one function)**: the constructor's default clock. The tests inject their own clock (`backend/tests/helpers/testApp.ts`) so dates are predictable.
 - **`src/middleware/errorHandler.ts` lines 28-29**: passes an error to Express's default handler if a response was partly sent. No route writes before failing, so this is unreachable through the API; it follows the Express documentation's error-handling pattern.
 - **`src/auth/authenticate.ts` line 28**: rejects a protected route reached without the session middleware. Every protected router installs `requireSession`, so this is a defensive check.
+
+**Uncovered branches (88.9% combined).** Besides the lines above, 114 of 1025 branches are not taken by the interface tests. They are of four kinds:
+
+- **Fallbacks the type checker asks for.** The back-end compiles with `strict` and `noUncheckedIndexedAccess`, so reading a map entry, a split of "HH:MM" or an optional field needs a default (`?? 0`, `?? ''`, or `= 0` when destructuring) even where the value is always there: a tag the code itself put in the map, a time the request already validated, a travel mode from a fixed list (for example `tripCalendar.ts` line 23, `travelTimes.ts` lines 90 and 105, `routesClient.ts` line 70, `interests.ts` line 85). No request can make them run. The unit tests cover those a direct call can reach: Google responses without their optional fields, a community score without verified reviews, and a token that names no user ([`backend/tests/unit/`](../backend/tests/unit/)).
+- **Records that disappear during a request.** Some services read a traveller, group, trip or post, then read it again or read its owner. If another request deletes it in between, they fall back to "Former traveller", an empty name or the record they already have instead of failing (for example `nearbyService.ts`, `postService.ts` lines 256 and 332, `groupService.ts` lines 278 and 312, `liveEvents.ts` line 64). Reaching them needs two requests interleaved at one exact point.
+- **The planner's rare cases.** In `dayRepair.ts`, `planner.ts` and `tripService.ts`: ties between equally good options, a day with no room even after dropping stops, and a stop that leaves the candidates while its day is repaired. The engine's unit tests run the algorithm directly ([`dayRepair.test.ts`](../backend/tests/unit/dayRepair.test.ts), [`localSearch.test.ts`](../backend/tests/unit/localSearch.test.ts), [`tripEngine.test.ts`](../backend/tests/unit/tripEngine.test.ts)); through the API, the test cities never produce these combinations.
+- **Start-up and data-move code** (`env.ts`, `tripRename.ts`), explained above.
 
 ---
 
