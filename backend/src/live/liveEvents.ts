@@ -69,9 +69,9 @@ export async function firstNameOf(userId: string | Types.ObjectId): Promise<stri
 }
 
 /**
- * Carries live events from the services that cause them to their listeners: the Trip Sync & Disruption Service pushes
- * each to the recipients' devices, and the Notification Service keeps it for their red dots. The traveller who acted
- * never gets their own event. A listener that fails never fails the action itself.
+ * Live Event Service: carries live events from the services that cause them to their listeners. The Trip Sync
+ * Service pushes each to the recipients' devices, and the Notification Service keeps it for their red dots. The
+ * traveller who acted never gets their own event. A listener that fails never fails the action itself.
  */
 export class LiveEvents {
   private readonly listeners: LiveEventListener[] = [];

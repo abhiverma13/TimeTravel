@@ -8,7 +8,7 @@ export const SUGGESTION_STATUSES = ['pending', 'accepted', 'declined', 'expired'
 export type SuggestionStatus = (typeof SUGGESTION_STATUSES)[number];
 
 /**
- * A change the Trip Sync & Disruption Service proposes for a day after a disruption (rain on an outdoor stop, or a
+ * A change the Disruption Service proposes for a day after a disruption (rain on an outdoor stop, or a
  * closed venue). Nothing changes until a member accepts it.
  */
 export interface Suggestion {

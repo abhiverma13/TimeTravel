@@ -1,6 +1,6 @@
 import { Types, isValidObjectId } from 'mongoose';
 
-import type { InterestTag } from '../activities/interests';
+import type { InterestTag } from '../shared/interestTags';
 import { UserModel } from '../auth/userModel';
 import { type GroupDocument, GroupModel } from '../groups/groupModel';
 import type { GroupService } from '../groups/groupService';
@@ -9,7 +9,7 @@ import type { GeoPoint } from '../trips/engine/types';
 import { type TripDocument, TripModel } from '../trips/tripModel';
 import { addDays } from '../trips/tripCalendar';
 import { HttpError } from '../middleware/errorHandler';
-import { LiveEvents, firstNameOf } from '../sync/liveEvents';
+import { LiveEvents, firstNameOf } from '../live/liveEvents';
 import { type JoinRequestDocument, JoinRequestModel, type JoinRequestStatus } from './joinRequestModel';
 
 /** Trips with a stop this close to the traveller count as nearby. */

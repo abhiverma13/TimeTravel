@@ -1,6 +1,6 @@
 import { type HydratedDocument, Schema, type Types, model } from 'mongoose';
 
-import { LIVE_EVENT_AREAS, LIVE_EVENT_TYPES, type LiveEventArea, type LiveEventType } from '../sync/liveEvents';
+import { LIVE_EVENT_AREAS, LIVE_EVENT_TYPES, type LiveEventArea, type LiveEventType } from '../live/liveEvents';
 
 /** Notifications older than this are deleted: long enough to catch up after a trip, short enough to stay small. */
 export const NOTIFICATION_TTL_SECONDS = 30 * 24 * 60 * 60;

@@ -1,4 +1,4 @@
-import { windowsOn } from './candidates';
+import { type RankedCandidate, windowsOn } from './candidates';
 import type { Candidate, GeoPoint, ScheduledStop, TravelTimeEstimator } from './types';
 
 /** Everything that is fixed for one day while the planner tries different routes. */
@@ -19,6 +19,12 @@ export interface SimulatedDay {
   returnTravelMinutes: number;
   /** All travel in the day, including the trip back to the origin. */
   totalTravelMinutes: number;
+}
+
+/** A day's ordered route together with its timed simulation. */
+export interface RoutedDay {
+  route: RankedCandidate[];
+  simulation: SimulatedDay;
 }
 
 /** A copy of a route with `item` inserted before position `position`, for trying every place a stop could go. */

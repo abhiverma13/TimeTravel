@@ -1,6 +1,6 @@
 import { type HydratedDocument, Schema, type Types, model } from 'mongoose';
 
-import { INTEREST_TAGS } from '../activities/interests';
+import { INTEREST_TAGS } from '../shared/interestTags';
 import { PACES, TRANSPORT_MODES } from '../trips/engine/types';
 import { daySchema } from '../trips/tripModel';
 import type { TripSnapshot } from '../trips/tripService';

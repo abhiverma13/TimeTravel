@@ -19,7 +19,9 @@ import { PostService } from './posts/postService';
 import { TripService } from './trips/tripService';
 import { GoogleRoutesClient } from './trips/routesClient';
 import { TravelTimeService } from './trips/travelTimes';
-import { LiveEvents } from './sync/liveEvents';
+import { groupTrips } from './trips/groupTrips';
+import { isScheduledOn } from './trips/visits';
+import { LiveEvents } from './live/liveEvents';
 import { attachTripSync } from './sync/tripSync';
 
 async function main(): Promise<void> {
@@ -33,9 +35,9 @@ async function main(): Promise<void> {
     console.warn('GOOGLE_PLACES_API_KEY is not set: only cities already in the database can be browsed');
   }
   const placesClient = env.googlePlacesApiKey ? new GooglePlacesClient(env.googlePlacesApiKey) : null;
-  const activityService = new ActivityService(placesClient);
+  const activityService = new ActivityService(placesClient, isScheduledOn);
   const liveEvents = new LiveEvents();
-  const groupService = new GroupService(liveEvents);
+  const groupService = new GroupService(groupTrips, liveEvents);
   // The same Google Cloud key serves Places and Routes (Routes API must be enabled for it).
   const routesClient = env.googlePlacesApiKey ? new GoogleRoutesClient(env.googlePlacesApiKey) : null;
   const tripService = new TripService(activityService, placesClient, groupService, new TravelTimeService(routesClient));

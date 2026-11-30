@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 
-import { authenticatedUserId, requireSession } from '../middleware/authenticate';
+import { authenticatedUserId, requireSession } from './authenticate';
 import { INTEREST_TAGS } from '../shared/interestTags';
 import type { AuthService } from './authService';
 

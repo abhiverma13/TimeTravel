@@ -1,7 +1,7 @@
 import request from 'supertest';
 
 import { UserModel } from '../../src/auth/userModel';
-import type { LiveEvent } from '../../src/sync/liveEvents';
+import type { LiveEvent } from '../../src/live/liveEvents';
 import { connectClient, startLiveServer } from '../helpers/liveServer';
 import { createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';

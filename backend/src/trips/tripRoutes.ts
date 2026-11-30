@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { INTEREST_TAGS } from '../activities/interests';
 import type { AuthService } from '../auth/authService';
-import { authenticatedUserId, requireSession } from '../middleware/authenticate';
+import { authenticatedUserId, requireSession } from '../auth/authenticate';
 import { objectIdOf } from '../shared/mongo';
 import { PACES, TRANSPORT_MODES } from './engine/types';
 import { MAX_TRIP_DAYS, type TripService } from './tripService';

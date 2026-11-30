@@ -1,6 +1,5 @@
 import type { RankedCandidate } from './candidates';
-import { type DayContext, insertAt, simulateDay } from './daySchedule';
-import type { RoutedDay } from './planner';
+import { type DayContext, type RoutedDay, insertAt, simulateDay } from './daySchedule';
 
 /** Stops local search once `now()` reaches `deadline` (both in milliseconds). */
 export interface SearchBudget {

@@ -3,7 +3,7 @@ import { Types, isValidObjectId } from 'mongoose';
 import { type UserDocument, UserModel } from '../auth/userModel';
 import { HttpError } from '../middleware/errorHandler';
 import { isDuplicateKeyError } from '../shared/mongo';
-import { LiveEvents, firstNameOf } from '../sync/liveEvents';
+import { LiveEvents, firstNameOf } from '../live/liveEvents';
 import { type FriendshipDocument, FriendshipModel, pairKey } from './friendshipModel';
 
 const SEARCH_LIMIT = 20;

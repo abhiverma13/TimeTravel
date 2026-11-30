@@ -480,7 +480,7 @@ export class TripService {
     return toTripDto(copy);
   }
 
-  /** Called after every saved adjustment; the Trip Sync & Disruption Service pushes it to connected members. */
+  /** Registers a listener for every saved adjustment; the Trip Sync Service pushes each to connected members. */
   onTripChanged(listener: TripListener): void {
     this.listeners.push(listener);
   }
@@ -517,7 +517,7 @@ export class TripService {
   }
 
   /**
-   * For the Trip Sync & Disruption Service: the day with the stop replaced by another activity that `allowed` accepts,
+   * For the Disruption Service: the day with the stop replaced by another activity that `allowed` accepts,
    * proposed but not saved. Null if the trip, day or stop is gone, or the rest of the day no longer fits.
    */
   async proposeReplacement(

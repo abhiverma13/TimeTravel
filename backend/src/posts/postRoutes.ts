@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import type { AuthService } from '../auth/authService';
 import { isIsoDate } from '../trips/tripCalendar';
-import { authenticatedUserId, requireSession } from '../middleware/authenticate';
+import { authenticatedUserId, requireSession } from '../auth/authenticate';
 import { objectIdOf } from '../shared/mongo';
 import { FEEDS, type PostService } from './postService';
 

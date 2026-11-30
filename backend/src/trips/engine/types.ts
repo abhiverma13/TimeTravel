@@ -1,7 +1,6 @@
-export interface GeoPoint {
-  lat: number;
-  lng: number;
-}
+import type { GeoPoint } from '../../shared/geo';
+
+export type { GeoPoint };
 
 /** Opening window on a weekday (0 = Sunday), in minutes after local midnight. */
 export interface WeeklyWindow {

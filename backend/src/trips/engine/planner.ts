@@ -1,8 +1,10 @@
 import { type RankedCandidate, pruneCandidates } from './candidates';
-import { type DayContext, type SimulatedDay, insertAt, simulateDay } from './daySchedule';
+import { type DayContext, type RoutedDay, type SimulatedDay, insertAt, simulateDay } from './daySchedule';
 import { dayUtility, improveDay } from './localSearch';
 import { estimateTravelMinutes } from './travelTime';
 import type { DayPlan, Pace, PlanRequest, TravelTimeEstimator, CalendarDay, TripPlan } from './types';
+
+export type { RoutedDay };
 
 export interface PaceSettings {
   maxStopsPerDay: number;
@@ -19,12 +21,6 @@ export function paceSettings(pace: Pace): PaceSettings {
     case 'packed':
       return { maxStopsPerDay: 7, bufferMinutes: 5 };
   }
-}
-
-/** A day's ordered route together with its timed simulation. */
-export interface RoutedDay {
-  route: RankedCandidate[];
-  simulation: SimulatedDay;
 }
 
 const EMPTY_DAY: SimulatedDay = { stops: [], returnTravelMinutes: 0, totalTravelMinutes: 0 };

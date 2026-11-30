@@ -14,10 +14,12 @@ import { GroupService } from '../../src/groups/groupService';
 import { TripService } from '../../src/trips/tripService';
 import type { RoutesClient } from '../../src/trips/routesClient';
 import { TravelTimeService } from '../../src/trips/travelTimes';
+import { groupTrips } from '../../src/trips/groupTrips';
+import { isScheduledOn } from '../../src/trips/visits';
 import { NearbyService } from '../../src/nearby/nearbyService';
 import { NotificationService } from '../../src/notifications/notificationService';
 import { PostService } from '../../src/posts/postService';
-import { LiveEvents } from '../../src/sync/liveEvents';
+import { LiveEvents } from '../../src/live/liveEvents';
 
 export const TEST_JWT_SECRET = 'test-jwt-secret';
 export const TEST_GOOGLE_CLIENT_ID = 'test-client-id.apps.googleusercontent.com';
@@ -55,9 +57,9 @@ export function createTestApp(options: TestAppOptions = {}): TestApp {
     TEST_JWT_SECRET,
   );
   const placesClient = options.placesClient ?? null;
-  const activityService = new ActivityService(placesClient, options.now);
+  const activityService = new ActivityService(placesClient, isScheduledOn, options.now);
   const liveEvents = new LiveEvents(options.now);
-  const groupService = new GroupService(liveEvents);
+  const groupService = new GroupService(groupTrips, liveEvents);
   const tripService = new TripService(activityService, placesClient, groupService, new TravelTimeService(options.routesClient ?? null));
   const friendService = new FriendService(liveEvents);
   const postService = new PostService(tripService, friendService, liveEvents);

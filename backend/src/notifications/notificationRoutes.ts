@@ -2,8 +2,8 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import type { AuthService } from '../auth/authService';
-import { authenticatedUserId, requireSession } from '../middleware/authenticate';
-import { LIVE_EVENT_AREAS } from '../sync/liveEvents';
+import { authenticatedUserId, requireSession } from '../auth/authenticate';
+import { LIVE_EVENT_AREAS } from '../live/liveEvents';
 import type { NotificationService } from './notificationService';
 
 const readBody = z.object({ area: z.enum(LIVE_EVENT_AREAS).optional() });

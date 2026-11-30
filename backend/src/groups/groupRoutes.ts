@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import type { AuthService } from '../auth/authService';
-import { authenticatedUserId, requireSession } from '../middleware/authenticate';
+import { authenticatedUserId, requireSession } from '../auth/authenticate';
 import { INTEREST_TAGS } from '../shared/interestTags';
 import { objectIdOf } from '../shared/mongo';
 import { INVITE_CODE_LENGTH, type GroupService } from './groupService';

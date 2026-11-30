@@ -1,6 +1,6 @@
 import { Types } from 'mongoose';
 
-import type { LiveEvent, LiveEventArea, LiveEventType, LiveEvents } from '../sync/liveEvents';
+import type { LiveEvent, LiveEventArea, LiveEventType, LiveEvents } from '../live/liveEvents';
 import { type NotificationDocument, NotificationModel } from './notificationModel';
 
 /** How many of the newest notifications a list returns. */

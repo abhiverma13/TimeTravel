@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import type { AuthService } from '../auth/authService';
-import { authenticatedUserId, requireSession } from '../middleware/authenticate';
+import { authenticatedUserId, requireSession } from '../auth/authenticate';
 import type { ActivityService } from './activityService';
 import { INTEREST_TAGS } from './interests';
 import { MAX_REVIEW_COMMENT_LENGTH } from './reviewModel';

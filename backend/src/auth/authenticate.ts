@@ -1,7 +1,7 @@
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 
-import type { AuthService } from '../auth/authService';
-import { HttpError } from './errorHandler';
+import type { AuthService } from './authService';
+import { HttpError } from '../middleware/errorHandler';
 
 /** Rejects requests without a valid `Authorization: Bearer <session token>` header. */
 export function requireSession(authService: AuthService): RequestHandler {

@@ -9,7 +9,7 @@ import type { DisruptionService, SuggestionDto } from '../disruptions/disruption
 import { UserModel } from '../auth/userModel';
 import type { GroupService, MembersLeft } from '../groups/groupService';
 import type { TripChange, TripService } from '../trips/tripService';
-import type { LiveEvent, LiveEvents } from './liveEvents';
+import type { LiveEvent, LiveEvents } from '../live/liveEvents';
 import { HttpError } from '../middleware/errorHandler';
 
 export type SubscribeReply = { ok: true } | { ok: false; error: string };
@@ -153,7 +153,7 @@ function revokeAccess(io: TripSyncServer, left: MembersLeft): void {
 }
 
 /**
- * Trip Sync & Disruption Service, live updates: a Socket.io hub on the API's own server. The app connects with its
+ * Trip Sync Service: a Socket.io hub on the API's own server. The app connects with its
  * session token, subscribes to the trips on screen, and receives `tripUpdated { trip, actorId, summary }`
  * after every saved adjustment, so every member's device shows the same plan without polling. Members can also share
  * where they are with the trip's other members while its map is open (`shareLocation`, `memberLocation`), and receive

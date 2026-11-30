@@ -1,6 +1,8 @@
+import { haversineKm } from '../../shared/geo';
 import type { GeoPoint, TransportMode } from './types';
 
-const EARTH_RADIUS_KM = 6371;
+export { haversineKm };
+
 /** Streets are not straight lines; this inflates great-circle distance to a typical route length. */
 const ROUTE_DETOUR_FACTOR = 1.3;
 const WALKING_SPEED_KMH = 4.8;
@@ -11,18 +13,6 @@ const TRANSIT_WAIT_MINUTES = 8;
 const DRIVING_SPEED_KMH = 30;
 /** Finding parking at each stop. */
 const PARKING_MINUTES = 5;
-
-function toRadians(degrees: number): number {
-  return (degrees * Math.PI) / 180;
-}
-
-export function haversineKm(from: GeoPoint, to: GeoPoint): number {
-  const latDelta = toRadians(to.lat - from.lat);
-  const lngDelta = toRadians(to.lng - from.lng);
-  const a =
-    Math.sin(latDelta / 2) ** 2 + Math.cos(toRadians(from.lat)) * Math.cos(toRadians(to.lat)) * Math.sin(lngDelta / 2) ** 2;
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
-}
 
 /**
  * Offline travel-time estimate from straight-line distance and typical urban speeds. Walking walks everything; transit

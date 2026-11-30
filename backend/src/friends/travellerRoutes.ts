@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import type { AuthService } from '../auth/authService';
-import { authenticatedUserId, requireSession } from '../middleware/authenticate';
+import { authenticatedUserId, requireSession } from '../auth/authenticate';
 import type { FriendService } from './friendService';
 
 const searchQuery = z.object({ search: z.string().trim().min(2, 'search must be at least 2 characters').max(60) });

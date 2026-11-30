@@ -11,7 +11,7 @@ import { DEMO_VANCOUVER_PLACES } from './demoVancouverPlaces';
 async function seed(): Promise<void> {
   await connectToDatabase(env.mongodbUri);
   try {
-    const catalogue = await new ActivityService(null).importPlaces('Vancouver', DEMO_VANCOUVER_PLACES);
+    const catalogue = await new ActivityService(null, () => Promise.resolve(false)).importPlaces('Vancouver', DEMO_VANCOUVER_PLACES);
     console.info(`Seeded ${String(catalogue.activityCount)} demo activities for ${catalogue.displayName}`);
   } catch (error) {
     console.error('Seeding the demo catalogue failed', error);

@@ -1,9 +1,7 @@
 import mongoose, { Types, isValidObjectId } from 'mongoose';
 
 import { UserModel } from '../auth/userModel';
-import { haversineKm } from '../trips/engine/travelTime';
-import type { GeoPoint } from '../trips/engine/types';
-import { isScheduledOn } from '../trips/visits';
+import { type GeoPoint, haversineKm } from '../shared/geo';
 import { HttpError } from '../middleware/errorHandler';
 import { isDuplicateKeyError } from '../shared/mongo';
 import { type ActivityDocument, ActivityModel, type CityCatalogue, CityCatalogueModel, toCityKey } from './activityModel';
@@ -127,10 +125,14 @@ function mergeDuplicatePlaces(places: readonly TaggedPlace[]): TaggedPlace[] {
   return [...merged.values()];
 }
 
+/** Whether an activity is a stop on a date in one of the traveller's trips; the Trip Engine answers it. */
+export type ScheduledVisitCheck = (userId: string, activityId: Types.ObjectId, date: string) => Promise<boolean>;
+
 /** Activity & Review Service: the cached activity catalogue per city. */
 export class ActivityService {
   constructor(
     private readonly placesClient: PlacesClient | null,
+    private readonly isScheduledOn: ScheduledVisitCheck,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -215,7 +217,7 @@ export class ActivityService {
     if (activity === null || haversineKm(location, { lat, lng }) * METRES_PER_KM > VERIFIED_RADIUS_M) {
       return false;
     }
-    return isScheduledOn(userId, activityId, this.now().toISOString().slice(0, 10));
+    return this.isScheduledOn(userId, activityId, this.now().toISOString().slice(0, 10));
   }
 
   /** An activity's reviews for reading, verified ones first, then newest first. */

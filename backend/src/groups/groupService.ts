@@ -3,11 +3,10 @@ import { randomInt } from 'node:crypto';
 import { Types, isValidObjectId } from 'mongoose';
 
 import { UserModel } from '../auth/userModel';
-import { TripModel } from '../trips/tripModel';
 import { HttpError } from '../middleware/errorHandler';
 import { isDuplicateKeyError } from '../shared/mongo';
 import { INTEREST_TAGS, type InterestTag } from '../shared/interestTags';
-import { LiveEvents, firstNameOf } from '../sync/liveEvents';
+import { LiveEvents, firstNameOf } from '../live/liveEvents';
 import { type GroupDocument, type GroupMember, GroupModel, type GroupRole } from './groupModel';
 
 /** Larger parties rarely move around a city together; the planner is tuned for small groups. */
@@ -98,13 +97,22 @@ function knownInterests(tags: readonly string[]): InterestTag[] {
   return tags.filter((tag): tag is InterestTag => INTEREST_TAGS.some((known) => known === tag));
 }
 
+/** A group's trips, as the Trip Engine keeps them: the Group Service lists them when members leave and deletes them with the group. */
+export interface GroupTrips {
+  idsOf(groupId: Types.ObjectId): Promise<string[]>;
+  deleteAll(groupId: Types.ObjectId): Promise<void>;
+}
+
 /** Group Service: travel groups, their members, invite codes and each member's trip preferences. */
 export class GroupService {
   private readonly membersLeftListeners: MembersLeftListener[] = [];
 
-  constructor(private readonly events: LiveEvents = new LiveEvents()) {}
+  constructor(
+    private readonly trips: GroupTrips,
+    private readonly events: LiveEvents = new LiveEvents(),
+  ) {}
 
-  /** Called after members lose access to a group's trips; the Trip Sync & Disruption Service cuts their live updates. */
+  /** Registers a listener for members losing access to a group's trips; the Trip Sync Service cuts their live updates. */
   onMembersLeft(listener: MembersLeftListener): void {
     this.membersLeftListeners.push(listener);
   }
@@ -229,8 +237,7 @@ export class GroupService {
       throw new HttpError(403, 'Only the group owner can remove members');
     }
     await GroupModel.updateOne({ _id: group._id }, { $pull: { members: { userId: target.userId } } });
-    const trips = await TripModel.find({ groupId: group._id }, { _id: 1 });
-    this.announceMembersLeft(group, [memberId], trips);
+    this.announceMembersLeft(group, [memberId], await this.trips.idsOf(group._id));
     const name = await firstNameOf(userId);
     const remaining = memberIds(group).filter((id) => id !== memberId);
     if (memberId === userId) {
@@ -248,10 +255,10 @@ export class GroupService {
     if (memberOf(group, userId)?.role !== 'owner') {
       throw new HttpError(403, 'Only the group owner can delete the group');
     }
-    const trips = await TripModel.find({ groupId: group._id }, { _id: 1 });
-    await TripModel.deleteMany({ groupId: group._id });
+    const tripIds = await this.trips.idsOf(group._id);
+    await this.trips.deleteAll(group._id);
     await GroupModel.deleteOne({ _id: group._id });
-    this.announceMembersLeft(group, memberIds(group), trips);
+    this.announceMembersLeft(group, memberIds(group), tripIds);
     await this.events.publish(memberIds(group), {
       type: 'groupDeleted',
       actorId: userId,
@@ -289,8 +296,8 @@ export class GroupService {
     return group;
   }
 
-  private announceMembersLeft(group: GroupDocument, userIds: string[], trips: { _id: Types.ObjectId }[]): void {
-    const left: MembersLeft = { groupId: group._id.toString(), userIds, tripIds: trips.map((trip) => trip._id.toString()) };
+  private announceMembersLeft(group: GroupDocument, userIds: string[], tripIds: string[]): void {
+    const left: MembersLeft = { groupId: group._id.toString(), userIds, tripIds };
     for (const listener of this.membersLeftListeners) {
       try {
         listener(left);

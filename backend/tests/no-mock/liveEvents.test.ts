@@ -6,7 +6,7 @@ import { ActivityModel } from '../../src/activities/activityModel';
 import type { GroupDto } from '../../src/groups/groupService';
 import type { JoinRequestDto } from '../../src/nearby/nearbyService';
 import type { PostDetailDto } from '../../src/posts/postService';
-import type { LiveEvent } from '../../src/sync/liveEvents';
+import type { LiveEvent } from '../../src/live/liveEvents';
 import { connectClient, startLiveServer } from '../helpers/liveServer';
 import { type TestApp, createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';

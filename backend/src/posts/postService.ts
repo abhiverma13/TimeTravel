@@ -1,13 +1,13 @@
 import { Types, isValidObjectId } from 'mongoose';
 
-import type { InterestTag } from '../activities/interests';
+import type { InterestTag } from '../shared/interestTags';
 import { UserModel } from '../auth/userModel';
 import type { Audience, FriendService } from '../friends/friendService';
 import type { Pace, TransportMode } from '../trips/engine/types';
 import type { TripDto, TripService } from '../trips/tripService';
 import type { Budget } from '../trips/tripOptions';
 import { HttpError } from '../middleware/errorHandler';
-import { LiveEvents, firstNameOf } from '../sync/liveEvents';
+import { LiveEvents, firstNameOf } from '../live/liveEvents';
 import { type CommentDocument, CommentModel, type PostDocument, PostModel } from './postModel';
 
 export const FEEDS = ['friends', 'everyone'] as const;

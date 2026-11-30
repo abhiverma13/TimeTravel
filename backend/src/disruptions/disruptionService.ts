@@ -8,7 +8,7 @@ import type { RankedCandidate } from '../trips/engine/candidates';
 import { type TripDocument, TripModel } from '../trips/tripModel';
 import type { TripDto, TripService } from '../trips/tripService';
 import { HttpError } from '../middleware/errorHandler';
-import { LiveEvents } from '../sync/liveEvents';
+import { LiveEvents } from '../live/liveEvents';
 import { type SuggestionDocument, SuggestionModel, type SuggestionReason } from './suggestionModel';
 import type { Forecast, WeatherClient } from './weatherClient';
 
@@ -139,7 +139,7 @@ function upcomingStops(trip: TripDocument, now: number, utcOffsetSeconds: number
 }
 
 /**
- * Trip Sync & Disruption Service, disruptions: on a timer, checks the forecast and venue status for the stops of trips
+ * Disruption Service: on a timer, checks the forecast and venue status for the stops of trips
  * under way, and proposes a change for a disrupted stop (an indoor activity instead of an outdoor one in the rain, or
  * another activity instead of a closed venue). Proposals reach the members live; nothing changes until one accepts.
  */
