@@ -9,7 +9,7 @@ import type { GeoPoint } from '../trips/engine/types';
 import { type TripDocument, TripModel } from '../trips/tripModel';
 import { addDays } from '../trips/tripCalendar';
 import { HttpError } from '../middleware/errorHandler';
-import { LiveEvents, firstNameOf } from '../live/liveEvents';
+import { type LiveEvents, firstNameOf } from '../live/liveEvents';
 import { type JoinRequestDocument, JoinRequestModel, type JoinRequestStatus } from './joinRequestModel';
 
 /** Trips with a stop this close to the traveller count as nearby. */
@@ -84,7 +84,7 @@ function roleOf(group: GroupDocument, userId: string): string | undefined {
 export class NearbyService {
   constructor(
     private readonly groupService: GroupService,
-    private readonly events: LiveEvents = new LiveEvents(),
+    private readonly events: LiveEvents,
     private readonly now: () => Date = () => new Date(),
   ) {}
 

@@ -8,7 +8,7 @@ import type { RankedCandidate } from '../trips/engine/candidates';
 import { type TripDocument, TripModel } from '../trips/tripModel';
 import type { TripDto, TripService } from '../trips/tripService';
 import { HttpError } from '../middleware/errorHandler';
-import { LiveEvents } from '../live/liveEvents';
+import type { LiveEvents } from '../live/liveEvents';
 import { type SuggestionDocument, SuggestionModel, type SuggestionReason } from './suggestionModel';
 import type { Forecast, WeatherClient } from './weatherClient';
 
@@ -150,7 +150,7 @@ export class DisruptionService {
     private readonly tripService: TripService,
     private readonly weatherClient: WeatherClient | null,
     private readonly placesClient: PlacesClient | null,
-    private readonly events: LiveEvents = new LiveEvents(),
+    private readonly events: LiveEvents,
     private readonly now: () => Date = () => new Date(),
   ) {}
 

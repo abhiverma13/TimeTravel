@@ -3,7 +3,7 @@ import { Types, isValidObjectId } from 'mongoose';
 import { type UserDocument, UserModel } from '../auth/userModel';
 import { HttpError } from '../middleware/errorHandler';
 import { escapePattern, isDuplicateKeyError } from '../shared/mongo';
-import { LiveEvents, firstNameOf } from '../live/liveEvents';
+import { type LiveEvents, firstNameOf } from '../live/liveEvents';
 import { type FriendshipDocument, FriendshipModel, pairKey } from './friendshipModel';
 
 const SEARCH_LIMIT = 20;
@@ -71,7 +71,7 @@ function describe(viewerId: string, user: UserDocument, friendship: FriendshipDo
 
 /** Friend Service: finding travellers, friend requests and friendships, and each account's privacy. */
 export class FriendService {
-  constructor(private readonly events: LiveEvents = new LiveEvents()) {}
+  constructor(private readonly events: LiveEvents) {}
 
   /** Travellers whose name contains the text, or whose email is exactly it, by name; not the caller. */
   async searchTravellers(viewerId: string, text: string): Promise<TravellerDto[]> {

@@ -6,7 +6,7 @@ import { UserModel } from '../auth/userModel';
 import { HttpError } from '../middleware/errorHandler';
 import { isDuplicateKeyError } from '../shared/mongo';
 import { INTEREST_TAGS, type InterestTag } from '../shared/interestTags';
-import { LiveEvents, firstNameOf } from '../live/liveEvents';
+import { type LiveEvents, firstNameOf } from '../live/liveEvents';
 import { type GroupDocument, type GroupMember, GroupModel, type GroupRole } from './groupModel';
 
 /** Larger parties rarely move around a city together; the planner is tuned for small groups. */
@@ -109,7 +109,7 @@ export class GroupService {
 
   constructor(
     private readonly trips: GroupTrips,
-    private readonly events: LiveEvents = new LiveEvents(),
+    private readonly events: LiveEvents,
   ) {}
 
   /** Registers a listener for members losing access to a group's trips; the Trip Sync Service cuts their live updates. */

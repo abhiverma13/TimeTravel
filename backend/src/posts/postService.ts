@@ -7,7 +7,7 @@ import type { Pace, TransportMode } from '../trips/engine/types';
 import type { TripDto, TripService } from '../trips/tripService';
 import type { Budget } from '../trips/tripOptions';
 import { HttpError } from '../middleware/errorHandler';
-import { LiveEvents, firstNameOf } from '../live/liveEvents';
+import { type LiveEvents, firstNameOf } from '../live/liveEvents';
 import { type CommentDocument, CommentModel, type PostDocument, PostModel } from './postModel';
 
 export const FEEDS = ['friends', 'everyone'] as const;
@@ -167,7 +167,7 @@ export class PostService {
   constructor(
     private readonly tripService: TripService,
     private readonly friendService: FriendService,
-    private readonly events: LiveEvents = new LiveEvents(),
+    private readonly events: LiveEvents,
   ) {}
 
   /**
