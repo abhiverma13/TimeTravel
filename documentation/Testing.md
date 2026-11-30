@@ -40,6 +40,7 @@
 | 2026-11-29 | 4.1, 4.2 | Added `CreateGroupTest`, `JoinGroupTest`, `SetGroupPreferencesTest` and `LeaveGroupTest`, and how User B takes part in the two-user tests, after the final action items asked for end-to-end tests of every use case of the Groups feature. |
 | 2026-11-29 | 4.1, 4.2 | Added `RemoveMemberTest` and `DeleteGroupTest`, so the end-to-end tests cover every use case of the Groups feature too; the View & Adjust Trip log is from a new run. |
 | 2026-11-29 | 2.3, 2.4, 2.5 | New coverage screenshots, and a high-level explanation of the uncovered branches, after the final action items asked for 100% coverage or an explanation of what is left. |
+| 2026-11-29 | 2.1.1, 2.5 | Added the tests of the four trip photo interfaces. The error handler's uncovered lines moved to 33-34. |
 
 ---
 
@@ -69,6 +70,10 @@
 | **GET /api/trips/:tripId** | [`backend/tests/no-mock/trips.test.ts#L410`](../backend/tests/no-mock/trips.test.ts#L410) | [`backend/tests/mock/trips.test.ts#L136`](../backend/tests/mock/trips.test.ts#L136) | Trip DB |
 | **GET /api/trips** | [`backend/tests/no-mock/trips.test.ts#L459`](../backend/tests/no-mock/trips.test.ts#L459) | [`backend/tests/mock/trips.test.ts#L157`](../backend/tests/mock/trips.test.ts#L157) | Trip DB |
 | **DELETE /api/trips/:tripId** | [`backend/tests/no-mock/deleteTrip.test.ts#L18`](../backend/tests/no-mock/deleteTrip.test.ts#L18) | [`backend/tests/mock/deleteTrip.test.ts#L20`](../backend/tests/mock/deleteTrip.test.ts#L20) | Trip DB |
+| **POST /api/trips/:tripId/photos** | [`backend/tests/no-mock/tripPhotos.test.ts#L39`](../backend/tests/no-mock/tripPhotos.test.ts#L39) | [`backend/tests/mock/tripPhotos.test.ts#L41`](../backend/tests/mock/tripPhotos.test.ts#L41) | Trip photo DB |
+| **GET /api/trips/:tripId/photos** | [`backend/tests/no-mock/tripPhotos.test.ts#L117`](../backend/tests/no-mock/tripPhotos.test.ts#L117) | [`backend/tests/mock/tripPhotos.test.ts#L59`](../backend/tests/mock/tripPhotos.test.ts#L59) | Trip photo DB |
+| **GET /api/trips/:tripId/photos/:photoId** | [`backend/tests/no-mock/tripPhotos.test.ts#L153`](../backend/tests/no-mock/tripPhotos.test.ts#L153) | [`backend/tests/mock/tripPhotos.test.ts#L77`](../backend/tests/mock/tripPhotos.test.ts#L77) | Trip photo DB |
+| **DELETE /api/trips/:tripId/photos/:photoId** | [`backend/tests/no-mock/tripPhotos.test.ts#L184`](../backend/tests/no-mock/tripPhotos.test.ts#L184) | [`backend/tests/mock/tripPhotos.test.ts#L95`](../backend/tests/mock/tripPhotos.test.ts#L95) | Trip photo DB |
 | **POST /api/trips/:tripId/adjust** | [`backend/tests/no-mock/adjust.test.ts#L41`](../backend/tests/no-mock/adjust.test.ts#L41) | [`backend/tests/mock/adjust.test.ts#L32`](../backend/tests/mock/adjust.test.ts#L32) | Trip DB (a concurrent change saved first, write failure), Activity DB, live-update push |
 | **Socket.io trip updates** | [`backend/tests/no-mock/tripSync.test.ts#L41`](../backend/tests/no-mock/tripSync.test.ts#L41) | [`backend/tests/mock/tripSync.test.ts#L22`](../backend/tests/mock/tripSync.test.ts#L22) | Trip DB (access check on subscribe) |
 | **Socket.io location sharing** | [`backend/tests/no-mock/tripSync.test.ts#L150`](../backend/tests/no-mock/tripSync.test.ts#L150) | [`backend/tests/mock/tripSync.test.ts#L49`](../backend/tests/mock/tripSync.test.ts#L49) | User DB (looking up the sharer) |
@@ -168,7 +173,7 @@ Without mocks, the external service clients are not reached: Google Places (`pla
 - **`src/trips/engine/adjust.ts` line 18**: during a re-plan, a reordering ends the day sooner and the freed time goes to another activity. Greedy insertion already places each stop at the least travel, so the short test days never improve by reordering; the engine's unit tests cover the reorder step ([`backend/tests/unit/localSearch.test.ts`](../backend/tests/unit/localSearch.test.ts) and [`backend/tests/unit/dayRepair.test.ts`](../backend/tests/unit/dayRepair.test.ts)).
 - **`src/sync/tripSync.ts` lines 148, 178, 182, 190 and 196**: `.catch` handlers on Socket.io calls (joining and leaving rooms, subscribing, sharing a location). Subscribing and sharing catch their own errors (tested with mocks), and joining or leaving a room cannot fail with the in-memory adapter, so these only log an unexpected bug instead of letting an unhandled rejection stop the server.
 - **`src/nearby/nearbyService.ts` (one function)**: the constructor's default clock. The tests inject their own clock (`backend/tests/helpers/testApp.ts`) so dates are predictable.
-- **`src/middleware/errorHandler.ts` lines 28-29**: passes an error to Express's default handler if a response was partly sent. No route writes before failing, so this is unreachable through the API; it follows the Express documentation's error-handling pattern.
+- **`src/middleware/errorHandler.ts` lines 33-34**: passes an error to Express's default handler if a response was partly sent. No route writes before failing, so this is unreachable through the API; it follows the Express documentation's error-handling pattern.
 - **`src/auth/authenticate.ts` line 28**: rejects a protected route reached without the session middleware. Every protected router installs `requireSession`, so this is a defensive check.
 
 **Uncovered branches (88.9% combined).** Besides the lines above, 114 of 1025 branches are not taken by the interface tests. They are of four kinds:

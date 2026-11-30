@@ -40,6 +40,7 @@
 | 2026-11-29 | 4.8 | Added how the trip-planning algorithm works, after the final action items asked how it prioritizes interests and manages time. |
 | 2026-11-29 | 3.7, 4.1, 4.2, 4.7 | After the final action items, places are searched live on Google Places: `GET /api/activities/search` adds what Google finds to the city's places. Each search is sent to Google once per city every 7 days (`placesearches`), so NFR 3 still bounds the cost. |
 | 2026-11-29 | 3.4, 3.5, 3.6, 4.6 | Browse & Search Activities can search a city's places by name, live on Google Places, and so can Create Trip's must-see and avoid list, after the final action items asked for places beyond those already stored. |
+| 2026-11-29 | 4.1, 4.2 | Added trip photos to the Trip Engine, after the final action items asked for photos on personal and group trips, kept off the feed: four interfaces under `/api/trips/{tripId}/photos` and the `tripphotos` collection. Photos are part of a trip, so they go when it goes. |
 
 ---
 
@@ -381,7 +382,15 @@ Screens from the CP3 build, signed in as a demo traveller:
         12. `void onTripChanged(TripListener listener)`
             - **Purpose**: The Trip Sync Service registers a listener here, which the Trip Engine calls after each saved change.
         13. `GroupTrips groupTrips`: `String[] idsOf(ObjectId groupId)` and `void deleteAll(ObjectId groupId)`
-            - **Purpose**: Given to the Group Service when it is created: it lists a group's trips when members leave, and deletes them with the group.
+            - **Purpose**: Given to the Group Service when it is created: it lists a group's trips when members leave, and deletes them, with their photos, with the group.
+        14. `POST /api/trips/{tripId}/photos` with a JPEG or PNG body returns `TripPhotoDto`
+            - **Purpose**: Adds a photo of up to 2 MB (413 above that) to a trip the caller can see (404 otherwise), up to 50 a trip (409 after that). `TripPhotoDto` is `{ id, tripId, addedBy: { id, name }, mine, createdAt }`. Photos never go on the feed or into a copied trip.
+        15. `GET /api/trips/{tripId}/photos` returns `{ photos: TripPhotoDto[] }`
+            - **Purpose**: Returns the trip's photos, newest first, without their images; `mine` marks the caller's own.
+        16. `GET /api/trips/{tripId}/photos/{photoId}` returns the image
+            - **Purpose**: Returns one photo's JPEG or PNG image, to a traveller who can see the trip.
+        17. `DELETE /api/trips/{tripId}/photos/{photoId}` returns 204
+            - **Purpose**: Removes a photo; only the traveller who added it may (403 otherwise). Deleting a trip deletes its photos.
 4. **Group Service**
     - **Purpose**: Manages groups, members, invite codes, and each member's interests and vetoes. It is separate because the Trip Engine and the Trip Sync Service need the same membership answer. Group trips belong to the current members, so leaving a group removes access to its trips.
     - **Interfaces**:
@@ -520,6 +529,7 @@ Screens from the CP3 build, signed in as a demo traveller:
         - `reviews`: ratings, comments and tags, each marked verified or not, with a version so two edits at once cannot both count.
         - `groups`: the invite code and each member's role, interests and vetoes.
         - `trips`: one document per trip with its days, stops, options and group, and for a copy the post it came from and whether its stops changed since. Stored as `itineraries` before CP3; the back-end moves old data on start.
+        - `tripphotos`: each trip's photos (the image, its type, who added it and when), indexed by trip.
         - `joinrequests`: requests to join a group through a nearby trip, and their answers.
         - `suggestions`: proposed days for disrupted stops, with the trip version they were made from.
         - `traveltimes`: cached Google Routes times, deleted after a week by a time-to-live index.
