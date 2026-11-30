@@ -8,9 +8,17 @@ import { INTEREST_TAGS } from './interests';
 import { MAX_REVIEW_COMMENT_LENGTH } from './reviewModel';
 import { BEST_TIMES, COST_LEVELS, MAX_REPORTED_DURATION, MIN_REPORTED_DURATION, SETTINGS } from './reviewTags';
 
+/** Shorter searches match too much to be worth a Google call. */
+export const MIN_SEARCH_LENGTH = 3;
+
 const listActivitiesQuery = z.object({
   city: z.string().trim().min(1, 'city is required').max(80),
   interest: z.enum(INTEREST_TAGS).optional(),
+});
+
+const searchActivitiesQuery = z.object({
+  city: z.string().trim().min(1, 'city is required').max(80),
+  query: z.string().trim().min(MIN_SEARCH_LENGTH, `query must be at least ${String(MIN_SEARCH_LENGTH)} characters`).max(80),
 });
 
 const reviewBody = z.object({
@@ -29,6 +37,7 @@ const reviewBody = z.object({
 
 /**
  * GET  /api/activities?city=<city>[&interest=<tag>]
+ * GET  /api/activities/search?city=<city>&query=<text>
  * POST /api/activities/:activityId/reviews
  * GET  /api/activities/:activityId/reviews
  */
@@ -39,6 +48,17 @@ export function createActivityRouter(authService: AuthService, activityService: 
   router.get('/', async (request, response) => {
     const { city, interest } = listActivitiesQuery.parse(request.query);
     response.json({ city, activities: await activityService.listActivities(city, interest) });
+  });
+
+  // Not async, so Codacy's no-misused-promises has nothing to flag; a failure still reaches the error handler
+  router.get('/search', (request, response, next) => {
+    const { city, query } = searchActivitiesQuery.parse(request.query);
+    activityService
+      .searchActivities(city, query)
+      .then((activities) => response.json({ city, activities }))
+      .catch((error: unknown) => {
+        next(error);
+      });
   });
 
   router.post('/:activityId/reviews', async (request, response) => {

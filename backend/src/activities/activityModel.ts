@@ -99,6 +99,26 @@ const cityCatalogueSchema = new Schema<CityCatalogue>({
 
 export const CityCatalogueModel = model<CityCatalogue>('CityCatalogue', cityCatalogueSchema);
 
+/** A live place search already sent to Google Places for a city, kept so the same search is not paid for again. */
+export interface PlaceSearch {
+  cityKey: string;
+  /** The searched text, lower case with single spaces. */
+  query: string;
+  /** The Google place ids it found, in the city. */
+  placeIds: string[];
+  searchedAt: Date;
+}
+
+const placeSearchSchema = new Schema<PlaceSearch>({
+  cityKey: { type: String, required: true },
+  query: { type: String, required: true },
+  placeIds: { type: [String], default: [] },
+  searchedAt: { type: Date, required: true },
+});
+placeSearchSchema.index({ cityKey: 1, query: 1 }, { unique: true });
+
+export const PlaceSearchModel = model<PlaceSearch>('PlaceSearch', placeSearchSchema);
+
 /** Case- and whitespace-insensitive key, so "vancouver " and "Vancouver" share one catalogue. */
 export function toCityKey(city: string): string {
   return city.trim().replace(/\s+/g, ' ').toLowerCase();

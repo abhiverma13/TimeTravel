@@ -1,6 +1,11 @@
 import { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
 
+/** Text to match literally inside a MongoDB `$regex`, not as a pattern. */
+export function escapePattern(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 /** MongoDB's error code for a write that would break a unique index. */
 export const DUPLICATE_KEY_ERROR = 11000;
 

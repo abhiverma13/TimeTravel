@@ -3,8 +3,8 @@ import mongoose, { Types, isValidObjectId } from 'mongoose';
 import { UserModel } from '../auth/userModel';
 import { type GeoPoint, haversineKm } from '../shared/geo';
 import { HttpError } from '../middleware/errorHandler';
-import { isDuplicateKeyError } from '../shared/mongo';
-import { type ActivityDocument, ActivityModel, type CityCatalogue, CityCatalogueModel, toCityKey } from './activityModel';
+import { escapePattern, isDuplicateKeyError } from '../shared/mongo';
+import { type ActivityDocument, ActivityModel, type CityCatalogue, CityCatalogueModel, PlaceSearchModel, toCityKey } from './activityModel';
 import { DEFAULT_CITY_MEAN_RATING, cityMeanRating, communityScore } from './communityScore';
 import { INTEREST_TAGS, type InterestTag, SEARCH_PHRASE_BY_TAG, interestsForPlace, typicalVisitMinutes } from './interests';
 import { type OpeningPeriod, toOpeningPeriods } from './openingHours';
@@ -20,6 +20,10 @@ export const REFRESH_RETRY_MS = 60 * 60 * 1000;
 export const VERIFIED_RADIUS_M = 150;
 const METRES_PER_KM = 1000;
 const REVIEW_LIST_LIMIT = 50;
+/** A live place search returns at most this many places. */
+export const SEARCH_LIMIT = 20;
+/** Places Google finds further than this from the middle of the city's catalogue belong to another city. */
+export const MAX_SEARCH_DISTANCE_KM = 50;
 /** How many times a review save is tried when another save of the same review gets in first. */
 const REVIEW_SAVE_ATTEMPTS = 3;
 const FORMER_TRAVELLER = 'Former traveller';
@@ -125,6 +129,59 @@ function mergeDuplicatePlaces(places: readonly TaggedPlace[]): TaggedPlace[] {
   return [...merged.values()];
 }
 
+/**
+ * Saves Google's places to a city. A catalogue refresh (`refresh`) updates every place and moves it to this city; a live
+ * search (`new only`) adds only places not known yet, so it never changes a place's interests or another city's places.
+ */
+async function savePlaces(cityKey: string, places: readonly TaggedPlace[], mode: 'refresh' | 'new only'): Promise<void> {
+  if (places.length === 0) {
+    return;
+  }
+  try {
+    await ActivityModel.bulkWrite(
+      places.map((place) => {
+        const interests = interestsForPlace(place.types, place.foundBy);
+        const fields = {
+          cityKey,
+          name: place.name,
+          address: place.address,
+          location: { type: 'Point' as const, coordinates: [place.location.lng, place.location.lat] },
+          interests,
+          durationMinutes: typicalVisitMinutes(interests),
+          googleRating: place.rating,
+          googleRatingCount: place.userRatingCount,
+          openingHours: toOpeningPeriods(place.openingPeriods),
+          priceLevel: place.priceLevel,
+        };
+        return {
+          updateOne: { filter: { placeId: place.placeId }, update: mode === 'refresh' ? { $set: fields } : { $setOnInsert: fields }, upsert: true },
+        };
+      }),
+      { ordered: false },
+    );
+  } catch (error) {
+    // Two searches saving the same new place at once: the place is there either way.
+    if (!isDuplicateKeyError(error)) {
+      throw error;
+    }
+  }
+}
+
+/** The middle of a city's known places, or null when it has none yet. */
+async function cityCentre(cityKey: string): Promise<GeoPoint | null> {
+  const [centre] = await ActivityModel.aggregate<GeoPoint>([
+    { $match: { cityKey } },
+    {
+      $group: {
+        _id: null,
+        lng: { $avg: { $arrayElemAt: ['$location.coordinates', 0] } },
+        lat: { $avg: { $arrayElemAt: ['$location.coordinates', 1] } },
+      },
+    },
+  ]);
+  return centre === undefined ? null : { lat: centre.lat, lng: centre.lng };
+}
+
 /** Whether an activity is a stop on a date in one of the traveller's trips; the Trip Engine answers it. */
 export type ScheduledVisitCheck = (userId: string, activityId: Types.ObjectId, date: string) => Promise<boolean>;
 
@@ -142,6 +199,22 @@ export class ActivityService {
     const catalogue = await this.ensureCatalogue(cityKey, city);
     const activities = await ActivityModel.find(interest ? { cityKey, interests: interest } : { cityKey });
     return activities.map((activity) => toActivityDto(activity, catalogue.meanRating)).sort(byCommunityScore);
+  }
+
+  /**
+   * Live place search: the city's places whose name contains the text, with what Google Places finds for it. Google
+   * gets each search once per city every 7 days (NFR 3), and the new places it finds join the city, so they can be
+   * planned, rated and added to trips. Without Google, or when it fails, only known places are searched.
+   */
+  async searchActivities(city: string, query: string): Promise<ActivityDto[]> {
+    const cityKey = toCityKey(city);
+    const catalogue = await this.ensureCatalogue(cityKey, city);
+    const found = await this.searchPlaces(cityKey, city.trim(), query.trim().replace(/\s+/g, ' ').toLowerCase());
+    const activities = await ActivityModel.find({
+      cityKey,
+      $or: [{ placeId: { $in: found } }, { name: { $regex: escapePattern(query.trim()), $options: 'i' } }],
+    });
+    return activities.map((activity) => toActivityDto(activity, catalogue.meanRating)).sort(byCommunityScore).slice(0, SEARCH_LIMIT);
   }
 
   /**
@@ -237,33 +310,7 @@ export class ActivityService {
   async importPlaces(city: string, places: readonly TaggedPlace[]): Promise<CityCatalogue> {
     const cityKey = toCityKey(city);
     const uniquePlaces = mergeDuplicatePlaces(places);
-    if (uniquePlaces.length > 0) {
-      await ActivityModel.bulkWrite(
-        uniquePlaces.map((place) => {
-          const interests = interestsForPlace(place.types, place.foundBy);
-          return {
-            updateOne: {
-              filter: { placeId: place.placeId },
-              update: {
-                $set: {
-                  cityKey,
-                  name: place.name,
-                  address: place.address,
-                  location: { type: 'Point', coordinates: [place.location.lng, place.location.lat] },
-                  interests,
-                  durationMinutes: typicalVisitMinutes(interests),
-                  googleRating: place.rating,
-                  googleRatingCount: place.userRatingCount,
-                  openingHours: toOpeningPeriods(place.openingPeriods),
-                  priceLevel: place.priceLevel,
-                },
-              },
-              upsert: true,
-            },
-          };
-        }),
-      );
-    }
+    await savePlaces(cityKey, uniquePlaces, 'refresh');
     const catalogue = {
       cityKey,
       displayName: city.trim(),
@@ -304,6 +351,35 @@ export class ActivityService {
       throw new HttpError(502, 'Could not load activities from Google Places');
     }
     return this.importPlaces(city, places);
+  }
+
+  // Google's places for a search: from the cache if this city had the same search in the last 7 days, otherwise one
+  // Text Search, keeping only the places near the city. A failed search is not cached, and returns the cached places.
+  private async searchPlaces(cityKey: string, city: string, query: string): Promise<string[]> {
+    const cached = await PlaceSearchModel.findOne({ cityKey, query });
+    const fresh = cached !== null && this.now().getTime() - cached.searchedAt.getTime() < CATALOGUE_TTL_MS;
+    if (fresh || this.placesClient === null) {
+      return cached?.placeIds ?? [];
+    }
+    let places: PlaceResult[];
+    try {
+      places = await this.placesClient.searchText(`${query} in ${city}`);
+    } catch (error) {
+      console.warn('Google Places search failed; searching the known places only', error);
+      return cached?.placeIds ?? [];
+    }
+    const centre = await cityCentre(cityKey);
+    const nearby = places.filter((place) => centre === null || haversineKm(centre, place.location) <= MAX_SEARCH_DISTANCE_KM);
+    await savePlaces(cityKey, nearby.map((place) => ({ ...place, foundBy: [] })), 'new only');
+    const placeIds = nearby.map((place) => place.placeId);
+    await PlaceSearchModel.updateOne({ cityKey, query }, { $set: { placeIds, searchedAt: this.now() } }, { upsert: true }).catch(
+      (error: unknown) => {
+        if (!isDuplicateKeyError(error)) {
+          throw error;
+        }
+      },
+    );
+    return placeIds;
   }
 
   /**

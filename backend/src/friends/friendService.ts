@@ -2,7 +2,7 @@ import { Types, isValidObjectId } from 'mongoose';
 
 import { type UserDocument, UserModel } from '../auth/userModel';
 import { HttpError } from '../middleware/errorHandler';
-import { isDuplicateKeyError } from '../shared/mongo';
+import { escapePattern, isDuplicateKeyError } from '../shared/mongo';
 import { LiveEvents, firstNameOf } from '../live/liveEvents';
 import { type FriendshipDocument, FriendshipModel, pairKey } from './friendshipModel';
 
@@ -46,11 +46,6 @@ export interface FriendRequestResult {
   traveller: TravellerDto;
   /** False if nothing new was saved: already asked, already friends, or it accepted their request. */
   created: boolean;
-}
-
-// Searched text is matched literally, not as a pattern.
-function escapePattern(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function relationTo(viewerId: string, userId: string, friendship: FriendshipDocument | null | undefined): FriendRelation {
