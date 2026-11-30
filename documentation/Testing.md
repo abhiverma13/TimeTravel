@@ -38,6 +38,7 @@
 | 2026-11-29 | 4.1, 4.2 | Added `BrowseSearchActivitiesTest`, so the end-to-end tests cover every use case of the Activities feature (Browse & Search Activities, with the live place search, and Rate & Review Activity), after the final action items; the Rate & Review log is from a new run. |
 | 2026-11-29 | 4.1, 4.2 | Added `AddPlaceToTripTest` and `DeleteTripTest`, so the end-to-end tests cover every use case of the Trip planning feature (Create Trip, Add Place to Trip, Delete Trip), after the final action items. |
 | 2026-11-29 | 4.1, 4.2 | Added `CreateGroupTest`, `JoinGroupTest`, `SetGroupPreferencesTest` and `LeaveGroupTest`, and how User B takes part in the two-user tests, after the final action items asked for end-to-end tests of every use case of the Groups feature. |
+| 2026-11-29 | 4.1, 4.2 | Added `RemoveMemberTest` and `DeleteGroupTest`, so the end-to-end tests cover every use case of the Groups feature too; the View & Adjust Trip log is from a new run. |
 
 ---
 
@@ -247,7 +248,7 @@ Without mocks, the external service clients are not reached: Google Places (`pla
 
 [`frontend/app/src/androidTest/java/com/example/cpen321application/e2e/`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/)
 
-There is one test class per use case. They cover every use case of three features: **Activities** (Browse & Search Activities, Rate & Review Activity) and **Trip planning** (Create Trip, Add Place to Trip, Delete Trip). Shared steps (waiting for the back-end, picking dates and times, scrolling) are in [`androidTest/.../testing/E2eTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/testing/E2eTest.kt), outside the `e2e` folder so the course script does not run it as a test.
+There is one test class per use case. They cover every use case of three features: **Activities** (Browse & Search Activities, Rate & Review Activity), **Trip planning** (Create Trip, Add Place to Trip, Delete Trip) and **Groups** (Create Group, Join Group, Set Group Preferences, Leave Group, Remove Member, Delete Group, View & Adjust Trip). Shared steps (waiting for the back-end, picking dates and times, scrolling) are in [`androidTest/.../testing/E2eTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/testing/E2eTest.kt), outside the `e2e` folder so the course script does not run it as a test.
 
 The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../frontend/app/src/main/java/com/example/cpen321application/ui/common/TestTags.kt)), so they depend on wording only where they check it. As the course requires, each test starts on the home screen signed in and runs against the real back-end without mocks. Each test creates the trips it needs, and dates are computed from the day it runs.
 
@@ -258,6 +259,7 @@ The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../fronte
 1. On a second phone or emulator, sign in to TimeTravel with another Google account (User B).
 2. In Groups, tap "Create a group", name it (for example "Crew B"), and note its invite code.
 3. Run the tests with that code: `USER_B_INVITE_CODE=<code> ./scripts/run-frontend-e2e-tests.sh` (in PowerShell, `$env:USER_B_INVITE_CODE = '<code>'` before `.\scripts\run-frontend-e2e-tests.ps1`), or add `-e userBInviteCode <code>` to `adb shell am instrument`.
+4. While `RemoveMemberTest` runs, the emulator shows a new group, "Removal &lt;number&gt;", with its invite code (also written to logcat under `TimeTravelE2E`). On User B's device, tap "Join with a code" and enter it within 3 minutes.
 
 Without the code, the tests that need User B are skipped; the others run as usual.
 
@@ -527,6 +529,58 @@ Without the code, the tests that need User B are skipped; the others run as usua
     11-29 22:07:07.571 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
     ```
 
+- **Use Case: Remove Member** (use case 14 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`RemoveMemberTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/RemoveMemberTest.kt)
+
+  One test, `removesAMemberAfterCancellingOnce` (1 to 4, with 2a on the way), with User B. It creates a group, then waits up to 3 minutes for User B to join it, and deletes the group at the end.
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | (Set-up: a member to remove.) | Create a group named "Removal &lt;number&gt;". Wait until two `groupMember` rows are listed, while User B joins with the invite code on the emulator's screen. |
+    | 1. On the group's page, the owner taps Remove on a member's row. | Click "Remove". |
+    | 2. The app asks "Remove &lt;name&gt;?". | Wait until "They lose access to the group's trips." is displayed. |
+    | 2a. The owner taps Cancel. | Click "Cancel". |
+    | 2a1. The dialog closes and the member stays. | Wait until the dialog is gone. Check two `groupMember` rows are listed. Click "Remove" again and wait for the dialog. |
+    | 3. The owner taps Remove. | Click `confirmButton`. |
+    | 4. The system removes the member, who loses the group's trips at once, and the app lists the remaining members. | Wait until one `groupMember` row is listed. |
+
+    Only the owner sees Remove; a member who is not the owner has no Remove button, and the back-end refuses with 403, which its interface tests cover.
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.RemoveMemberTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    11-29 22:10:12.638 I TestRunner: run started: 1 tests
+    11-29 22:10:24.106 I TestRunner: finished: removesAMemberAfterCancellingOnce(com.example.cpen321application.e2e.RemoveMemberTest)
+    11-29 22:10:24.123 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+    ```
+
+- **Use Case: Delete Group** (use case 15 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`DeleteGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/DeleteGroupTest.kt)
+
+  Two tests: `deletesAGroupAndItsTrips` (1 to 4) and `cancelKeepsTheGroup` (2a). The first gives its new group a one-day Vancouver trip 36 days ahead, so it can check the trip goes with the group.
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | 1. On the page of a group they own, the owner taps "Delete group". | Create a group, plan a group trip from `groupCreateTrip`, press back to the group's page, and wait for its `groupTrip`. Click `groupDeleteButton`. |
+    | 2. The app asks "Delete this group?". | Wait until "Delete this group?" is displayed. |
+    | 2a. The owner taps Cancel. | Click "Cancel". |
+    | 2a1. The dialog closes and the group stays. | Wait until the dialog is gone. Check `groupDeleteButton` exists. |
+    | 3. The owner taps Delete. | Click `confirmButton`. |
+    | 4. The system deletes the group and its trips for every member, and the app returns to the Groups tab without the group. | Wait until `groupsCreateButton` is displayed and the group's name is gone. Click `tabTrips` and check no `recentTrip` is on the group trip's day. |
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.DeleteGroupTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    11-29 22:10:27.160 I TestRunner: run started: 2 tests
+    11-29 22:10:36.788 I TestRunner: finished: cancelKeepsTheGroup(com.example.cpen321application.e2e.DeleteGroupTest)
+    11-29 22:10:47.591 I TestRunner: finished: deletesAGroupAndItsTrips(com.example.cpen321application.e2e.DeleteGroupTest)
+    11-29 22:10:47.598 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
+    ```
+
 - **Use Case: View & Adjust Trip** ([formal specification](Requirements_and_Design.md#uc4)): [`ViewAdjustTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/ViewAdjustTripTest.kt)
 
   - **Expected Behaviors:**
@@ -553,7 +607,7 @@ Without the code, the tests that need User B are skipped; the others run as usua
 
     com.example.cpen321application.e2e.ViewAdjustTripTest:.
 
-    Time: 17.433
+    Time: 16.343
 
     OK (1 test)
     ```

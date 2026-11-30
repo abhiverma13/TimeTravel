@@ -130,7 +130,7 @@ The back-end tests start their own in-memory MongoDB, so they need neither Docke
 
 On macOS / Linux, run `./scripts/run-frontend-e2e-tests.sh` and `./scripts/run-frontend-nfr-tests.sh`.
 
-They need Docker running, `frontend/local.properties` set up as in section 2, and the `Pixel_9` emulator. Each script starts the back-end, installs and launches the app, and waits: sign in inside the app, then press Enter in the terminal to run the tests. A suite with no test files is skipped. The end-to-end tests cover Create Trip, Rate & Review Activity and View & Adjust Trip; each creates the trip it needs.
+They need Docker running, `frontend/local.properties` set up as in section 2, and the `Pixel_9` emulator. Each script starts the back-end, installs and launches the app, and waits: sign in inside the app, then press Enter in the terminal to run the tests. A suite with no test files is skipped. The end-to-end tests cover every use case of three features: Activities, Trip planning and Groups; each creates the trips and groups it needs. Join Group, Leave Group and Remove Member also need a second traveller: set `USER_B_INVITE_CODE` to the invite code of their group (see [Testing.md 4.1](documentation/Testing.md#41-location-in-git-of-front-end-test-suite)).
 
 See [`documentation/Testing.md`](documentation/Testing.md) for details.
 
