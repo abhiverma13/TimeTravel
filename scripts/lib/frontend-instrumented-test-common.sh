@@ -2,6 +2,7 @@
 #
 # Shared helpers for frontend instrumented test runners (E2E + NFR).
 # Source after setting ROOT and FRONTEND_DIR.
+# Set USER_B_INVITE_CODE to the invite code of User B's group to run the tests a second traveller takes part in.
 #
 # Expected layout:
 #   frontend/app/src/androidTest/.../{e2e,nfr}/
@@ -119,11 +120,16 @@ run_instrumented_tests() {
   done
   class_arg="$(IFS=,; echo "${classes[*]}")"
 
+  local user_b=()
+  if [[ -n "${USER_B_INVITE_CODE:-}" ]]; then
+    user_b=(-Pandroid.testInstrumentationRunnerArguments.userBInviteCode="$USER_B_INVITE_CODE")
+  fi
+
   info "Running frontend ${label} tests (${class_arg}) ..."
   (
     cd "$FRONTEND_DIR"
     ./gradlew "$GRADLE_TASK" \
-      -Pandroid.testInstrumentationRunnerArguments.class="$class_arg"
+      -Pandroid.testInstrumentationRunnerArguments.class="$class_arg" ${user_b[@]+"${user_b[@]}"}
   )
   info "Frontend ${label} tests finished."
 }

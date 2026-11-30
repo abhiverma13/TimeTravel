@@ -153,7 +153,12 @@ function Run-InstrumentedTests($suite) {
     Info "Running frontend ${label} tests (${classArg}) ..."
     Push-Location $FrontendDir
     try {
-        & .\gradlew.bat $script:GradleTask "-Pandroid.testInstrumentationRunnerArguments.class=$classArg"
+        $gradleArgs = @($script:GradleTask, "-Pandroid.testInstrumentationRunnerArguments.class=$classArg")
+        # With USER_B_INVITE_CODE set (User B's group), the tests a second traveller takes part in also run.
+        if ($env:USER_B_INVITE_CODE) {
+            $gradleArgs += "-Pandroid.testInstrumentationRunnerArguments.userBInviteCode=$($env:USER_B_INVITE_CODE)"
+        }
+        & .\gradlew.bat @gradleArgs
         if ($LASTEXITCODE -ne 0) { Die "Frontend ${label} tests failed." }
     }
     finally {
