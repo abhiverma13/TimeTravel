@@ -1,0 +1,76 @@
+@startuml dependency_diagram
+' The layout of dependency_diagram.svg, which adds MongoDB under the Back-end box
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam ArrowColor #3C6850
+skinparam ArrowThickness 1.6
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #3C6850
+  FontColor #1C382C
+  FontStyle bold
+}
+skinparam package {
+  BorderColor #2F5D46
+  FontColor #1C382C
+  FontSize 20
+}
+
+
+rectangle "Android App" as App
+rectangle "Google Identity\nServices" as GIS <<external>> #line.dashed
+rectangle "Google Maps\nSDK for Android" as Maps <<external>> #line.dashed
+rectangle "Fused Location\nProvider" as Fused <<external>> #line.dashed
+rectangle "Google Places API" as Places <<external>> #line.dashed
+rectangle "Google Routes API" as Routes <<external>> #line.dashed
+rectangle "OpenWeather API" as Weather <<external>> #line.dashed
+
+package "Back-end" as Backend {
+  rectangle "User Service" as User
+  rectangle "Feed Service" as Feed
+  rectangle "Nearby Service" as Nearby
+  rectangle "Trip Sync Service" as Sync
+  rectangle "Notification Service" as Notification
+  rectangle "Friend Service" as Friend
+  rectangle "Disruption Service" as Disruption
+  rectangle "Trip Engine" as Engine #3F6E55;text:FFFFFF
+  rectangle "Group Service" as Group
+  rectangle "Activity Service" as Activity
+  rectangle "Live Event Service" as Live
+}
+
+App --> GIS
+App --> Maps
+App --> Fused
+App --> Backend : REST, Socket.io
+
+User --> GIS
+Feed --> Friend
+Feed --> Engine
+Feed --> Live
+Nearby --> Group
+Nearby --> Engine
+Nearby --> Live
+Sync --> Disruption
+Sync --> Engine
+Sync --> Group
+Sync --> Live
+Notification --> Live
+Friend --> Live
+Disruption --> Engine
+Disruption --> Group
+Disruption --> Activity
+Disruption --> Live
+Disruption --> Weather
+Disruption --> Places
+Engine --> Activity
+Engine --> Group
+Engine --> Places
+Engine --> Routes
+Group --> Live
+Activity --> Places
+@enduml

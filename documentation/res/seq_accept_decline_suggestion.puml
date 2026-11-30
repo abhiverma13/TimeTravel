@@ -5,6 +5,7 @@ title Accept or Decline Disruption Suggestion
 actor "Trip member" as Member
 participant "Members'\nAndroid Apps" as Apps
 participant "Trip Sync\nService" as Sync
+participant "Live Event\nService" as Live
 participant "Disruption\nService" as Disruption
 participant "OpenWeather API" as Weather
 participant "Google Places API" as Places
@@ -32,7 +33,9 @@ loop for each trip (one trip's failure does not stop the others)
         Engine -> MongoDB : findTrip, listActivities(city), cached travel times
         Engine --> Disruption : the day without the stop, its time given to another activity,\nor left free when nothing fits (not saved)
         Disruption -> MongoDB : saveSuggestion(proposed day, based on version, expires in 12 hours)
-        Disruption -> Sync : suggestion added; live event for every member
+        Disruption -> Sync : suggestion added (to the listener the Trip Sync Service registered)
+        Disruption -> Live : publish(every member, liveEvent { type: suggestion })
+        Live -> Sync : live event (to its listeners)
         Sync -> Apps : Socket.io suggestionAdded { suggestion } to the trip's room
         Sync -> Apps : Socket.io liveEvent { type: suggestion } to every member, kept for the Trips tab's red dot
         alt a member's app is offline or the trip is not open

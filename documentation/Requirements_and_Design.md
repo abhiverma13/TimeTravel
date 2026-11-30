@@ -36,6 +36,7 @@
 | 2026-11-17 | 3.6 | Retook the Trips, Trip and Group screens to show deleting a trip and how a trip's stops were picked. |
 | 2026-11-17 | 3.6 | Retook the Trip screen: "Live" is now a small tag, and the planning time and candidate count are gone. |
 | 2026-11-29 | 3.1, 3.2, 3.4, 3.5, 3.6, 4.6 | After the final action items: Plan Trip is now Create Trip (the feature keeps its name, Trip planning); the Sign in feature is Authentication; a new Profile management feature holds Edit Profile and Set Account Privacy; finding travellers is a step of Add Friend rather than a use case; and no feature name joins two ideas (Activities, Groups, Trip map). |
+| 2026-11-29 | 4.1, 4.5, 4.6 | After the final action items asked for one-way dependencies, every arrow in the dependency diagram points one way, as the code does. A component that needs to hear about changes registers a listener with the one that makes them; the Activity Service is given the Trip Engine's visit check and the Group Service its group's trips; and live events have their own Live Event Service, so the services that publish them no longer depend on the Trip Sync Service. |
 
 ---
 
@@ -360,11 +361,15 @@ Screens from the CP3 build, signed in as a demo traveller:
         8. `TripSnapshot snapshot(String userId, String tripId)` and `TripDto copyTrip(String userId, TripSnapshot trip, String startDate, String note)`
             - **Purpose**: Called by the Feed Service to freeze a trip for a post, and to copy a shared trip onto new dates with each day re-timed.
         9. `boolean isScheduledOn(String userId, ObjectId activityId, String date)`
-            - **Purpose**: Called by the Activity Service to verify a visit: whether the activity is a stop on that date in one of the traveller's trips.
+            - **Purpose**: Given to the Activity Service when it is created, which calls it to verify a visit: whether the activity is a stop on that date in one of the traveller's trips.
         10. `ProposedDay proposeReplacement(ObjectId tripId, int dayIndex, String activityId, Filter allowed)` and `TripDto applyProposedDay(String userId, String tripId, ProposedDay proposal, int dayIndex, String summary)`
             - **Purpose**: Called by the Disruption Service to build a day with one stop replaced, and to save it once a member accepts, if the trip is unchanged.
         11. `DELETE /api/trips/{tripId}` returns 204
             - **Purpose**: Deletes a trip; only the traveller who planned it may (403 otherwise), and a group trip goes for every member.
+        12. `void onTripChanged(TripListener listener)`
+            - **Purpose**: The Trip Sync Service registers a listener here, which the Trip Engine calls after each saved change.
+        13. `GroupTrips groupTrips`: `String[] idsOf(ObjectId groupId)` and `void deleteAll(ObjectId groupId)`
+            - **Purpose**: Given to the Group Service when it is created: it lists a group's trips when members leave, and deletes them with the group.
 4. **Group Service**
     - **Purpose**: Manages groups, members, invite codes, and each member's interests and vetoes. It is separate because the Trip Engine and the Trip Sync Service need the same membership answer. Group trips belong to the current members, so leaving a group removes access to its trips.
     - **Interfaces**:
@@ -388,8 +393,8 @@ Screens from the CP3 build, signed in as a demo traveller:
             - **Purpose**: Adds a traveller with their profile interests in one atomic update (409 if full); used when joining by code and by the Nearby Service.
         10. `GroupTripPreferences preferencesOf(ObjectId groupId)`
             - **Purpose**: Returns the combined preferences without an access check, for callers already checked and for the timer.
-        11. `void onMembersLeft(MembersLeft left)`, with `MembersLeft` `{ groupId, userIds, tripIds }`
-            - **Purpose**: Tells the Trip Sync Service who lost access to which trips after a member leaves or is removed, or the group is deleted.
+        11. `void onMembersLeft(MembersLeftListener listener)`, with `MembersLeft` `{ groupId, userIds, tripIds }`
+            - **Purpose**: The Trip Sync Service registers a listener here, which the Group Service calls with who lost access to which trips after a member leaves or is removed, or the group is deleted.
 5. **Trip Sync Service**
     - **Purpose**: A Socket.io hub with one room per trip and one per signed-in traveller. A persistent socket, rather than polling, delivers a change to every device within seconds (NFR 2).
     - **Interfaces**:
@@ -400,24 +405,22 @@ Screens from the CP3 build, signed in as a demo traveller:
         3. Server event `tripAccessLost { tripId }`
             - **Purpose**: Sent to every device of a traveller who left the trip's group, was removed, or whose group was deleted. Those devices leave the trip's room and stop sharing their position at once, so a removed member sees nothing more.
         4. Server event `liveEvent { type, area, text, actorId, groupId?, tripId?, postId?, at }`
-            - **Purpose**: Tells every device of a traveller, wherever they are in the app, about something another traveller (or the Disruption Service) did that concerns them: a friend request sent, accepted, declined or cancelled, or a friendship removed; a member joining, leaving or being removed, or the group being deleted; a join request and its answer; a like or comment on their post; a new suggestion for their trip. `area` is the tab it belongs to (`trips`, `groups`, `feed` or `profile`), and `text` is ready to show, such as "Ava joined Crew". The traveller who acted never gets their own event.
-        5. `void publish(String[] recipientIds, LiveEvent event)`
-            - **Purpose**: Called by the Friend, Group, Nearby, Feed and Disruption services after each change that concerns another traveller. A push that fails is logged and never fails the change itself.
-        6. `void onTripChanged(TripChange change)`
-            - **Purpose**: Called by the Trip Engine after each saved change; broadcasts it to the trip's room.
+            - **Purpose**: Tells every device of a traveller, wherever they are in the app, about something another traveller (or the Disruption Service) did that concerns them, as the Live Event Service passes it on: a friend request sent, accepted, declined or cancelled, or a friendship removed; a member joining, leaving or being removed, or the group being deleted; a join request and its answer; a like or comment on their post; a new suggestion for their trip. `area` is the tab it belongs to (`trips`, `groups`, `feed` or `profile`), and `text` is ready to show, such as "Ava joined Crew". The traveller who acted never gets their own event.
 6. **Disruption Service**
     - **Purpose**: A timer that checks trips under way for rain during outdoor stops and closed venues, and keeps each proposed change as a suggestion until a member answers it. It is separate so the Trip Engine never waits on weather or venue checks.
     - **Interfaces**:
         1. `int checkActiveTrips()`
             - **Purpose**: Runs every 30 minutes: checks the forecast and venue status of stops starting within 36 hours on trips under way, and makes a suggestion for each disrupted stop. One trip's failure never stops the others.
         2. `boolean suggest(ObjectId tripId, int dayIndex, String activityId, String reason)` and server event `suggestionAdded { suggestion: SuggestionDto }`
-            - **Purpose**: Asks the Trip Engine for the day without the disrupted stop, saves it as a suggestion for 12 hours, and pushes it to the trip's room through the Trip Sync Service, unless one is already waiting for that stop.
+            - **Purpose**: Asks the Trip Engine for the day without the disrupted stop, saves it as a suggestion for 12 hours, and tells its listeners (the Trip Sync Service pushes it to the trip's room), unless one is already waiting for that stop.
         3. `GET /api/suggestions?tripId=<id>` returns `{ suggestions: SuggestionDto[] }`
             - **Purpose**: Returns the trip's waiting suggestions for its current version. `SuggestionDto` is `{ id, tripId, dayIndex, date, activityId, activityName, reason, message, proposedStops, proposedDay, createdAt, expiresAt }`; `proposedDay` is `{ stops: [{ activityId, name, startTime, endTime, travelMinutes }], returnTravelMinutes }`, the whole day if accepted, for the preview.
         4. `POST /api/suggestions/{suggestionId}/accept` returns `TripDto`
             - **Purpose**: Saves the proposed day if the trip is unchanged (409 otherwise) and pushes it like any adjustment.
         5. `POST /api/suggestions/{suggestionId}/decline` returns 204
             - **Purpose**: Declines the suggestion; the trip stays as it is. Each suggestion is answered once (409 after that).
+        6. `void onSuggestion(SuggestionListener listener)`
+            - **Purpose**: The Trip Sync Service registers a listener here, which the Disruption Service calls with each new suggestion.
 
 7. **Friend Service**
     - **Purpose**: Manages traveller search, friend requests, friendships and account privacy. It is separate so the rule for who sees a traveller's details and posts lives in one place.
@@ -484,7 +487,14 @@ Screens from the CP3 build, signed in as a demo traveller:
         2. `POST /api/notifications/read` body `{ area?: "trips" | "groups" | "feed" | "profile" }` returns `{ unread }`
             - **Purpose**: Marks the caller's notifications in one area read (every area without one), when the traveller opens that tab.
         3. `void store(String[] recipientIds, LiveEvent event)`
-            - **Purpose**: Listens to every live event the services publish and keeps one notification per recipient for 30 days.
+            - **Purpose**: Registered as a listener with the Live Event Service; keeps one notification per recipient of every live event for 30 days.
+11. **Live Event Service**
+    - **Purpose**: Carries live events from the services that cause them to their listeners: the Trip Sync Service pushes each to the recipients' devices, and the Notification Service keeps it for the red dots. It is separate so the services that publish events depend on it alone, not on the Socket.io hub.
+    - **Interfaces**:
+        1. `void publish(String[] recipientIds, LiveEvent event)`
+            - **Purpose**: Called by the Friend, Group, Nearby, Feed and Disruption services after each change that concerns another traveller. The traveller who acted never gets their own event, and a listener that fails is logged and never fails the change itself.
+        2. `void subscribe(LiveEventListener listener)`
+            - **Purpose**: The Trip Sync and Notification services register here to receive every live event.
 
 ### **4.2. Databases**
 
@@ -568,9 +578,9 @@ Deployment: **Docker Compose** runs the back-end and MongoDB together on a cloud
 
 ![Dependency diagram](images/dependency_diagram.png)
 
-Every service also checks each request's session with the User Service; those arrows are left out.
+Each arrow points from a component to one it calls. A component that needs to hear about changes (the Trip Sync Service, for trip changes, members leaving and new suggestions) registers a listener with the component that makes them, so the arrow still points from the listener. Every service also checks each request's session with the User Service; those arrows are left out.
 
-Source: [`res/dependency_diagram.svg`](res/dependency_diagram.svg).
+Source: [`res/dependency_diagram.svg`](res/dependency_diagram.svg), laid out from [`res/dependency_diagram.puml`](res/dependency_diagram.puml).
 
 ### **4.6. Use Case Sequence Diagram (5 Most Major Use Cases)**
 
