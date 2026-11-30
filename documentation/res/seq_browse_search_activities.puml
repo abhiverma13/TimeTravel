@@ -45,6 +45,27 @@ alt no activities in the city
 else
   App --> Traveller : activity cards: score, ratings, visit length, today's hours, community tags
 end
+opt the traveller types 3 characters or more in "Search places in <city>"
+  App -> App : waits until the typing pauses
+  App -> Activities : GET /api/activities/search?city=<city>&query=<text>
+  Activities -> MongoDB : findPlaceSearch(cityKey, text): PlaceSearch | null
+  alt not searched for this city in the last 7 days
+    Activities -> Places : POST places:searchText(textQuery "<text> in <city>"): Place[]
+    alt Places fails
+      Activities -> Activities : searches the known places only
+    else Places answers
+      Activities -> MongoDB : insertNewActivities(places within 50 km of the city)
+      Activities -> MongoDB : savePlaceSearch(cityKey, text, placeIds, searchedAt)
+    end
+  end
+  Activities -> MongoDB : findActivities(cityKey, name contains the text or found by the search): Activity[]
+  Activities --> App : 200 { city, activities: ActivityDto[] }
+  alt no place matches
+    App --> Traveller : "No places match "<text>" in <city>."
+  else
+    App --> Traveller : the places under "Places matching "<text>""
+  end
+end
 opt the traveller taps Reviews on a card
   App -> Activities : GET /api/activities/{activityId}/reviews
   Activities -> MongoDB : findReviews(activityId): verified first, then newest, up to 50, with authors' names

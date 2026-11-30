@@ -39,6 +39,7 @@
 | 2026-11-29 | 4.1, 4.5, 4.6 | After the final action items asked for one-way dependencies, every arrow in the dependency diagram points one way, as the code does. A component that needs to hear about changes registers a listener with the one that makes them; the Activity Service is given the Trip Engine's visit check and the Group Service its group's trips; and live events have their own Live Event Service, so the services that publish them no longer depend on the Trip Sync Service. |
 | 2026-11-29 | 4.8 | Added how the trip-planning algorithm works, after the final action items asked how it prioritizes interests and manages time. |
 | 2026-11-29 | 3.7, 4.1, 4.2, 4.7 | After the final action items, places are searched live on Google Places: `GET /api/activities/search` adds what Google finds to the city's places. Each search is sent to Google once per city every 7 days (`placesearches`), so NFR 3 still bounds the cost. |
+| 2026-11-29 | 3.4, 3.5, 3.6, 4.6 | Browse & Search Activities can search a city's places by name, live on Google Places, and so can Create Trip's must-see and avoid list, after the final action items asked for places beyond those already stored. |
 
 ---
 
@@ -102,7 +103,7 @@ Actions use the same words everywhere: travellers *add* and *remove* friends, pl
   3. **Edit Profile**: the traveller sets their home city and interests.
   4. **Set Account Privacy**: a traveller makes their account private or public.
 - Use cases for feature 3: **Activities**
-  5. **Browse & Search Activities**: the traveller lists a city's activities by community score, optionally for one interest, and reads their reviews.
+  5. **Browse & Search Activities**: the traveller lists a city's activities by community score, optionally for one interest, and reads their reviews, or searches the city's places by name, live on Google Places.
   6. **Rate & Review Activity**: the traveller rates an activity 1 to 5 stars, optionally with a review and tags; a review written at the place during their trip is verified.
 - Use cases for feature 4: **Trip planning**
   7. **Create Trip**: the organizer enters the destination, dates, hours, lodging, interests, pace, way of getting around, budget, and places to see or avoid, and receives the trip's day-by-day plan with how its stops were picked.
@@ -146,7 +147,7 @@ Actions use the same words everywhere: travellers *add* and *remove* friends, pl
 
 #### Use Case 1: Browse & Search Activities
 
-**Description**: The traveller lists a city's activities by community score, optionally for one interest.
+**Description**: The traveller lists a city's activities by community score, optionally for one interest, or searches its places by name, live on Google Places.
 
 **Primary actor(s)**: Traveller (secondary: Google Places API)
 
@@ -156,6 +157,9 @@ Actions use the same words everywhere: travellers *add* and *remove* friends, pl
 3. The traveller enters a city, optionally selects an interest filter, and taps Search.
 4. The system loads the city's activities from its cache, or from Google Places if the city was not fetched in the last 7 days.
 5. The app lists the activities, best community score first, each with its name, interests, score, review counts, visit length, today's opening hours and top tags.
+6. The traveller optionally types at least 3 characters in "Search places in &lt;city&gt;".
+7. The system finds the city's places whose name contains the text, and asks Google Places for it unless the same search was made for this city in the last 7 days. New places it finds within 50 km of the city join the city.
+8. The app lists the places under "Places matching "&lt;text&gt;"", as in step 5. Clearing the search shows the best-rated list again.
 
 **Failure scenario(s)**:
 - 3a. The city field is empty.
@@ -169,6 +173,10 @@ Actions use the same words everywhere: travellers *add* and *remove* friends, pl
     - 4c1. The app shows "Couldn't reach TimeTravel. Check your connection and try again."
 - 5a. The city has no activities.
     - 5a1. The app shows "No activities found for &lt;city&gt;."
+- 7a. Google Places cannot be reached.
+    - 7a1. The system searches only the places it already knows, and the scenario continues at step 8.
+- 8a. No place matches.
+    - 8a1. The app shows "No places match "&lt;text&gt;" in &lt;city&gt;."
 
 <a name="uc2"></a>
 
@@ -207,7 +215,7 @@ Actions use the same words everywhere: travellers *add* and *remove* friends, pl
 2. The app shows the Trip Builder, with the destination and interests prefilled from the organizer's profile.
 3. The organizer enters the destination city and chooses the trip's first and last day.
 4. The organizer optionally changes the daily start and end times, sets arrival and departure times, enters their lodging, and changes the interests and pace.
-5. The organizer optionally chooses how they get around (Walk, Transit or Drive) and a budget per activity (Any, $ or $$), and taps "Choose places" to search the city's places and mark any of them Must-see or Avoid.
+5. The organizer optionally chooses how they get around (Walk, Transit or Drive) and a budget per activity (Any, $ or $$), and taps "Choose places" to search the city's places (live on Google Places from 3 characters) and mark any of them Must-see or Avoid.
 6. The organizer taps "Generate trip".
 7. The system leaves out avoided and over-budget places, ranks the rest with must-see places first, gets travel times from Google Routes, and schedules each day around opening hours, travel time, the day's hours and the pace, starting and ending at the lodging.
 8. The app shows a day-by-day timeline with each stop's time, name, score and interests, the travel time between stops (for example "12 min walk"), and when the organizer is back at the lodging. The summary says whether travel times come from Google Routes or are estimated, and lists how the stops were picked: community rating raised for matching interests, must-see places first, avoided and over-budget places left out, and places within 25 km of the lodging fitted around opening hours and travel time.
