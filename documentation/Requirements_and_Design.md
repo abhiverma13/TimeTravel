@@ -41,6 +41,7 @@
 | 2026-11-29 | 3.7, 4.1, 4.2, 4.7 | After the final action items, places are searched live on Google Places: `GET /api/activities/search` adds what Google finds to the city's places. Each search is sent to Google once per city every 7 days (`placesearches`), so NFR 3 still bounds the cost. |
 | 2026-11-29 | 3.4, 3.5, 3.6, 4.6 | Browse & Search Activities can search a city's places by name, live on Google Places, and so can Create Trip's must-see and avoid list, after the final action items asked for places beyond those already stored. |
 | 2026-11-29 | 4.1, 4.2 | Added trip photos to the Trip Engine, after the final action items asked for photos on personal and group trips, kept off the feed: four interfaces under `/api/trips/{tripId}/photos` and the `tripphotos` collection. Photos are part of a trip, so they go when it goes. |
+| 2026-11-29 | 3.1, 3.2, 3.4, 3.6 | Added F11 Trip photos (Add Trip Photo, Remove Trip Photo), after the final action items asked for photos on personal and group trips, kept off the feed. The Trip screen shows the end of a trip, with its Photos section. |
 
 ---
 
@@ -68,6 +69,7 @@ A **trip** is everything a traveller plans for one city and set of dates: the da
 8. **F8 Trip feed** (CP2, extended in CP3): travellers share trips with a rating and caption to the Friends and Everyone feeds, like and comment on them, and copy them onto new dates. A copy shared unchanged joins the original's card, which shows who planned the trip, how many travellers took it and their average rating; a changed copy asks whether to link back.
 9. **F9 Trip map** (CP2): a map of each day's stops and route with the traveller's position. On the trip's day, arriving within 100 m ticks a stop off. Group members can share their positions while the map is open; positions are never stored.
 10. **F10 Nearby trips** (CP2): a group's owner opens a group trip to nearby travellers, who see its plan (never the lodging or anyone's position) and can ask to join; the owner accepts or declines.
+11. **F11 Trip photos** (final release): the travellers in a trip add photos to it from their phone and see each other's; each removes only their own. Photos stay with the trip and never go on the feed.
 
 How the features satisfy the project scope:
 
@@ -141,6 +143,9 @@ Actions use the same words everywhere: travellers *add* and *remove* friends, pl
   32. **Ask to Join Trip**: a traveller asks to join an open trip's group, with an optional note.
   33. **Open or Close Trip to Nearby Travellers**: a group's owner opens a group trip to nearby travellers, or closes it.
   34. **Accept or Decline Join Request**: the group's owner accepts a request, adding the traveller to the group, or declines it.
+- Use cases for feature 11: **Trip photos**
+  35. **Add Trip Photo**: a traveller in a trip picks a photo on their phone and adds it to the trip; everyone in the trip sees it.
+  36. **Remove Trip Photo**: a traveller removes a photo they added.
 
 ### **3.5. Formal Use Case Specifications (5 Most Major Use Cases)**
 

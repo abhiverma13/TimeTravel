@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="2800" viewBox="0 0 1420 2800">
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="2998" viewBox="0 0 1420 2998">
 <defs>
 <marker id="general" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="18" markerHeight="18" orient="auto"><path d="M 1 1 L 15 8 L 1 15 Z" fill="#FFFFFF" stroke="#2F5D46" stroke-width="1.8"/></marker>
 </defs>
-<rect width="1420" height="2800" fill="#FFFFFF"/>
-<rect x="250" y="30" width="822" height="2750" fill="#FFFFFF" stroke="#1C382C" stroke-width="2.6"/>
+<rect width="1420" height="2998" fill="#FFFFFF"/>
+<rect x="250" y="30" width="822" height="2948" fill="#FFFFFF" stroke="#1C382C" stroke-width="2.6"/>
 <text x="270.0" y="68.0" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="bold" fill="#1C382C" text-anchor="start">TimeTravel</text>
 <path d="M 270 110 L 270 82 L 444 82 L 454 110 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
 <rect x="270" y="110" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
@@ -35,7 +35,10 @@
 <path d="M 270 2468 L 270 2440 L 435 2440 L 445 2468 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
 <rect x="270" y="2468" width="782" height="292" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
 <text x="280.0" y="2460.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F10 Nearby trips</text>
-<path d="M 215.0 244.0 L 215.0 2602.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 270 2810 L 270 2782 L 426 2782 L 436 2810 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
+<rect x="270" y="2810" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
+<text x="280.0" y="2802.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F11 Trip photos</text>
+<path d="M 215.0 244.0 L 215.0 2944.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <path d="M 215.0 244.0 L 656.0 244.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="215.0" cy="244.0" r="4" fill="#6F8572"/>
 <path d="M 402.0 244.0 L 402.0 228.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
@@ -103,6 +106,11 @@
 <path d="M 402.0 2602.0 L 402.0 2586.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="402.0" cy="2602.0" r="4" fill="#6F8572"/>
 <path d="M 656.0 2602.0 L 656.0 2586.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 2944.0 L 656.0 2944.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="2944.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 2944.0 L 402.0 2928.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="2944.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 2944.0 L 656.0 2928.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <path d="M 160.0 718.0 L 160.0 2626.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <line x1="207" y1="718" x2="223" y2="718" stroke="#FFFFFF" stroke-width="8"/>
 <path d="M 160.0 718.0 L 910.0 718.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
@@ -254,4 +262,8 @@
 <ellipse cx="656" cy="2686" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
 <text x="656.0" y="2680.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">34. Accept or Decline</text>
 <text x="656.0" y="2703.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Join Request</text>
+<ellipse cx="402" cy="2884" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="2890.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">35. Add Trip Photo</text>
+<ellipse cx="656" cy="2884" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="2890.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">36. Remove Trip Photo</text>
 </svg>
