@@ -16,9 +16,11 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.test.platform.app.InstrumentationRegistry
 import com.example.cpen321application.MainActivity
 import com.example.cpen321application.ui.common.TestTags
 import java.time.LocalDate
@@ -30,6 +32,11 @@ private const val START_TIMEOUT_MS = 20_000L
 private const val SERVER_TIMEOUT_MS = 10_000L
 // Generating a plan, or a city's first search, can call Google.
 private const val PLAN_TIMEOUT_MS = 25_000L
+private const val FIRST_PICKER_YEAR = 1900
+private const val MONTHS_PER_YEAR = 12
+
+/** The instrumentation argument naming User B's group, for the tests a second traveller takes part in. */
+const val USER_B_INVITE_CODE = "userBInviteCode"
 
 // How the date pickers describe a day, for example "November 2, 2026" inside "Monday, November 2, 2026".
 private val PICKER_DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US)
@@ -113,6 +120,11 @@ abstract class E2eTest {
      */
     fun createTrip(city: String, firstDay: LocalDate, lastDay: LocalDate, avoid: String? = null, mustSee: String? = null) {
         clickTag(TestTags.HOME_CREATE_TRIP)
+        fillTripBuilder(city, firstDay, lastDay, avoid, mustSee)
+    }
+
+    /** Fills in the open Trip Builder, generates the trip and waits for its plan. */
+    fun fillTripBuilder(city: String, firstDay: LocalDate, lastDay: LocalDate, avoid: String? = null, mustSee: String? = null) {
         typeInto(TestTags.TRIP_CITY_FIELD, city)
         chooseTripDates(firstDay, lastDay)
         avoid?.let { markPlace(it, "Avoid") }
@@ -142,6 +154,41 @@ abstract class E2eTest {
         waitFor(stopTime(), PLAN_TIMEOUT_MS)
     }
 
+    /** Creates a group from the Groups tab and waits for its page. */
+    fun createGroup(name: String) {
+        clickTag(TestTags.TAB_GROUPS)
+        clickTag(TestTags.GROUPS_CREATE_BUTTON)
+        tagged(TestTags.GROUP_NAME_FIELD).performTextInput(name)
+        clickTag(TestTags.GROUP_DIALOG_CONFIRM)
+        waitFor(hasTestTag(TestTags.GROUP_INVITE_CODE))
+    }
+
+    /** Joins a group with its invite code from the Groups tab and waits for its page. */
+    fun joinGroup(inviteCode: String) {
+        clickTag(TestTags.TAB_GROUPS)
+        clickTag(TestTags.GROUPS_JOIN_BUTTON)
+        tagged(TestTags.GROUP_CODE_FIELD).performTextInput(inviteCode)
+        clickTag(TestTags.GROUP_DIALOG_CONFIRM)
+        waitFor(hasTestTag(TestTags.GROUP_INVITE_CODE))
+    }
+
+    /** Leaves (as a member) or deletes (as its owner) the group whose page is open, confirming, back on the Groups tab. */
+    fun leaveOpenGroup(asOwner: Boolean) {
+        clickTag(if (asOwner) TestTags.GROUP_DELETE_BUTTON else TestTags.GROUP_LEAVE_BUTTON)
+        clickTag(TestTags.CONFIRM_BUTTON)
+        waitFor(hasTestTag(TestTags.GROUPS_CREATE_BUTTON))
+    }
+
+    /** The invite code shown on the open group's page. */
+    fun inviteCodeShown(): String =
+        tagged(TestTags.GROUP_INVITE_CODE).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString("") { it.text }
+
+    /** How many members the open group's page lists. */
+    fun membersShown(): Int = compose.onAllNodes(hasTestTag(TestTags.GROUP_MEMBER)).fetchSemanticsNodes().size
+
+    /** User B's invite code, from `-e userBInviteCode <code>`, or null when the run has no User B. */
+    fun userBInviteCode(): String? = InstrumentationRegistry.getArguments().getString(USER_B_INVITE_CODE)
+
     // Marks one place in the Trip Builder's "Choose places" list, found with its search box.
     private fun markPlace(name: String, choice: String) {
         clickTag(TestTags.TRIP_PLACES_BUTTON)
@@ -153,9 +200,10 @@ abstract class E2eTest {
         clickTag(TestTags.PLACE_PICKER_DONE)
     }
 
+    // The picker lists every month from January 1900 (Material's default year range), so the date's month is at a known index.
     private fun pickDay(date: LocalDate) {
-        val day = hasText(date.format(PICKER_DAY), substring = true) and hasClickAction()
-        scrollListTo(day)
-        compose.onNode(day).performClick()
+        val month = (date.year - FIRST_PICKER_YEAR) * MONTHS_PER_YEAR + date.monthValue - 1
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(month)
+        compose.onNode(hasText(date.format(PICKER_DAY), substring = true) and hasClickAction()).performClick()
     }
 }
