@@ -354,7 +354,8 @@ export class ActivityService {
   }
 
   // Google's places for a search: from the cache if this city had the same search in the last 7 days, otherwise one
-  // Text Search, keeping only the places near the city. A failed search is not cached, and returns the cached places.
+  // Text Search. Only places near the city that fit one of the app's interests are kept, so a search never adds another
+  // city's place, or a city, street or hotel, as an activity. A failed search is not cached, and returns the cached places.
   private async searchPlaces(cityKey: string, city: string, query: string): Promise<string[]> {
     const cached = await PlaceSearchModel.findOne({ cityKey, query });
     const fresh = cached !== null && this.now().getTime() - cached.searchedAt.getTime() < CATALOGUE_TTL_MS;
@@ -369,9 +370,12 @@ export class ActivityService {
       return cached?.placeIds ?? [];
     }
     const centre = await cityCentre(cityKey);
-    const nearby = places.filter((place) => centre === null || haversineKm(centre, place.location) <= MAX_SEARCH_DISTANCE_KM);
-    await savePlaces(cityKey, nearby.map((place) => ({ ...place, foundBy: [] })), 'new only');
-    const placeIds = nearby.map((place) => place.placeId);
+    const kept = places.filter(
+      (place) =>
+        interestsForPlace(place.types, []).length > 0 && (centre === null || haversineKm(centre, place.location) <= MAX_SEARCH_DISTANCE_KM),
+    );
+    await savePlaces(cityKey, kept.map((place) => ({ ...place, foundBy: [] })), 'new only');
+    const placeIds = kept.map((place) => place.placeId);
     await PlaceSearchModel.updateOne({ cityKey, query }, { $set: { placeIds, searchedAt: this.now() } }, { upsert: true }).catch(
       (error: unknown) => {
         if (!isDuplicateKeyError(error)) {

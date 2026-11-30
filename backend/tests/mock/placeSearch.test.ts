@@ -176,6 +176,25 @@ describe('Mocked: GET /api/activities/search', () => {
     expect((response.body as SearchBody).activities.map((activity) => activity.name)).toEqual(['Miku Waterfront']);
   });
 
+  // Mocked behavior: for a search that names no place, Google Places answers with the city itself and a hotel
+  // Input: city=Vancouver&query=zzqqxx
+  // Expected status code: 200
+  // Expected behavior: neither fits one of the app's interests, so neither is saved as an activity or returned
+  // Expected output: { city: "Vancouver", activities: [] }
+  test('Places that fit no interest are left out', async () => {
+    const city: PlaceResult = { ...sushiBar, placeId: 'place-vancouver', name: 'Vancouver', types: ['locality', 'political'] };
+    const hotel: PlaceResult = { ...sushiBar, placeId: 'place-hotel', name: 'Harbour Hotel', types: ['lodging'] };
+    const { app, authService, activityService } = createTestApp({ placesClient: placesClientReturning([city, hotel]) });
+    const { authorization } = await signedInUser(authService);
+    await seedVancouver(activityService);
+
+    const response = await request(app).get('/api/activities/search').query({ city: 'Vancouver', query: 'zzqqxx' }).set(authorization);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ city: 'Vancouver', activities: [] });
+    expect(await ActivityModel.countDocuments({ placeId: { $in: ['place-vancouver', 'place-hotel'] } })).toBe(0);
+  });
+
   // Mocked behavior: Google Places finds the sushi bar for a city whose catalogue has no places yet
   // Input: city=Emptyville&query=sushi
   // Expected status code: 200
