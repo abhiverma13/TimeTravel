@@ -35,6 +35,7 @@
 | 2026-11-29 | 4 | Plan Trip is now Create Trip, after the final action items: the test class is `CreateTripTest`, the home button is tagged `homeCreateTrip`, and the log is from a new run. |
 | 2026-11-29 | 2.5 | The session check moved to `src/auth/authenticate.ts` when the back-end's dependencies were made one-way; its uncovered line is the same. |
 | 2026-11-29 | 2.1.1, 3.2 | Added the tests of `GET /api/activities/search`, the live place search, including that a repeated search does not call Google Places again for 7 days (NFR 3). |
+| 2026-11-29 | 4.1, 4.2 | Added `BrowseSearchActivitiesTest`, so the end-to-end tests cover every use case of the Activities feature (Browse & Search Activities, with the live place search, and Rate & Review Activity), after the final action items; the Rate & Review log is from a new run. |
 
 ---
 
@@ -244,7 +245,7 @@ Without mocks, the external service clients are not reached: Google Places (`pla
 
 [`frontend/app/src/androidTest/java/com/example/cpen321application/e2e/`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/)
 
-There is one test class per use case. Shared steps (waiting for the back-end, picking dates and times, scrolling) are in [`androidTest/.../testing/E2eTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/testing/E2eTest.kt), outside the `e2e` folder so the course script does not run it as a test.
+There is one test class per use case. They cover every use case of three features: **Activities** (Browse & Search Activities, Rate & Review Activity). Shared steps (waiting for the back-end, picking dates and times, scrolling) are in [`androidTest/.../testing/E2eTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/testing/E2eTest.kt), outside the `e2e` folder so the course script does not run it as a test.
 
 The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../frontend/app/src/main/java/com/example/cpen321application/ui/common/TestTags.kt)), so they depend on wording only where they check it. As the course requires, each test starts on the home screen signed in and runs against the real back-end without mocks. Each test creates the trips it needs, and dates are computed from the day it runs.
 
@@ -291,6 +292,42 @@ The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../fronte
     11-29 21:05:48.846 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
     ```
 
+- **Use Case: Browse & Search Activities** ([formal specification](Requirements_and_Design.md#uc1)): [`BrowseSearchActivitiesTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/BrowseSearchActivitiesTest.kt)
+
+  Five tests, each starting on the home screen: `listsACitysActivitiesBestFirst` (1 to 5), `filtersByOneInterest` (3 with an interest), `refusesAnEmptyCity` (3a), `searchesPlacesByName` (6 to 8) and `saysWhenNoPlaceMatches` (8a).
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | 1. The traveller taps Explore in the bottom navigation bar. | Click the tab tagged `tabExplore`. |
+    | 2. The app shows a city field, a Search button and interest filters. | Check `exploreCityField`, `exploreSearchButton` and the "All" filter are displayed. |
+    | 3a. The city field is empty. | Clear `exploreCityField`. Click `exploreSearchButton`. |
+    | 3a1. The app shows "Enter a city to explore." and does not search. | Wait until `exploreError` is displayed. Check "Enter a city to explore." is displayed. |
+    | 3. The traveller enters a city, optionally selects an interest filter, and taps Search. | Replace the text in `exploreCityField` with "Vancouver" and click `exploreSearchButton`. In `filtersByOneInterest`, then click the "Museums" filter. |
+    | 4. The system loads the city's activities. | Wait until a node tagged `activityCard` is displayed (up to 25 s). |
+    | 5. The app lists the activities, best community score first. | Check "Best-rated in Vancouver" is displayed, and the score stickers of the cards shown never increase from top to bottom. In `filtersByOneInterest`, check every card shown has the "Museums" chip. |
+    | 6. The traveller types at least 3 characters in "Search places in &lt;city&gt;". | Replace the text in `explorePlaceSearch` with "park". |
+    | 7. The system finds the city's places whose name contains the text, and what Google Places finds for it. | Wait until `explorePlaceResults` is displayed (up to 25 s). |
+    | 8. The app lists the places under "Places matching "&lt;text&gt;"". Clearing the search shows the best-rated list again. | Check a card shown contains "park". Clear `explorePlaceSearch`. Wait until "Best-rated in Vancouver" is displayed. |
+    | 8a. No place matches. | Replace the text in `explorePlaceSearch` with "zzqqxx". |
+    | 8a1. The app shows "No places match "&lt;text&gt;" in &lt;city&gt;." | Wait until "No places match "zzqqxx" in Vancouver." is displayed (up to 25 s). |
+
+    Failure scenarios 4a, 4b and 7a (Google Places cannot be reached), 4c (TimeTravel cannot be reached) and 5a (a city with no activities: Google Places finds some for any real city) need Google Places or the back-end to fail, which tests against the real back-end cannot cause. The back-end interface tests cover them with mocks.
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.BrowseSearchActivitiesTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    11-29 21:52:00.725 I TestRunner: run started: 5 tests
+    11-29 21:52:12.278 I TestRunner: finished: searchesPlacesByName(com.example.cpen321application.e2e.BrowseSearchActivitiesTest)
+    11-29 21:52:16.716 I TestRunner: finished: listsACitysActivitiesBestFirst(com.example.cpen321application.e2e.BrowseSearchActivitiesTest)
+    11-29 21:52:21.805 I TestRunner: finished: saysWhenNoPlaceMatches(com.example.cpen321application.e2e.BrowseSearchActivitiesTest)
+    11-29 21:52:25.065 I TestRunner: finished: refusesAnEmptyCity(com.example.cpen321application.e2e.BrowseSearchActivitiesTest)
+    11-29 21:52:29.239 I TestRunner: finished: filtersByOneInterest(com.example.cpen321application.e2e.BrowseSearchActivitiesTest)
+    11-29 21:52:29.257 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
+    ```
+
 - **Use Case: Rate & Review Activity** ([formal specification](Requirements_and_Design.md#uc2)): [`RateReviewActivityTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/RateReviewActivityTest.kt)
 
   Each run writes a review with its own run time in it, so the last check (the review is listed) cannot pass on a review an earlier run left on the shared back-end.
@@ -317,7 +354,7 @@ The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../fronte
 
     com.example.cpen321application.e2e.RateReviewActivityTest:.
 
-    Time: 19.914
+    Time: 14.58
 
     OK (1 test)
     ```
