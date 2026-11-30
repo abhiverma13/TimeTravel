@@ -38,6 +38,7 @@
 | 2026-11-29 | 3.1, 3.2, 3.4, 3.5, 3.6, 4.6 | After the final action items: Plan Trip is now Create Trip (the feature keeps its name, Trip planning); the Sign in feature is Authentication; a new Profile management feature holds Edit Profile and Set Account Privacy; finding travellers is a step of Add Friend rather than a use case; and no feature name joins two ideas (Activities, Groups, Trip map). |
 | 2026-11-29 | 4.1, 4.5, 4.6 | After the final action items asked for one-way dependencies, every arrow in the dependency diagram points one way, as the code does. A component that needs to hear about changes registers a listener with the one that makes them; the Activity Service is given the Trip Engine's visit check and the Group Service its group's trips; and live events have their own Live Event Service, so the services that publish them no longer depend on the Trip Sync Service. |
 | 2026-11-29 | 4.8 | Added how the trip-planning algorithm works, after the final action items asked how it prioritizes interests and manages time. |
+| 2026-11-29 | 3.7, 4.1, 4.2, 4.7 | After the final action items, places are searched live on Google Places: `GET /api/activities/search` adds what Google finds to the city's places. Each search is sent to Google once per city every 7 days (`placesearches`), so NFR 3 still bounds the cost. |
 
 ---
 
@@ -311,7 +312,7 @@ Screens from the CP3 build, signed in as a demo traveller:
 <a name="nfr3"></a>
 
 3. **Google Places cost**
-    - **Description**: A city's activity catalogue costs at most 7 Google Places Text Search calls per 7 days, however many travellers search or plan trips there.
+    - **Description**: A city's activity catalogue costs at most 7 Google Places Text Search calls per 7 days, however many travellers search or plan trips there, and a live place search costs at most 1 call per city per 7 days, however often it is repeated.
     - **Justification**: Places bills every call and the project runs on limited cloud credits, so the cost must not grow with travellers or searches. Seven calls is one search per interest tag, and catalogues change slowly enough that a week-old one is still accurate.
 
 ---
@@ -332,7 +333,7 @@ Screens from the CP3 build, signed in as a demo traveller:
         4. `String verifySessionToken(String token)`
             - **Purpose**: Called by every component on each request; returns the token's user id or rejects the request with 401.
 2. **Activity Service**
-    - **Purpose**: Caches city catalogues from Google Places, stores reviews, and computes community scores and tags. Caching whole catalogues, rather than searching per request, bounds Places cost and latency (NFR 3).
+    - **Purpose**: Caches city catalogues from Google Places, stores reviews, and computes community scores and tags. Caching whole catalogues, and each live search for 7 days, bounds Places cost and latency (NFR 3).
     - **Interfaces**:
         1. `GET /api/activities?city=<city>&interest=<tag>` returns `{ city: string, activities: ActivityDto[] }`
             - **Purpose**: Returns a city's activities, best community score first, optionally for one interest. `ActivityDto` is `{ id, name, address, location, interests, durationMinutes, communityTags, googleRating, googleRatingCount, reviewCount, communityScore, openingHours, cost, verifiedReviewCount }`.
@@ -342,6 +343,8 @@ Screens from the CP3 build, signed in as a demo traveller:
             - **Purpose**: Returns up to 50 reviews, verified first, then newest.
         4. `ActivityDto[] listActivities(String city, String interest)`
             - **Purpose**: Called by the Trip Engine for candidates; refreshes the catalogue from Places when it is older than 7 days.
+        5. `GET /api/activities/search?city=<city>&query=<text>` returns `{ city: string, activities: ActivityDto[] }`
+            - **Purpose**: Live place search: up to 20 of the city's places whose name contains the text (at least 3 characters), with what Google Places Text Search finds for "<text> in <city>". New places within 50 km of the city join it, so they can be planned, rated and added to trips; a search never changes a place already known. Google gets each search once per city every 7 days; without Google, or when it fails, only known places are searched.
 3. **Trip Engine**
     - **Purpose**: Our own planning logic: candidate pruning, scoring and constrained day scheduling, with stops on a 15-minute grid unless waiting for the next quarter hour would miss a closing time. It is separate, with a scheduling core that has no I/O, so the part we tune and test hardest is independent of transport and storage.
     - **Interfaces**:
@@ -505,6 +508,7 @@ Screens from the CP3 build, signed in as a demo traveller:
         - `friendships`: friend requests and friendships, unique per pair of travellers.
         - `activities`: the cached catalogue and review counters, with a 2dsphere index on location.
         - `citycatalogues`: when each city was last fetched, for cache expiry, and when a refresh last failed.
+        - `placesearches`: each live place search sent to Google for a city, with the places it found and when, so the same search is not sent again for 7 days.
         - `reviews`: ratings, comments and tags, each marked verified or not, with a version so two edits at once cannot both count.
         - `groups`: the invite code and each member's role, interests and vetoes.
         - `trips`: one document per trip with its days, stops, options and group, and for a copy the post it came from and whether its stops changed since. Stored as `itineraries` before CP3; the back-end moves old data on start.
@@ -605,7 +609,7 @@ The PlantUML sources are in [`res/`](res/).
 2. [**Live update latency**](#nfr2)
     - **Implementation**: Each open trip screen keeps one Socket.io connection subscribed to the trip's room. A saved change is broadcast as `tripUpdated` with the full trip, so devices re-render without another request; suggestions are pushed the same way (`suggestionAdded`). An instrumented app test checks the last step too: a change made elsewhere is gone from the open trip screen within 2 seconds.
 3. [**Google Places cost**](#nfr3)
-    - **Implementation**: The Activity Service records each city's fetch time (`citycatalogues.fetchedAt`) and serves the stored catalogue for 7 days, fetching only on a miss or after expiry and keeping the older copy if a refresh fails; after a failed refresh it serves that copy for an hour before asking Google again, so an outage does not turn every request into another round of searches. Generation reads candidates through `listActivities`, so only an entered lodging calls Places. The timer's venue-status lookups are bounded separately to once per venue every 6 hours (`activities.statusCheckedAt`).
+    - **Implementation**: The Activity Service records each city's fetch time (`citycatalogues.fetchedAt`) and serves the stored catalogue for 7 days, fetching only on a miss or after expiry and keeping the older copy if a refresh fails; after a failed refresh it serves that copy for an hour before asking Google again, so an outage does not turn every request into another round of searches. Generation reads candidates through `listActivities`, so only an entered lodging calls Places. The timer's venue-status lookups are bounded separately to once per venue every 6 hours (`activities.statusCheckedAt`). A live place search is kept the same way (`placesearches.searchedAt`): the same text for the same city is answered from the database for 7 days, and a search needs at least 3 characters.
 
 ### **4.8. Trip-Planning Algorithm**
 

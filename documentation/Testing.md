@@ -34,6 +34,7 @@
 | 2026-11-17 | 2.1.1, 4.2 | Fixed the links to the `DELETE /api/trips/:tripId` tests. The trip screen now shows a small "Live" tag, so the View & Adjust Trip test waits for it. |
 | 2026-11-29 | 4 | Plan Trip is now Create Trip, after the final action items: the test class is `CreateTripTest`, the home button is tagged `homeCreateTrip`, and the log is from a new run. |
 | 2026-11-29 | 2.5 | The session check moved to `src/auth/authenticate.ts` when the back-end's dependencies were made one-way; its uncovered line is the same. |
+| 2026-11-29 | 2.1.1, 3.2 | Added the tests of `GET /api/activities/search`, the live place search, including that a repeated search does not call Google Places again for 7 days (NFR 3). |
 
 ---
 
@@ -49,6 +50,7 @@
 | **GET /api/users/me** | [`backend/tests/no-mock/auth.test.ts#L83`](../backend/tests/no-mock/auth.test.ts#L83) | [`backend/tests/mock/auth.test.ts#L194`](../backend/tests/mock/auth.test.ts#L194) | User DB |
 | **PUT /api/users/me** | [`backend/tests/no-mock/auth.test.ts#L193`](../backend/tests/no-mock/auth.test.ts#L193) | [`backend/tests/mock/auth.test.ts#L216`](../backend/tests/mock/auth.test.ts#L216) | User DB |
 | **GET /api/activities** | [`backend/tests/no-mock/activities.test.ts#L22`](../backend/tests/no-mock/activities.test.ts#L22) | [`backend/tests/mock/activities.test.ts#L46`](../backend/tests/mock/activities.test.ts#L46), [`#L201`](../backend/tests/mock/activities.test.ts#L222) (through the production Google Places client) | Google Places API, Activity DB |
+| **GET /api/activities/search** | [`backend/tests/no-mock/placeSearch.test.ts#L18`](../backend/tests/no-mock/placeSearch.test.ts#L18) | [`backend/tests/mock/placeSearch.test.ts#L42`](../backend/tests/mock/placeSearch.test.ts#L42) | Google Places (Text Search), Activity DB, Place search DB |
 | **POST /api/activities/:activityId/reviews** | [`backend/tests/no-mock/reviews.test.ts#L56`](../backend/tests/no-mock/reviews.test.ts#L56) | [`backend/tests/mock/reviews.test.ts#L28`](../backend/tests/mock/reviews.test.ts#L28) | Review DB, Activity DB, City catalogue DB |
 | **GET /api/activities/:activityId/reviews** | [`backend/tests/no-mock/reviews.test.ts#L334`](../backend/tests/no-mock/reviews.test.ts#L334) | [`backend/tests/mock/reviews.test.ts#L180`](../backend/tests/mock/reviews.test.ts#L180) | Review DB |
 | **POST /api/groups** | [`backend/tests/no-mock/groups.test.ts#L23`](../backend/tests/no-mock/groups.test.ts#L23) | [`backend/tests/mock/groups.test.ts#L25`](../backend/tests/mock/groups.test.ts#L25) | Group DB (invite-code collisions, write failures) |
@@ -221,7 +223,7 @@ Without mocks, the external service clients are not reached: Google Places (`pla
 
 - **NFR 3: Google Places cost**
 
-  - **Verification:** The test runs the real Express app and an in-memory MongoDB with a fake Google Places client that counts every call, and a clock the test moves forward. For 6 days, two travellers search Vancouver four times a day and generate a 2-day trip once a day. The clock then passes 7 days for one more search, and a final trip is generated with a lodging. The test asserts 7 text searches (one per interest tag) for the first search, none over the 6 days, 7 for the refresh after 7 days, and exactly 1 for the lodging, and that every request succeeds. A second test covers an outage: the week runs out while Google fails, so the first search tries once (7 calls) and is served the stored catalogue; 20 more searches over the next 50 minutes make no calls; an hour after the failed try, Google is asked again and the city is fresh for another week.
+  - **Verification:** The test runs the real Express app and an in-memory MongoDB with a fake Google Places client that counts every call, and a clock the test moves forward. For 6 days, two travellers search Vancouver four times a day and generate a 2-day trip once a day. The clock then passes 7 days for one more search, and a final trip is generated with a lodging. The test asserts 7 text searches (one per interest tag) for the first search, none over the 6 days, 7 for the refresh after 7 days, and exactly 1 for the lodging, and that every request succeeds. A second test covers an outage: the week runs out while Google fails, so the first search tries once (7 calls) and is served the stored catalogue; 20 more searches over the next 50 minutes make no calls; an hour after the failed try, Google is asked again and the city is fresh for another week. The live place search has the same 7-day bound: its mocked interface tests ([`backend/tests/mock/placeSearch.test.ts`](../backend/tests/mock/placeSearch.test.ts)) check that the same search a day later, in any case or spacing, makes no call, and that a search 7 days later makes one.
   - **Log Output**
     ```
     ==> Running backend NFR tests (tests/nfr/) ...
