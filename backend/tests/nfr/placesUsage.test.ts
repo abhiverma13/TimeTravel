@@ -136,7 +136,7 @@ describe('NFR: bounded Google Places usage', () => {
     const travellers = [await signedInUser(authService, 'First Searcher'), await signedInUser(authService, 'Second Searcher')];
     // The same search, as travellers type it.
     const spellings = ['sushi', '  SUSHI ', 'Sushi', 'sushi  '];
-    const search = async (index: number, city = index % 2 === 0 ? 'Vancouver' : 'vancouver') =>
+    const search = (index: number, city = index % 2 === 0 ? 'Vancouver' : 'vancouver') =>
       request(app)
         .get('/api/activities/search')
         .query({ city, query: spellings[index % spellings.length] ?? 'sushi' })
@@ -145,7 +145,7 @@ describe('NFR: bounded Google Places usage', () => {
     const found: string[][] = [];
     const statuses: number[] = [];
     const record = (response: request.Response) => {
-      statuses.push(response.status);
+      statuses.push(Number(response.status));
       found.push((response.body as { activities: { name: string }[] }).activities.map((activity) => activity.name));
     };
 
@@ -165,7 +165,7 @@ describe('NFR: bounded Google Places usage', () => {
     record(await search(1));
     const afterAWeek = liveSearches('vancouver');
     // Another city's search is its own: one call, then none for the repeat.
-    statuses.push((await search(0, 'Victoria')).status, (await search(1, 'Victoria')).status);
+    statuses.push(Number((await search(0, 'Victoria')).status), Number((await search(1, 'Victoria')).status));
 
     console.info(
       `NFR Places usage for a live search: ${String(afterFirstSearch)} call for the first search; ` +

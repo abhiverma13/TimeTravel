@@ -91,7 +91,9 @@ describe('Mocked: Socket.io location sharing', () => {
     await subscribeTo(tablet, tripId);
     jest.spyOn(UserModel, 'findById').mockResolvedValueOnce(null);
 
-    const located = new Promise<MemberLocation>((resolve) => tablet.once('memberLocation', resolve));
+    const located = new Promise<MemberLocation>((resolve) => {
+      tablet.once('memberLocation', resolve);
+    });
     const reply: unknown = await phone.emitWithAck('shareLocation', { tripId, lat: 49.28, lng: -123.12 });
     const location = await located;
 

@@ -47,7 +47,9 @@ function failPushes(testApp: TestApp): void {
 }
 
 async function nextLiveEvent(socket: Socket): Promise<LiveEvent> {
-  return new Promise<LiveEvent>((resolve) => socket.once('liveEvent', resolve));
+  return new Promise<LiveEvent>((resolve) => {
+    socket.once('liveEvent', resolve);
+  });
 }
 
 beforeAll(startTestDatabase, DATABASE_STARTUP_TIMEOUT_MS);

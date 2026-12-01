@@ -110,7 +110,7 @@ async function shareLocation(socket: TripSocket, tripService: TripService, paylo
   }
   try {
     await tripService.getTrip(socket.data.userId, tripId);
-    socket.data.name ??= (await findUser(socket.data.userId))?.name ?? 'A traveller';
+    socket.data.name ??= (await findUser(String(socket.data.userId)))?.name ?? 'A traveller';
   } catch (error) {
     if (error instanceof HttpError) {
       acknowledge({ ok: false, error: error.message });
