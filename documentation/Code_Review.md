@@ -13,12 +13,13 @@
 | 2026-11-17 | 2 | CP3: recorded Codacy's run on `049527f` (121 issues), after fixing Trivy's findings and excluding Jest's configuration file. Shortened the justifications after CP2 feedback, and added `npm run lint:types` to check the type-aware rules locally. |
 | 2026-11-17 | 3.3 | Plan Trip now has five end-to-end tests: the unknown-lodging test was removed (Testing.md 4.2 explains why). |
 | 2026-11-29 | 2.4 | The TLS certificate is read at line 66 of `backend/src/index.ts`, two lines lower after the back-end's dependencies were made one-way. |
+| 2026-11-30 | 2 | After CP3 feedback that `.codacy.yml` excluded a file, Jest's configuration moved into `backend/package.json` and the exclusion is gone, so Codacy checks every file. The justification for the type-aware ESLint findings now cites typescript-eslint's maintainers on why unresolved packages cause them. |
 
 ---
 
 ## 2. Automated Code Review Results
 
-**Status at CP3:** the peer review found that Codacy ran with its default coding standard, which includes Opengrep (8 of the 95 issues at CP2). For CP3 the repository's owner configures Codacy as the course requires: under Code patterns, every tool is turned off except detekt (reading [`detekt.yml`](../detekt.yml)), ESLint (reading [`.eslintrc.json`](../.eslintrc.json)) and Trivy (all patterns), and Codacy then analyses the final commit. Sections 2.1 to 2.3 record that run.
+Codacy runs with the course's setup: under Code patterns, every tool is off except detekt (reading [`detekt.yml`](../detekt.yml)), ESLint (reading [`.eslintrc.json`](../.eslintrc.json)) and Trivy (all patterns), and no file is excluded. Sections 2.1 to 2.3 record its run on the final commit.
 
 Locally, ESLint with the course's [`.eslintrc.json`](../.eslintrc.json) over `backend/src` and `backend/tests` reports 2 findings (explained in 2.4), and detekt 1.23.8 with the course's [`detekt.yml`](../detekt.yml) over `frontend/app/src` reports none.
 
@@ -39,12 +40,12 @@ Locally, ESLint with the course's [`.eslintrc.json`](../.eslintrc.json) over `ba
 The 121 open issues have two causes.
 
 - **120 issues from ESLint rules that need type information** (`no-unsafe-return` 50, `no-misused-promises` 46, `require-await` 13, `no-unsafe-argument` 10, `no-redundant-type-constituents` 1)
-    - **Justification:** these are false positives. The rules read the types of our installed packages ([typescript-eslint, Linting with Type Information](https://typescript-eslint.io/getting-started/typed-linting)), and Codacy does not install them, so it treats values from `express`, `supertest` and `mongodb-memory-server` as `any`. Its own messages show this: "Unsafe return of an *error typed* value". With the packages installed, the same five rules find nothing: run `npm ci` and then `npm run lint:types` in `backend/`. We checked that this command does report these rules on code that breaks them.
+    - **Justification:** these are false positives. The rules need the types of our installed packages ([typescript-eslint, Linting with Type Information](https://typescript-eslint.io/getting-started/typed-linting)); when TypeScript cannot resolve a package, its values get the error type, which these rules then report ([typescript-eslint maintainers, issue #2665](https://github.com/typescript-eslint/typescript-eslint/issues/2665)). Codacy's messages show exactly that for values from `express`, `supertest` and `mongodb-memory-server`: "Unsafe return of an *error typed* value". With the packages installed, the same five rules find nothing: run `npm ci` and then `npm run lint:types` in `backend/`. We checked that this command does report these rules on code that breaks them.
 
 - **1 issue from `security/detect-non-literal-fs-filename`** at [`backend/src/index.ts`](../backend/src/index.ts) line 66
     - **Justification:** the rule guards against path traversal, where a request's input ends up in a file path ([OWASP, Path Traversal](https://owasp.org/www-community/attacks/Path_Traversal)). Here, `readFileSync` reads the TLS certificate and key once at start-up, from paths in the server's own `.env`. No request input can reach them.
 
-Fixed for this run: Trivy's four dependency findings (`mongoose` updated to 8.24.10 and `follow-redirects` to 1.16.3 with `npm audit fix`), the Dockerfile's root user (the container now runs as `node`), and an ESLint parse error on Jest's configuration file, which has no application code and is excluded in [`.codacy.yml`](../.codacy.yml).
+Fixed for this run: Trivy's four dependency findings (`mongoose` updated to 8.24.10 and `follow-redirects` to 1.16.3 with `npm audit fix`), the Dockerfile's root user (the container now runs as `node`), and an ESLint parse error on Jest's configuration file. After CP3 feedback, that configuration moved into [`backend/package.json`](../backend/package.json), so no file is excluded from Codacy.
 
 ---
 
