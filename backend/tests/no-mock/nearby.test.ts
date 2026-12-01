@@ -374,4 +374,29 @@ describe('Unmocked: POST /api/nearby/requests/:requestId/decline', () => {
     expect(again.status).toBe(201);
     expect(again.body).toMatchObject({ requester: { id: vera.userId }, status: 'pending' });
   });
+
+  // Input: Max (a member) declines, Wes (outside the group) declines, Olivia declines twice, and a request id that is not an id
+  // Expected status code: 403, 404, 200 then 409, and 404
+  // Expected behavior: only the owner answers, and only once; a refused answer leaves the request pending
+  // Expected output: the matching error
+  test('Who may not decline, and declining twice', async () => {
+    const { olivia, max, vera, wes, client, open, ask } = await openTrip();
+    await open();
+    const joinRequest = await ask(vera);
+
+    const member = await client(max).post(`/api/nearby/requests/${joinRequest.id}/decline`);
+    const outsider = await client(wes).post(`/api/nearby/requests/${joinRequest.id}/decline`);
+    const stillPending = (await JoinRequestModel.findById(joinRequest.id))?.status;
+    const declined = await client(olivia).post(`/api/nearby/requests/${joinRequest.id}/decline`);
+    const again = await client(olivia).post(`/api/nearby/requests/${joinRequest.id}/decline`);
+    const malformed = await client(olivia).post('/api/nearby/requests/not-an-id/decline');
+
+    expect([member.status, outsider.status, declined.status, again.status, malformed.status]).toEqual([403, 404, 200, 409, 404]);
+    expect(member.body).toEqual({ error: 'Only the group owner can answer join requests' });
+    expect(outsider.body).toEqual({ error: 'Join request not found' });
+    expect(stillPending).toBe('pending');
+    expect(declined.body).toMatchObject({ id: joinRequest.id, status: 'declined' });
+    expect(again.body).toEqual({ error: 'This request was already answered' });
+    expect(malformed.body).toEqual({ error: 'Join request not found' });
+  });
 });

@@ -366,6 +366,40 @@ describe('Unmocked: DELETE /api/posts/:postId/like', () => {
     expect(first.body).toEqual({ likeCount: 0, likedByMe: false });
     expect(again.body).toEqual({ likeCount: 0, likedByMe: false });
   });
+
+  // Input: Cleo unlikes a post of Ben's private account (which Ben liked), an id no post has, and an id that is not an id
+  // Expected status code: 404 for each
+  // Expected behavior: nothing changes, and the hidden post is not revealed
+  // Expected output: { error: "Post not found" }
+  test.each(['private stranger', 'unknown', 'malformed'])('Cannot unlike a hidden or missing post: %s', async (scenario) => {
+    const { ben, cleo, client, share, makePrivate } = await sharing();
+    await makePrivate(ben);
+    const post = await share(ben);
+    await client(ben).put(`/api/posts/${post.id}/like`);
+    const postId = new Map([['private stranger', post.id], ['unknown', '64b7f0c2a1b2c3d4e5f60718'], ['malformed', 'not-an-id']]).get(scenario);
+
+    const response = await client(cleo).delete(`/api/posts/${postId ?? ''}/like`);
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Post not found' });
+    expect((await PostModel.findById(post.id))?.likedBy.map((id) => id.toString())).toEqual([ben.userId]);
+  });
+
+  // Input: an unlike of Ava's post, which Ben liked, without an Authorization header
+  // Expected status code: 401
+  // Expected behavior: nothing changes
+  // Expected output: { error: "Missing session token" }
+  test('Not signed in', async () => {
+    const { app, ava, ben, client, share } = await sharing();
+    const post = await share(ava);
+    await client(ben).put(`/api/posts/${post.id}/like`);
+
+    const response = await request(app).delete(`/api/posts/${post.id}/like`);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Missing session token' });
+    expect((await PostModel.findById(post.id))?.likedBy).toHaveLength(1);
+  });
 });
 
 // Interface GET /api/posts/:postId/comments

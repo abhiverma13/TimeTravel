@@ -9,7 +9,8 @@ import { DATABASE_STARTUP_TIMEOUT_MS, startTestDatabase, stopTestDatabase } from
 /*
  * NFR 3, bounded Google Places usage: each city's activity catalogue is fetched from Google Places at most once every
  * 7 days (one text search per interest tag); searching or generating trips for a city fetched in the last 7 days
- * makes no Places calls (an entered lodging is looked up once).
+ * makes no Places calls (an entered lodging is looked up once). A live place search is sent to Google at most once per
+ * city every 7 days, however often travellers repeat it.
  */
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MS_PER_MINUTE = 60_000;
@@ -113,5 +114,70 @@ describe('NFR: bounded Google Places usage', () => {
     expect(duringOutage).toBe(0);
     expect(afterRecovery).toBe(3 * SEARCHES_PER_FETCH);
     expect(places.searchText.mock.calls.length).toBe(3 * SEARCHES_PER_FETCH);
+  }, NFR_TIMEOUT_MS);
+
+  test('A repeated live place search asks Google once per city a week', async () => {
+    let now = new Date('2026-11-23T12:00:00Z');
+    const sushiBar: PlaceResult = {
+      placeId: 'place-sushi-bar',
+      name: 'Miku Waterfront',
+      address: '200 Granville St, Vancouver, BC',
+      location: { lat: 49.2872, lng: -123.1129 },
+      types: ['restaurant'],
+      rating: 4.5,
+      userRatingCount: 4000,
+      openingPeriods: undefined,
+    };
+    // The catalogue's searches find the Vancouver places; the live search for sushi finds the sushi bar.
+    const searchText = jest.fn(async (text: string): Promise<PlaceResult[]> =>
+      Promise.resolve(text.startsWith('sushi in ') ? [sushiBar] : [...DEMO_VANCOUVER_PLACES]),
+    );
+    const { app, authService } = createTestApp({ placesClient: { searchText }, now: () => now });
+    const travellers = [await signedInUser(authService, 'First Searcher'), await signedInUser(authService, 'Second Searcher')];
+    // The same search, as travellers type it.
+    const spellings = ['sushi', '  SUSHI ', 'Sushi', 'sushi  '];
+    const search = async (index: number, city = index % 2 === 0 ? 'Vancouver' : 'vancouver') =>
+      request(app)
+        .get('/api/activities/search')
+        .query({ city, query: spellings[index % spellings.length] ?? 'sushi' })
+        .set(travellers[index % 2]?.authorization ?? {});
+    const liveSearches = (city: string) => searchText.mock.calls.filter(([text]) => text.toLowerCase() === `sushi in ${city}`).length;
+    const found: string[][] = [];
+    const statuses: number[] = [];
+    const record = (response: request.Response) => {
+      statuses.push(response.status);
+      found.push((response.body as { activities: { name: string }[] }).activities.map((activity) => activity.name));
+    };
+
+    // The first search asks Google once.
+    record(await search(0));
+    const afterFirstSearch = liveSearches('vancouver');
+    // Six days of the same search by two travellers, four times a day, written differently.
+    for (let day = 0; day < 6; day += 1) {
+      now = new Date(now.getTime() + MS_PER_DAY);
+      for (let index = 0; index < 4; index += 1) {
+        record(await search(index));
+      }
+    }
+    const afterSixDays = liveSearches('vancouver');
+    // A day later the week is up, and the next search asks Google again.
+    now = new Date(now.getTime() + MS_PER_DAY + MS_PER_MINUTE);
+    record(await search(1));
+    const afterAWeek = liveSearches('vancouver');
+    // Another city's search is its own: one call, then none for the repeat.
+    statuses.push((await search(0, 'Victoria')).status, (await search(1, 'Victoria')).status);
+
+    console.info(
+      `NFR Places usage for a live search: ${String(afterFirstSearch)} call for the first search; ` +
+        `${String(afterSixDays - afterFirstSearch)} more over 6 days of 24 repeats; ${String(afterAWeek - afterSixDays)} after 7 days; ` +
+        `${String(liveSearches('victoria'))} for the same search in another city, searched twice`,
+    );
+    expect(statuses.every((status) => status === 200)).toBe(true);
+    expect(found).toHaveLength(26);
+    expect(found.every((names) => names.includes('Miku Waterfront'))).toBe(true);
+    expect(afterFirstSearch).toBe(1);
+    expect(afterSixDays).toBe(1);
+    expect(afterAWeek).toBe(2);
+    expect(liveSearches('victoria')).toBe(1);
   }, NFR_TIMEOUT_MS);
 });

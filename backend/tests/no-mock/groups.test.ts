@@ -113,6 +113,21 @@ describe('Unmocked: GET /api/groups', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ groups: [] });
   });
+
+  // Input: a request without an Authorization header, while a traveller has a group
+  // Expected status code: 401
+  // Expected behavior: no group is revealed
+  // Expected output: { error: "Missing session token" }
+  test('Not signed in', async () => {
+    const { app, authService } = createTestApp();
+    const { authorization } = await signedInUser(authService);
+    await createGroup(app, authorization);
+
+    const response = await request(app).get('/api/groups');
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Missing session token' });
+  });
 });
 
 // Interface POST /api/groups/join
