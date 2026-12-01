@@ -112,8 +112,9 @@ class AdjustTripTest : E2eTest() {
         waitFor(hasText("removed $first", substring = true), USER_B_WAIT_MS)
         waitForNo(hasContentDescription(OPTIONS_FOR + first))
 
-        // Leave the group again, so the next run joins anew (joining a group you are in opens it).
-        joinGroup(code.orEmpty())
+        // Back on the group's page, leave the group again, so the next run joins anew.
+        pressBack()
+        waitFor(hasTestTag(TestTags.GROUP_LEAVE_BUTTON))
         leaveOpenGroup(asOwner = false)
     }
 
