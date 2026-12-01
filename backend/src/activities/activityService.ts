@@ -187,7 +187,7 @@ async function cityCentre(cityKey: string): Promise<GeoPoint | null> {
 /** Whether an activity is a stop on a date in one of the traveller's trips; the Trip Engine answers it. */
 export type ScheduledVisitCheck = (userId: string, activityId: Types.ObjectId, date: string) => Promise<boolean>;
 
-/** Activity & Review Service: the cached activity catalogue per city. */
+/** Activity Service: the cached activity catalogue per city. */
 export class ActivityService {
   constructor(
     private readonly placesClient: PlacesClient | null,

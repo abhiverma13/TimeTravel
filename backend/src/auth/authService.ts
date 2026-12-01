@@ -56,7 +56,7 @@ export async function setUserPrivacy(userId: string, isPrivate: boolean): Promis
   return UserModel.findByIdAndUpdate(userId, { $set: { isPrivate } }, { new: true });
 }
 
-/** Auth & Profile Service: exchanges Google ID tokens for TimeTravel sessions and serves profiles. */
+/** User Service: exchanges Google ID tokens for TimeTravel sessions and serves profiles. */
 export class AuthService {
   constructor(
     private readonly verifyGoogleToken: GoogleTokenVerifier,

@@ -39,7 +39,7 @@ private const val SUGGESTION_ADDED = "suggestionAdded"
 private const val TRIP_ACCESS_LOST = "tripAccessLost"
 
 /**
- * Live trip updates from the Trip Sync & Disruption Service, over Socket.io on the API's own address and with the
+ * Live trip updates from the Trip Sync Service, over Socket.io on the API's own address and with the
  * same session token. Reconnects by itself and re-subscribes each time it does.
  */
 class LiveTripClient(private val baseUrl: String, private val sessionStore: SessionStore) {

@@ -25,7 +25,7 @@ import com.example.cpen321application.ui.theme.Card
 import com.example.cpen321application.ui.theme.Ink
 import com.example.cpen321application.ui.theme.Sun
 
-/** Edits the profile kept by the Auth & Profile Service: home city and interest tags. */
+/** Edits the profile kept by the User Service: home city and interest tags. */
 @Composable
 fun ProfileDialog(
     user: UserProfile,

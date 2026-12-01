@@ -319,7 +319,7 @@ describe('Unmocked: Socket.io losing access to a group trip', () => {
 
 // Interface Socket.io: suggestionAdded { suggestion }
 describe('Unmocked: Socket.io suggestions', () => {
-  // Input: the owner and a member subscribe to their group trip; the Trip Sync & Disruption Service suggests a change
+  // Input: the owner and a member subscribe to their group trip; the Disruption Service suggests a change
   //        for Harbour Park in the rain
   // Expected status code: none (Socket.io)
   // Expected behavior: every subscribed member receives the suggestion as soon as it is made
