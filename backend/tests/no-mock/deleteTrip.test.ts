@@ -28,8 +28,11 @@ describe('Unmocked: DELETE /api/trips/:tripId', () => {
 
     const response = await request(app).delete(`/api/trips/${trip.id}`).set(authorization);
 
+    const reopened = await request(app).get(`/api/trips/${trip.id}`).set(authorization);
     expect(response.status).toBe(204);
-    expect((await request(app).get(`/api/trips/${trip.id}`).set(authorization)).status).toBe(404);
+    expect(response.body).toEqual({});
+    expect(reopened.status).toBe(404);
+    expect(reopened.body).toEqual({ error: 'Trip not found' });
     expect((await request(app).get('/api/trips').set(authorization)).body).toEqual({ trips: [] });
   });
 

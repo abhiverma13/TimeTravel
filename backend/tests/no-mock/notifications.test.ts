@@ -142,7 +142,9 @@ describe('Unmocked: POST /api/notifications/read', () => {
 
     expect(unknown.status).toBe(400);
     expect(unknown.body).toHaveProperty('error');
+    expect(unknown.body).toMatchObject({ error: 'Invalid request' });
     expect(anonymous.status).toBe(401);
+    expect(anonymous.body).toEqual({ error: 'Missing session token' });
     expect(await NotificationModel.countDocuments({ read: true })).toBe(0);
   });
 });

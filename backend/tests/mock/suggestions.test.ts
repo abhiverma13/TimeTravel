@@ -231,6 +231,7 @@ describe('Mocked: POST /api/suggestions/:suggestionId/accept', () => {
     const response = await request(app).post(`/api/suggestions/${suggestionId}/accept`).set(pia.authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -251,6 +252,7 @@ describe('Mocked: POST /api/suggestions/:suggestionId/decline', () => {
     const response = await request(app).post(`/api/suggestions/${suggestionId}/decline`).set(pia.authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect((await SuggestionModel.findById(suggestionId))?.status).toBe('pending');
   });
 });

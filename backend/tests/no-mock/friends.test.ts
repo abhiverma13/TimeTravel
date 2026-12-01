@@ -386,6 +386,7 @@ describe('Unmocked: PUT /api/friends/privacy', () => {
     const response = await client(ava).put('/api/friends/privacy', body);
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
     expect((await UserModel.findById(ava.userId))?.isPrivate).toBe(false);
   });
 

@@ -235,6 +235,7 @@ describe('Unmocked: PUT /api/users/me', () => {
     const response = await request(app).put('/api/users/me').set(authorization).send(body);
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
     expect((await UserModel.findById(userId))?.homeCity).toBe('');
   });
 
@@ -248,6 +249,7 @@ describe('Unmocked: PUT /api/users/me', () => {
     const response = await request(app).put('/api/users/me').send({ homeCity: 'Vancouver' });
 
     expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Missing session token' });
   });
 
   // Input: a valid update for a user that has since been deleted
@@ -262,6 +264,7 @@ describe('Unmocked: PUT /api/users/me', () => {
     const response = await request(app).put('/api/users/me').set(authorization).send({ homeCity: 'Vancouver' });
 
     expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'User not found' });
     expect(await UserModel.countDocuments()).toBe(0);
   });
 });

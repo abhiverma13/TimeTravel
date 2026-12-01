@@ -211,6 +211,8 @@ describe('Unmocked: POST /api/trips/generate', () => {
     const response = await request(app).post('/api/trips/generate').set(authorization).send({ ...MUSEUM_WEEKEND, city: 'Atlantis' });
 
     expect(response.status).toBe(503);
+    expect(response.body).toEqual({ error: 'No activities are available for Atlantis: Google Places is not configured' });
+    expect(await TripModel.countDocuments()).toBe(0);
   });
 
   // Input: a valid trip without an Authorization header
@@ -223,6 +225,8 @@ describe('Unmocked: POST /api/trips/generate', () => {
     const response = await request(app).post('/api/trips/generate').send(MUSEUM_WEEKEND);
 
     expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Missing session token' });
+    expect(await TripModel.countDocuments()).toBe(0);
   });
 
   // Input: a group trip; the owner's group interests are museums, the member's are outdoors and food,
@@ -265,9 +269,9 @@ describe('Unmocked: POST /api/trips/generate', () => {
   // Expected behavior: nothing is generated or stored
   // Expected output: { error: "Group not found" }, then { error: "Invalid request", ... }
   test.each([
-    ['not a member', 404],
-    ['not-an-id', 400],
-  ])('Invalid group: %s', async (scenario, status) => {
+    ['not a member', 404, 'Group not found'],
+    ['not-an-id', 400, 'Invalid request'],
+  ])('Invalid group: %s', async (scenario, status, error) => {
     const { app, authService, activityService } = createTestApp();
     const owner = await signedInUser(authService, 'Trip Owner');
     const stranger = await signedInUser(authService, 'Someone Else');
@@ -278,6 +282,7 @@ describe('Unmocked: POST /api/trips/generate', () => {
     const response = await request(app).post('/api/trips/generate').set(stranger.authorization).send({ ...MUSEUM_WEEKEND, groupId });
 
     expect(response.status).toBe(status);
+    expect(response.body).toMatchObject({ error });
     expect(await TripModel.countDocuments()).toBe(0);
   });
 
@@ -402,6 +407,7 @@ describe('Unmocked: POST /api/trips/generate', () => {
     const response = await request(app).post('/api/trips/generate').set(authorization).send({ ...TESTVILLE_DAY, ...options });
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
     expect(await TripModel.countDocuments()).toBe(0);
   });
 });
@@ -452,6 +458,7 @@ describe('Unmocked: GET /api/trips/:tripId', () => {
     const response = await request(app).get(`/api/trips/${tripId}`).set(authorization);
 
     expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Trip not found' });
   });
 });
 
@@ -522,9 +529,9 @@ describe('Unmocked: GET /api/trips', () => {
   // Expected behavior: the group's trips are not revealed
   // Expected output: { error: "Group not found" }, then { error: "Invalid request", ... }
   test.each([
-    ['not a member', 404],
-    ['not-an-id', 400],
-  ])('Invalid group filter: %s', async (scenario, status) => {
+    ['not a member', 404, 'Group not found'],
+    ['not-an-id', 400, 'Invalid request'],
+  ])('Invalid group filter: %s', async (scenario, status, error) => {
     const { app, authService } = createTestApp();
     const owner = await signedInUser(authService, 'Trip Owner');
     const stranger = await signedInUser(authService, 'Someone Else');
@@ -534,5 +541,6 @@ describe('Unmocked: GET /api/trips', () => {
     const response = await request(app).get('/api/trips').query({ groupId }).set(stranger.authorization);
 
     expect(response.status).toBe(status);
+    expect(response.body).toMatchObject({ error });
   });
 });

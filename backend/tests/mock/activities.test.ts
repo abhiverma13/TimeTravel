@@ -215,6 +215,7 @@ describe('Mocked: GET /api/activities', () => {
     const response = await request(app).get('/api/activities').query({ city: 'Vancouver' }).set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -291,6 +292,7 @@ describe('Mocked: GET /api/activities via GooglePlacesClient', () => {
     const response = await request(app).get('/api/activities').query({ city: 'Victoria' }).set(authorization);
 
     expect(response.status).toBe(502);
+    expect(response.body).toEqual({ error: 'Could not load activities from Google Places' });
   });
 
   // Mocked behavior: fetch returns a 200 response whose body does not match the Places schema
@@ -307,6 +309,7 @@ describe('Mocked: GET /api/activities via GooglePlacesClient', () => {
     const response = await request(app).get('/api/activities').query({ city: 'Victoria' }).set(authorization);
 
     expect(response.status).toBe(502);
+    expect(response.body).toEqual({ error: 'Could not load activities from Google Places' });
     expect(await ActivityModel.countDocuments()).toBe(0);
   });
 });

@@ -129,6 +129,7 @@ describe('Mocked: POST /api/trips/generate', () => {
     const response = await request(app).post('/api/trips/generate').set(authorization).send(TRIP);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -150,6 +151,7 @@ describe('Mocked: GET /api/trips/:tripId', () => {
     const response = await request(app).get('/api/trips/64b7f0c2a1b2c3d4e5f60718').set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -171,6 +173,7 @@ describe('Mocked: GET /api/trips', () => {
     const response = await request(app).get('/api/trips').set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -255,6 +258,7 @@ describe('Mocked: POST /api/trips/generate with Google Routes', () => {
     const response = await request(app).post('/api/trips/generate').set(authorization).send({ ...TRIP, transportMode: 'transit' });
 
     expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ transportMode: 'transit', travelTimeSource: 'google-routes' });
     expect(requests.length).toBeGreaterThanOrEqual(2);
     expect(requests.every((size) => size.origins * size.destinations <= 100 && size.destinations === 13)).toBe(true);
     expect(requests.reduce((sum, size) => sum + size.origins, 0)).toBe(13);

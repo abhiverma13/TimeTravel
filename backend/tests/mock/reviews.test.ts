@@ -90,6 +90,7 @@ describe('Mocked: POST /api/activities/:activityId/reviews', () => {
     const response = await request(app).post(`/api/activities/${activityId}/reviews`).set(authorization).send({ rating: 5 });
 
     expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ review: { rating: 5 }, activity: { id: activityId, reviewCount: 1 } });
     expect(await ActivityModel.findById(activityId)).toMatchObject({ reviewCount: 1, reviewRatingSum: 5 });
   });
 
@@ -111,6 +112,7 @@ describe('Mocked: POST /api/activities/:activityId/reviews', () => {
     const response = await request(app).post(`/api/activities/${activityId}/reviews`).set(authorization).send({ rating: 4 });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect((await ActivityModel.findById(activityId))?.reviewCount).toBe(0);
   });
 
@@ -172,6 +174,7 @@ describe('Mocked: POST /api/activities/:activityId/reviews', () => {
       .send({ rating: 5, location: { lat: 49.281, lng: -123.119 } });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(await ReviewModel.countDocuments()).toBe(0);
   });
 });

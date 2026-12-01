@@ -18,7 +18,7 @@ async function lockParkRequest() {
       .post(`/api/trips/${tripId}/adjust`)
       .set(owner.authorization)
       .send({ action: 'lock', version: 0, dayIndex: 0, activityId: parkId });
-  return { ...testApp, send };
+  return { ...testApp, tripId, send };
 }
 
 beforeAll(startTestDatabase, DATABASE_STARTUP_TIMEOUT_MS);
@@ -52,7 +52,7 @@ describe('Mocked: POST /api/trips/:tripId/adjust', () => {
   // Expected output: { error: "Internal server error" }
   test('Trip database write fails', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    const { send, tripService } = await lockParkRequest();
+    const { send, tripService, tripId } = await lockParkRequest();
     const listener = jest.fn();
     tripService.onTripChanged(listener);
     jest.spyOn(TripModel, 'findOneAndUpdate').mockImplementation(() => {
@@ -62,7 +62,9 @@ describe('Mocked: POST /api/trips/:tripId/adjust', () => {
     const response = await send();
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(listener).not.toHaveBeenCalled();
+    expect((await TripModel.findById(tripId))?.version).toBe(0);
   });
 
   // Mocked behavior: reading the city's activity catalogue fails
@@ -72,12 +74,14 @@ describe('Mocked: POST /api/trips/:tripId/adjust', () => {
   // Expected output: { error: "Internal server error" }
   test('Activity catalogue read fails', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    const { send, activityService } = await lockParkRequest();
+    const { send, activityService, tripId } = await lockParkRequest();
     jest.spyOn(activityService, 'listActivities').mockRejectedValue(new Error('Simulated database outage'));
 
     const response = await send();
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
+    expect((await TripModel.findById(tripId))?.version).toBe(0);
   });
 
   // Mocked behavior: pushing the change to connected devices fails

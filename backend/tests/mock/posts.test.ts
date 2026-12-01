@@ -100,6 +100,7 @@ describe('Mocked: GET /api/posts/:postId', () => {
     const response = await as(ben).get(`/api/posts/${post.id}`);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -117,6 +118,7 @@ describe('Mocked: DELETE /api/posts/:postId', () => {
     const response = await as(ava).delete(`/api/posts/${post.id}`);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(await PostModel.countDocuments()).toBe(1);
   });
 });
@@ -153,6 +155,7 @@ describe('Mocked: DELETE /api/posts/:postId/like', () => {
     const response = await as(ben).delete(`/api/posts/${post.id}/like`);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -170,6 +173,7 @@ describe('Mocked: GET /api/posts/:postId/comments', () => {
     const response = await as(ben).get(`/api/posts/${post.id}/comments`);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -187,6 +191,7 @@ describe('Mocked: POST /api/posts/:postId/comments', () => {
     const response = await as(ben).post(`/api/posts/${post.id}/comments`, { text: 'Looks fun' });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -205,6 +210,7 @@ describe('Mocked: DELETE /api/posts/:postId/comments/:commentId', () => {
     const response = await as(ben).delete(`/api/posts/${post.id}/comments/${comment.id}`);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(await CommentModel.countDocuments()).toBe(1);
   });
 });
@@ -239,6 +245,7 @@ describe('Mocked: POST /api/posts/:postId/copy', () => {
     const response = await as(ben).post(`/api/posts/${post.id}/copy`, { startDate: '2026-11-02' });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(await TripModel.countDocuments({ userId: ben.userId })).toBe(0);
   });
 });

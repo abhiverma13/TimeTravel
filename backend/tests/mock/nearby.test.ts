@@ -85,6 +85,7 @@ describe('Mocked: PUT /api/nearby/trips/:tripId', () => {
     const response = await request(app).put(`/api/nearby/trips/${tripId}`).set(olivia.authorization).send({ openToJoin: false });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -102,6 +103,7 @@ describe('Mocked: POST /api/nearby/trips/:tripId/requests', () => {
     const response = await request(app).post(`/api/nearby/trips/${tripId}/requests`).set(vera.authorization).send({});
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -119,6 +121,7 @@ describe('Mocked: GET /api/nearby/requests', () => {
     const response = await request(app).get(`/api/nearby/requests?groupId=${group.id}`).set(olivia.authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -157,6 +160,7 @@ describe('Mocked: POST /api/nearby/requests/:requestId/decline', () => {
     const response = await request(app).post(`/api/nearby/requests/${joinRequest.id}/decline`).set(olivia.authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect((await JoinRequestModel.findById(joinRequest.id))?.status).toBe('pending');
   });
 });

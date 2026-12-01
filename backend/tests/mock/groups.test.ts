@@ -37,6 +37,7 @@ describe('Mocked: POST /api/groups', () => {
     const response = await request(app).post('/api/groups').set(authorization).send({ name: 'Weekend crew' });
 
     expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ name: 'Weekend crew', myRole: 'owner' });
     expect(spy).toHaveBeenCalledTimes(2);
     expect(await GroupModel.countDocuments()).toBe(1);
   });
@@ -71,6 +72,7 @@ describe('Mocked: POST /api/groups', () => {
     const response = await request(app).post('/api/groups').set(authorization).send({ name: 'Weekend crew' });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -90,6 +92,7 @@ describe('Mocked: GET /api/groups', () => {
     const response = await request(app).get('/api/groups').set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -130,6 +133,7 @@ describe('Mocked: POST /api/groups/join', () => {
     const response = await request(app).post('/api/groups/join').set(joiner.authorization).send({ inviteCode: group.inviteCode });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -149,6 +153,7 @@ describe('Mocked: GET /api/groups/:groupId', () => {
     const response = await request(app).get('/api/groups/64b7f0c2a1b2c3d4e5f60718').set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -191,6 +196,7 @@ describe('Mocked: DELETE /api/groups/:groupId/members/:userId', () => {
     const response = await request(app).delete(`/api/groups/${group.id}/members/${member.userId}`).set(member.authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -211,6 +217,7 @@ describe('Mocked: DELETE /api/groups/:groupId', () => {
     const response = await request(app).delete(`/api/groups/${group.id}`).set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(await GroupModel.countDocuments()).toBe(1);
   });
 });

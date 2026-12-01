@@ -3,6 +3,7 @@ import request from 'supertest';
 
 import { ActivityModel } from '../../src/activities/activityModel';
 import { UserModel } from '../../src/auth/userModel';
+import { GroupModel } from '../../src/groups/groupModel';
 import type { GroupDto } from '../../src/groups/groupService';
 import { HttpError } from '../../src/middleware/errorHandler';
 import { TripModel } from '../../src/trips/tripModel';
@@ -144,6 +145,8 @@ describe('Mocked: Socket.io losing access to a group trip', () => {
     const response = await request(testApp.app).delete(`/api/groups/${group.id}/members/${member.userId}`).set(owner.authorization);
 
     expect(response.status).toBe(204);
+    expect(response.body).toEqual({});
+    expect((await GroupModel.findById(group.id))?.members.map((entry) => entry.userId.toString())).toEqual([owner.userId]);
     expect(consoleError).toHaveBeenCalledWith('Failed to push a membership change', expect.any(Error));
   });
 });

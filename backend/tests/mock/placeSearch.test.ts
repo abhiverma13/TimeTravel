@@ -104,7 +104,9 @@ describe('Mocked: GET /api/activities/search', () => {
     const response = await request(app).get('/api/activities/search').query({ city: 'Vancouver', query: 'sushi' }).set(authorization);
 
     expect(response.status).toBe(200);
+    expect((response.body as SearchBody).activities.map((activity) => activity.name)).toEqual(['Miku Waterfront']);
     expect(placesClient.searchText).toHaveBeenCalledTimes(2);
+    expect(placesClient.searchText).toHaveBeenLastCalledWith('sushi in Vancouver');
   });
 
   // Mocked behavior: Google Places finds a place the catalogue already has (Stanley Park Seawall), typed as a restaurant

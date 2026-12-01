@@ -123,6 +123,7 @@ describe('Unmocked: GET /api/suggestions', () => {
     expect(hidden.status).toBe(404);
     expect(hidden.body).toEqual({ error: 'Trip not found' });
     expect(missing.status).toBe(400);
+    expect(missing.body).toMatchObject({ error: 'Invalid request' });
   });
 });
 
