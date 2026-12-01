@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 
 import { Types, isValidObjectId } from 'mongoose';
 
-import { UserModel } from '../auth/userModel';
+import { findUser, userNames } from '../auth/authService';
 import { HttpError } from '../middleware/errorHandler';
 import { isDuplicateKeyError } from '../shared/mongo';
 import { INTEREST_TAGS, type InterestTag } from '../shared/interestTags';
@@ -278,6 +278,16 @@ export class GroupService {
     return group ? combinedPreferences(group) : { interestShares: new Map(), vetoedActivityIds: new Set() };
   }
 
+  /** The group, for a caller that decides access itself (or acts for the system); null if it is gone. */
+  async findGroup(groupId: Types.ObjectId): Promise<GroupDocument | null> {
+    return GroupModel.findById(groupId);
+  }
+
+  /** The groups with these ids that still exist, for a caller that decides access itself. */
+  async findGroups(groupIds: readonly Types.ObjectId[]): Promise<GroupDocument[]> {
+    return GroupModel.find({ _id: { $in: groupIds } });
+  }
+
   /** Ids of the groups the user belongs to. */
   async memberGroupIds(userId: string): Promise<Types.ObjectId[]> {
     const groups = await GroupModel.find({ 'members.userId': new Types.ObjectId(userId) }, { _id: 1 });
@@ -308,13 +318,12 @@ export class GroupService {
   }
 
   private async profileInterests(userId: string): Promise<InterestTag[]> {
-    const user = await UserModel.findById(userId);
+    const user = await findUser(userId);
     return knownInterests(user?.interests ?? []);
   }
 
   private async toGroupDto(group: GroupDocument, userId: string): Promise<GroupDto> {
-    const users = await UserModel.find({ _id: { $in: group.members.map((member) => member.userId) } }, { name: 1 });
-    const names = new Map(users.map((user) => [user._id.toString(), user.name]));
+    const names = await userNames(group.members.map((member) => member.userId));
     return {
       id: group._id.toString(),
       name: group.name,

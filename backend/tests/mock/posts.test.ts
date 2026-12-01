@@ -1,29 +1,18 @@
 import request from 'supertest';
 
-import type { GeoPoint } from '../../src/trips/engine/types';
+import { UserModel } from '../../src/auth/userModel';
 import { TripModel } from '../../src/trips/tripModel';
 import type { TripDto } from '../../src/trips/tripService';
 import type { RoutesClient } from '../../src/trips/routesClient';
 import { CommentModel, PostModel } from '../../src/posts/postModel';
 import type { CommentDto, PostDetailDto } from '../../src/posts/postService';
+import { simulatedOutage } from '../helpers/failures';
+import { routesTaking } from '../helpers/googleFakes';
 import { createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
 import { seedTestville, storeTestvilleTrip } from '../helpers/testville';
 
 type Traveller = Awaited<ReturnType<typeof signedInUser>>;
-
-function simulatedOutage(): never {
-  throw new Error('Simulated database outage');
-}
-
-// A Google Routes client that says every trip takes this many minutes.
-function routesTaking(minutes: number): RoutesClient {
-  return {
-    computeMatrix: jest.fn(async (origins: readonly GeoPoint[], destinations: readonly GeoPoint[]) =>
-      Promise.resolve(origins.flatMap((_, originIndex) => destinations.map((__, destinationIndex) => ({ originIndex, destinationIndex, minutes })))),
-    ),
-  };
-}
 
 // Ava's shared Testville trip, and Ben to react to it; server errors are kept out of the test output.
 async function sharedPost(routesClient?: RoutesClient) {
@@ -100,6 +89,23 @@ describe('Mocked: GET /api/posts/:postId', () => {
     const response = await as(ben).get(`/api/posts/${post.id}`);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
+  });
+
+  // Mocked behavior: Ava's account is no longer found when the author's name is read (deleted by another request after
+  //                  the visibility check)
+  // Input: Ben opens Ava's post
+  // Expected status code: 200
+  // Expected behavior: the post is still shown, with a placeholder for its author
+  // Expected output: the post with author { id: Ava's id, name: "Former traveller" }
+  test("The author's account disappears while reading", async () => {
+    const { ava, ben, post, as } = await sharedPost();
+    jest.spyOn(UserModel, 'find').mockResolvedValueOnce([]);
+
+    const response = await as(ben).get(`/api/posts/${post.id}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ id: post.id, author: { id: ava.userId, name: 'Former traveller' }, mine: false });
   });
 });
 
@@ -117,6 +123,7 @@ describe('Mocked: DELETE /api/posts/:postId', () => {
     const response = await as(ava).delete(`/api/posts/${post.id}`);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(await PostModel.countDocuments()).toBe(1);
   });
 });
@@ -153,6 +160,7 @@ describe('Mocked: DELETE /api/posts/:postId/like', () => {
     const response = await as(ben).delete(`/api/posts/${post.id}/like`);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -170,6 +178,7 @@ describe('Mocked: GET /api/posts/:postId/comments', () => {
     const response = await as(ben).get(`/api/posts/${post.id}/comments`);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -187,6 +196,7 @@ describe('Mocked: POST /api/posts/:postId/comments', () => {
     const response = await as(ben).post(`/api/posts/${post.id}/comments`, { text: 'Looks fun' });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -205,6 +215,7 @@ describe('Mocked: DELETE /api/posts/:postId/comments/:commentId', () => {
     const response = await as(ben).delete(`/api/posts/${post.id}/comments/${comment.id}`);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(await CommentModel.countDocuments()).toBe(1);
   });
 });
@@ -217,7 +228,7 @@ describe('Mocked: POST /api/posts/:postId/copy', () => {
   // Expected behavior: the copy is re-timed with Google Routes travel times
   // Expected output: every leg takes 9 minutes; travelTimeSource "google-routes"
   test('The copy uses Google Routes travel times', async () => {
-    const { ben, post, as } = await sharedPost(routesTaking(9));
+    const { ben, post, as } = await sharedPost(routesTaking(9).client);
 
     const response = await as(ben).post(`/api/posts/${post.id}/copy`, { startDate: '2026-11-02' });
 
@@ -239,6 +250,26 @@ describe('Mocked: POST /api/posts/:postId/copy', () => {
     const response = await as(ben).post(`/api/posts/${post.id}/copy`, { startDate: '2026-11-02' });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(await TripModel.countDocuments({ userId: ben.userId })).toBe(0);
+  });
+
+  // Mocked behavior: the original post is no longer found after the copied post is read (deleted by another request)
+  // Input: Ben copies Ava's post and shares his unchanged copy (so it is linked to hers); Ava copies Ben's post
+  // Expected status code: 201
+  // Expected behavior: Ava's new trip links to Ben's post, the one she copied, instead of the original that is gone
+  // Expected output: a trip with copiedFrom { postId: Ben's post, authorId: Ben }
+  test('The original post disappears while copying a linked copy', async () => {
+    const { ava, ben, post, as } = await sharedPost();
+    const bensTrip = (await as(ben).post(`/api/posts/${post.id}/copy`, { startDate: '2026-11-02' })).body as TripDto;
+    const bensPost = (await as(ben).post('/api/posts', { tripId: bensTrip.id, rating: 4 })).body as PostDetailDto;
+    const findById = PostModel.findById.bind(PostModel);
+    jest.spyOn(PostModel, 'findById').mockImplementationOnce(findById).mockResolvedValueOnce(null);
+
+    const response = await as(ava).post(`/api/posts/${bensPost.id}/copy`, { startDate: '2026-11-09' });
+
+    expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ startDate: '2026-11-09', copiedFrom: { postId: bensPost.id, authorId: ben.userId } });
+    expect(bensPost.original?.postId).toBe(post.id);
   });
 });

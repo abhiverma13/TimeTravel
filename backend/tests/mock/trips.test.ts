@@ -1,12 +1,13 @@
 import request from 'supertest';
 
 import type { PlaceResult, PlacesClient } from '../../src/activities/placesClient';
-import type { GeoPoint, TransportMode } from '../../src/trips/engine/types';
 import { TripModel } from '../../src/trips/tripModel';
 import type { TripDto } from '../../src/trips/tripService';
 import { GoogleRoutesClient, type RoutesClient } from '../../src/trips/routesClient';
+import { routesTaking } from '../helpers/googleFakes';
 import { createTestApp, seedVancouver, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
+import { allStops } from '../helpers/trips';
 import { seedTestville } from '../helpers/testville';
 
 const TRIP = { city: 'Vancouver', startDate: '2026-10-24', endDate: '2026-10-25', interests: ['outdoors'], pace: 'moderate' };
@@ -129,6 +130,7 @@ describe('Mocked: POST /api/trips/generate', () => {
     const response = await request(app).post('/api/trips/generate').set(authorization).send(TRIP);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -150,6 +152,7 @@ describe('Mocked: GET /api/trips/:tripId', () => {
     const response = await request(app).get('/api/trips/64b7f0c2a1b2c3d4e5f60718').set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -171,28 +174,11 @@ describe('Mocked: GET /api/trips', () => {
     const response = await request(app).get('/api/trips').set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
 const TESTVILLE_DAY = { city: 'Testville', startDate: '2026-10-24', endDate: '2026-10-24', dayStart: '09:00', dayEnd: '18:00' };
-
-/** A fake Google Routes that says every trip takes `minutes`, and records each request's size. */
-function routesTaking(minutes: number) {
-  const requests: { origins: number; destinations: number; mode: TransportMode }[] = [];
-  const client: RoutesClient & { computeMatrix: jest.Mock } = {
-    computeMatrix: jest.fn(async (origins: readonly GeoPoint[], destinations: readonly GeoPoint[], mode: TransportMode) => {
-      requests.push({ origins: origins.length, destinations: destinations.length, mode });
-      return Promise.resolve(
-        origins.flatMap((_, originIndex) => destinations.map((__, destinationIndex) => ({ originIndex, destinationIndex, minutes }))),
-      );
-    }),
-  };
-  return { client, requests };
-}
-
-function allStops(trip: TripDto): TripDto['days'][number]['stops'] {
-  return trip.days.flatMap((day) => day.stops);
-}
 
 // Interface POST /api/trips/generate, with Google Routes travel times
 describe('Mocked: POST /api/trips/generate with Google Routes', () => {
@@ -255,6 +241,7 @@ describe('Mocked: POST /api/trips/generate with Google Routes', () => {
     const response = await request(app).post('/api/trips/generate').set(authorization).send({ ...TRIP, transportMode: 'transit' });
 
     expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ transportMode: 'transit', travelTimeSource: 'google-routes' });
     expect(requests.length).toBeGreaterThanOrEqual(2);
     expect(requests.every((size) => size.origins * size.destinations <= 100 && size.destinations === 13)).toBe(true);
     expect(requests.reduce((sum, size) => sum + size.origins, 0)).toBe(13);

@@ -142,6 +142,7 @@ describe('Unmocked: GET /api/activities', () => {
       .set(authorization);
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
   });
 
   // Input: city=Vancouver without an Authorization header

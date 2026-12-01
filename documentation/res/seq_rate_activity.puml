@@ -4,9 +4,11 @@ title Rate Activity
 
 actor Traveller
 participant "Android App" as App
+participant "Fused Location\nProvider" as Fused
 participant "User\nService" as Auth
 participant "Activity\nService" as Activities
 participant "Trip\nEngine" as Engine
+participant "Group\nService" as Groups
 database MongoDB
 
 Traveller -> App : taps Rate on an activity
@@ -16,36 +18,38 @@ opt the traveller taps Cancel
 end
 Traveller -> App : chooses 1-5 stars and optional tags, taps Submit
 opt location is allowed
-  App -> App : reads the device's current position (Fused Location Provider)
+  App -> Fused : getCurrentLocation(request, token): Location
 end
 App -> Activities : POST /api/activities/{activityId}/reviews { rating, comment, tags, location? }
-alt TimeTravel cannot be reached
-  App --> Traveller : shows the error; the dialog stays open to submit again
+break TimeTravel cannot be reached
+  App --> Traveller : "Couldn't reach TimeTravel. Check your connection and try again."; the dialog stays open
 end
 Activities -> Auth : verifySessionToken(token): userId
-alt rating, comment, tags or location invalid
+break rating, comment, tags or location invalid
   Activities --> App : 400 { error, details }
   App --> Traveller : shows the problem in the dialog
 end
 Activities -> MongoDB : findActivity(activityId): Activity | null
-alt activity does not exist
+break the activity does not exist
   Activities --> App : 404 { error: "Activity not found" }
-  App --> Traveller : shows the error in the dialog
+  App --> Traveller : "Activity not found"; the dialog stays open
 end
 Activities -> MongoDB : findReview(activityId, userId): Review | null
-opt no verified review yet, and the position is within 150 m of the place
-  Activities -> Engine : isScheduledOn(userId, activityId, today): boolean
-  Engine -> MongoDB : findTrip(the traveller's or their groups' trips with this stop today)
+opt no verified rating yet, and the position is within 150 m of the place
+  Activities -> Engine : isScheduledOn(userId, activityId, today): boolean\n(ScheduledVisitCheck, given at start-up)
+  Engine -> Groups : memberGroupIds(userId): String[]
+  Engine -> MongoDB : findTrips(the traveller's or their groups' trips with this stop today): Trip[]
 end
-note right of Activities : verified when both hold;\na verified review stays verified when edited
-alt traveller already reviewed this activity
-  Activities -> MongoDB : updateReview(review, rating, comment, tags, verified)
-else first review
-  Activities -> MongoDB : createReview(activityId, userId, rating, comment, tags, verified)
+note right of Activities : verified when both hold;\na verified rating stays verified when edited
+alt the traveller already rated this activity
+  Activities -> MongoDB : updateReview(review, rating, comment, tags, verified): Review
+else first rating
+  Activities -> MongoDB : createReview(activityId, userId, rating, comment, tags, verified): Review
 end
-Activities -> MongoDB : incrementCounters(activityId, reviewCount, ratingSum, verifiedReviewCount,\n verifiedRatingSum, reportedDuration, tagCounts)
-Activities -> MongoDB : findActivity(activityId), findCatalogue(cityKey)
-Activities -> Activities : communityScore(activity, cityMeanRating) (verified reviews count double),\ncommunityTags(tagCounts), visitMinutes(reports)
+Activities -> MongoDB : incrementCounters(activityId, ratings, verified ratings, visit lengths, tags): void
+Activities -> MongoDB : findActivity(activityId): Activity
+Activities -> MongoDB : findCatalogue(cityKey): CityCatalogue
+Activities -> Activities : communityScore (verified ratings count double), communityTags, visitMinutes
 Activities --> App : 201 (new) or 200 (edited) { review, activity }
 App --> Traveller : card shows the new score and tags; "Thanks! Your review of <activity> was saved."\n(and "It has a Verified visit badge and counts double." when verified)
 @enduml

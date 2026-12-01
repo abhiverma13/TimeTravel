@@ -137,6 +137,8 @@ describe('Unmocked: POST /api/posts', () => {
     const response = await request(app).post('/api/posts').send({ tripId: '64b7f0c2a1b2c3d4e5f60718', rating: 5 });
 
     expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Missing session token' });
+    expect(await PostModel.countDocuments()).toBe(0);
   });
 });
 
@@ -231,6 +233,7 @@ describe('Unmocked: GET /api/posts', () => {
     const response = await client(ava).get(`/api/posts?${query}`);
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
   });
 });
 
@@ -285,6 +288,7 @@ describe('Unmocked: DELETE /api/posts/:postId', () => {
     const response = await client(ava).delete(`/api/posts/${post.id}`);
 
     expect(response.status).toBe(204);
+    expect(response.body).toEqual({});
     expect(await PostModel.countDocuments()).toBe(0);
     expect(await CommentModel.countDocuments()).toBe(0);
   });
@@ -303,6 +307,7 @@ describe('Unmocked: DELETE /api/posts/:postId', () => {
     expect(notTheirs.status).toBe(403);
     expect(notTheirs.body).toEqual({ error: 'Only the author can delete this post' });
     expect(missing.status).toBe(404);
+    expect(missing.body).toEqual({ error: 'Post not found' });
     expect(await PostModel.countDocuments()).toBe(1);
   });
 });
@@ -338,6 +343,8 @@ describe('Unmocked: PUT /api/posts/:postId/like', () => {
     const response = await client(cleo).put(`/api/posts/${post.id}/like`);
 
     expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Post not found' });
+    expect((await PostModel.findById(post.id))?.likedBy).toHaveLength(0);
   });
 });
 
@@ -358,6 +365,40 @@ describe('Unmocked: DELETE /api/posts/:postId/like', () => {
     expect(first.status).toBe(200);
     expect(first.body).toEqual({ likeCount: 0, likedByMe: false });
     expect(again.body).toEqual({ likeCount: 0, likedByMe: false });
+  });
+
+  // Input: Cleo unlikes a post of Ben's private account (which Ben liked), an id no post has, and an id that is not an id
+  // Expected status code: 404 for each
+  // Expected behavior: nothing changes, and the hidden post is not revealed
+  // Expected output: { error: "Post not found" }
+  test.each(['private stranger', 'unknown', 'malformed'])('Cannot unlike a hidden or missing post: %s', async (scenario) => {
+    const { ben, cleo, client, share, makePrivate } = await sharing();
+    await makePrivate(ben);
+    const post = await share(ben);
+    await client(ben).put(`/api/posts/${post.id}/like`);
+    const postId = new Map([['private stranger', post.id], ['unknown', '64b7f0c2a1b2c3d4e5f60718'], ['malformed', 'not-an-id']]).get(scenario);
+
+    const response = await client(cleo).delete(`/api/posts/${postId ?? ''}/like`);
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Post not found' });
+    expect((await PostModel.findById(post.id))?.likedBy.map((id) => id.toString())).toEqual([ben.userId]);
+  });
+
+  // Input: an unlike of Ava's post, which Ben liked, without an Authorization header
+  // Expected status code: 401
+  // Expected behavior: nothing changes
+  // Expected output: { error: "Missing session token" }
+  test('Not signed in', async () => {
+    const { app, ava, ben, client, share } = await sharing();
+    const post = await share(ava);
+    await client(ben).put(`/api/posts/${post.id}/like`);
+
+    const response = await request(app).delete(`/api/posts/${post.id}/like`);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Missing session token' });
+    expect((await PostModel.findById(post.id))?.likedBy).toHaveLength(1);
   });
 });
 
@@ -396,6 +437,7 @@ describe('Unmocked: GET /api/posts/:postId/comments', () => {
     const response = await client(cleo).get(`/api/posts/${post.id}/comments`);
 
     expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Post not found' });
   });
 });
 
@@ -426,6 +468,7 @@ describe('Unmocked: POST /api/posts/:postId/comments', () => {
     const response = await client(ava).post(`/api/posts/${post.id}/comments`, { text });
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
     expect(await CommentModel.countDocuments()).toBe(0);
   });
 });
@@ -463,6 +506,8 @@ describe('Unmocked: DELETE /api/posts/:postId/comments/:commentId', () => {
     expect(notTheirs.status).toBe(403);
     expect(notTheirs.body).toEqual({ error: "Only the comment's author or the post's author can delete it" });
     expect(unknown.status).toBe(404);
+    expect(unknown.body).toEqual({ error: 'Comment not found' });
+    expect(malformed.status).toBe(404);
     expect(malformed.body).toEqual({ error: 'Comment not found' });
     expect(await CommentModel.countDocuments()).toBe(1);
   });
@@ -504,6 +549,7 @@ describe('Unmocked: POST /api/posts/:postId/copy', () => {
     const response = await client(ben).post(`/api/posts/${post.id}/copy`, { startDate: '2026-11-02' });
 
     const trip = response.body as TripDto;
+    expect(response.status).toBe(201);
     expect(trip.days.at(0)?.stops.map((stop) => stop.name)).toEqual(['Harbour Park']);
     expect(trip.unscheduledCount).toBe(2);
     expect(trip.warnings.slice(1)).toEqual([
@@ -526,7 +572,9 @@ describe('Unmocked: POST /api/posts/:postId/copy', () => {
     const hiddenCopy = await client(cleo).post(`/api/posts/${hidden.id}/copy`, { startDate: '2026-11-02' });
 
     expect(badDate.status).toBe(400);
+    expect(badDate.body).toMatchObject({ error: 'Invalid request' });
     expect(hiddenCopy.status).toBe(404);
+    expect(hiddenCopy.body).toEqual({ error: 'Post not found' });
     expect(((await client(cleo).get('/api/trips')).body as { trips: unknown[] }).trips).toEqual([]);
   });
 });

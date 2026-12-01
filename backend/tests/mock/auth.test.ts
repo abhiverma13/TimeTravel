@@ -95,6 +95,7 @@ describe('Mocked: POST /api/auth/google', () => {
     const response = await request(app).post('/api/auth/google').send({ idToken: 'token-without-email' });
 
     expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Invalid Google ID token' });
     expect(await UserModel.countDocuments()).toBe(0);
   });
 

@@ -7,6 +7,7 @@ import type { SuggestionDto } from '../../src/disruptions/disruptionService';
 import { SuggestionModel } from '../../src/disruptions/suggestionModel';
 import { type Forecast, OpenWeatherClient, type WeatherClient } from '../../src/disruptions/weatherClient';
 import { TripModel } from '../../src/trips/tripModel';
+import { jsonResponse } from '../helpers/googleFakes';
 import { type TestAppOptions, createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
 import { seedTestville, storeTestvilleTrip } from '../helpers/testville';
@@ -166,6 +167,25 @@ describe('Mocked: Disruption timer: checkActiveTrips()', () => {
     expect(await disruptionService.checkActiveTrips()).toBe(0);
     expect(forecasts.forecast).not.toHaveBeenCalled();
   });
+
+  // Mocked behavior: rain is forecast, and the trip is no longer found when the replacement is worked out (deleted by a
+  //                  traveller after the timer listed it)
+  // Input: the timer runs on Saturday morning
+  // Expected status code: none (timer)
+  // Expected behavior: nothing is proposed for a trip that is gone, and nothing is logged
+  // Expected output: no suggestions made, pushed or stored
+  test('The trip is deleted during the check', async () => {
+    const consoleError = jest.spyOn(console, 'error');
+    const { disruptionService, pushed } = await tripUnderWay({ weatherClient: weather(async () => Promise.resolve(forecastWithRain(0.9))) });
+    jest.spyOn(TripModel, 'findById').mockResolvedValueOnce(null);
+
+    const made = await disruptionService.checkActiveTrips();
+
+    expect(made).toBe(0);
+    expect(pushed).toEqual([]);
+    expect(await SuggestionModel.countDocuments()).toBe(0);
+    expect(consoleError).not.toHaveBeenCalled();
+  });
 });
 
 // Interface GET /api/suggestions
@@ -231,6 +251,7 @@ describe('Mocked: POST /api/suggestions/:suggestionId/accept', () => {
     const response = await request(app).post(`/api/suggestions/${suggestionId}/accept`).set(pia.authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -251,13 +272,10 @@ describe('Mocked: POST /api/suggestions/:suggestionId/decline', () => {
     const response = await request(app).post(`/api/suggestions/${suggestionId}/decline`).set(pia.authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect((await SuggestionModel.findById(suggestionId))?.status).toBe('pending');
   });
 });
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-}
 
 // What OpenWeather's 5-day forecast says for Testville: rain all Saturday (UTC), and Google's answer about Town Museum.
 function fakeGoogleAndOpenWeather(input: string | URL | Request): Response {

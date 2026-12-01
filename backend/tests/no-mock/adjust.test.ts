@@ -230,7 +230,10 @@ describe('Unmocked: POST /api/trips/:tripId/adjust', () => {
     const byOutsider = await request(app).post(`/api/trips/${tripId}/adjust`).set(outsider.authorization).send({ ...body, version: 1 });
 
     expect(byMember.status).toBe(200);
+    expect((byMember.body as TripDto).version).toBe(1);
+    expect(stopsOf(byMember.body as TripDto).map((stop) => [stop.name, stop.locked])).toEqual([['Harbour Park', true]]);
     expect(byOutsider.status).toBe(404);
+    expect(byOutsider.body).toEqual({ error: 'Trip not found' });
   });
 
   // Input: in a group trip [Morning Bakery, Harbour Park, Town Museum], a member vetoes Harbour Park, then Town Museum is removed

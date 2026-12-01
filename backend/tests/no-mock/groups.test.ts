@@ -53,6 +53,7 @@ describe('Unmocked: POST /api/groups', () => {
     const response = await request(app).post('/api/groups').set(authorization).send({ name });
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
     expect(await GroupModel.countDocuments()).toBe(0);
   });
 
@@ -66,6 +67,8 @@ describe('Unmocked: POST /api/groups', () => {
     const response = await request(app).post('/api/groups').send({ name: 'Weekend crew' });
 
     expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Missing session token' });
+    expect(await GroupModel.countDocuments()).toBe(0);
   });
 });
 
@@ -109,6 +112,21 @@ describe('Unmocked: GET /api/groups', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ groups: [] });
+  });
+
+  // Input: a request without an Authorization header, while a traveller has a group
+  // Expected status code: 401
+  // Expected behavior: no group is revealed
+  // Expected output: { error: "Missing session token" }
+  test('Not signed in', async () => {
+    const { app, authService } = createTestApp();
+    const { authorization } = await signedInUser(authService);
+    await createGroup(app, authorization);
+
+    const response = await request(app).get('/api/groups');
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Missing session token' });
   });
 });
 
@@ -198,6 +216,7 @@ describe('Unmocked: POST /api/groups/join', () => {
     const response = await request(app).post('/api/groups/join').set(authorization).send(body);
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
   });
 
   // Input: the invite code of a group that already has the maximum number of members
@@ -301,6 +320,8 @@ describe('Unmocked: PUT /api/groups/:groupId/members/me', () => {
     const response = await request(app).put(`/api/groups/${group.id}/members/me`).set(owner.authorization).send(body);
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
+    expect((await GroupModel.findById(group.id))?.members.at(0)?.interests).toEqual([]);
   });
 
   // Input: preferences for a group the traveller is not in
@@ -316,6 +337,8 @@ describe('Unmocked: PUT /api/groups/:groupId/members/me', () => {
     const response = await request(app).put(`/api/groups/${group.id}/members/me`).set(stranger.authorization).send({ interests: ['food'] });
 
     expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Group not found' });
+    expect((await GroupModel.findById(group.id))?.members.map((member) => member.interests)).toEqual([[]]);
   });
 });
 
@@ -337,9 +360,11 @@ describe('Unmocked: DELETE /api/groups/:groupId/members/:userId', () => {
     const response = await request(app).delete(`/api/groups/${group.id}/members/${member.userId}`).set(member.authorization);
 
     expect(response.status).toBe(204);
+    expect(response.body).toEqual({});
     expect((await GroupModel.findById(group.id))?.members).toHaveLength(1);
     const fetched = await request(app).get(`/api/trips/${String(trip.body.id)}`).set(member.authorization);
     expect(fetched.status).toBe(404);
+    expect(fetched.body).toEqual({ error: 'Trip not found' });
   });
 
   // Input: the owner removes a member
@@ -428,6 +453,7 @@ describe('Unmocked: DELETE /api/groups/:groupId', () => {
     const response = await request(app).delete(`/api/groups/${group.id}`).set(member.authorization);
 
     expect(response.status).toBe(403);
+    expect(response.body).toEqual({ error: 'Only the group owner can delete the group' });
     expect(await GroupModel.countDocuments()).toBe(1);
   });
 
@@ -444,6 +470,7 @@ describe('Unmocked: DELETE /api/groups/:groupId', () => {
     const response = await request(app).delete(`/api/groups/${group.id}`).set(stranger.authorization);
 
     expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Group not found' });
     expect(await GroupModel.countDocuments()).toBe(1);
   });
 });

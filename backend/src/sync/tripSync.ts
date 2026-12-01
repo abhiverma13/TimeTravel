@@ -4,9 +4,8 @@ import type { Server as HttpsServer } from 'node:https';
 import { Server, type Socket } from 'socket.io';
 import { z } from 'zod';
 
-import type { AuthService } from '../auth/authService';
+import { type AuthService, findUser } from '../auth/authService';
 import type { DisruptionService, SuggestionDto } from '../disruptions/disruptionService';
-import { UserModel } from '../auth/userModel';
 import type { GroupService, MembersLeft } from '../groups/groupService';
 import type { TripChange, TripService } from '../trips/tripService';
 import type { LiveEvent, LiveEvents } from '../live/liveEvents';
@@ -111,7 +110,7 @@ async function shareLocation(socket: TripSocket, tripService: TripService, paylo
   }
   try {
     await tripService.getTrip(socket.data.userId, tripId);
-    socket.data.name ??= (await UserModel.findById(socket.data.userId))?.name ?? 'A traveller';
+    socket.data.name ??= (await findUser(String(socket.data.userId)))?.name ?? 'A traveller';
   } catch (error) {
     if (error instanceof HttpError) {
       acknowledge({ ok: false, error: error.message });
@@ -152,18 +151,8 @@ function revokeAccess(io: TripSyncServer, left: MembersLeft): void {
   }
 }
 
-/**
- * Trip Sync Service: a Socket.io hub on the API's own server. The app connects with its
- * session token, subscribes to the trips on screen, and receives `tripUpdated { trip, actorId, summary }`
- * after every saved adjustment, so every member's device shows the same plan without polling. Members can also share
- * where they are with the trip's other members while its map is open (`shareLocation`, `memberLocation`), and receive
- * the disruption suggestions made for the trip (`suggestionAdded`). A traveller who leaves a group, is removed, or whose
- * group is deleted stops receiving its trips at once (`tripAccessLost`). Every connected device also receives the live
- * events that concern its traveller (`liveEvent`), such as a friend request or a member joining one of their groups.
- */
-export function attachTripSync(server: HttpServer | HttpsServer, services: TripSyncServices): TripSyncServer {
-  const { authService, tripService, groupService, disruptionService, liveEvents } = services;
-  const io: TripSyncServer = new Server(server);
+/** Lets in only devices with a valid session token, and notes whose device each one is. */
+function authenticateDevices(io: TripSyncServer, authService: AuthService): void {
   io.use((socket, next) => {
     const token: unknown = socket.handshake.auth.token;
     try {
@@ -173,41 +162,49 @@ export function attachTripSync(server: HttpServer | HttpsServer, services: TripS
       next(new Error('Invalid or expired session token'));
     }
   });
-  io.on('connection', (socket) => {
-    Promise.resolve(socket.join(userRoom(socket.data.userId))).catch((error: unknown) => {
-      console.error('Live event subscription failed', error);
-    });
-    socket.on('subscribe', (payload, acknowledge) => {
-      subscribe(socket, tripService, payload, acknowledge ?? (() => undefined)).catch((error: unknown) => {
-        console.error('Live update subscription failed', error);
-      });
-    });
-    socket.on('unsubscribe', (payload) => {
-      const parsed = subscription.safeParse(payload);
-      if (parsed.success) {
-        stopSharing(socket, parsed.data.tripId);
-        Promise.resolve(socket.leave(roomFor(parsed.data.tripId))).catch((error: unknown) => {
-          console.error('Live update unsubscribe failed', error);
-        });
-      }
-    });
-    socket.on('shareLocation', (payload, acknowledge) => {
-      shareLocation(socket, tripService, payload, acknowledge ?? (() => undefined)).catch((error: unknown) => {
-        console.error('Location sharing failed', error);
-      });
-    });
-    socket.on('stopSharingLocation', (payload) => {
-      const parsed = subscription.safeParse(payload);
-      if (parsed.success) {
-        stopSharing(socket, parsed.data.tripId);
-      }
-    });
-    socket.on('disconnecting', () => {
-      for (const tripId of [...(socket.data.sharingIn ?? [])]) {
-        stopSharing(socket, tripId);
-      }
+}
+
+/** A device subscribing to a trip's updates, and unsubscribing. */
+function handleSubscriptions(socket: TripSocket, tripService: TripService): void {
+  socket.on('subscribe', (payload, acknowledge) => {
+    subscribe(socket, tripService, payload, acknowledge ?? (() => undefined)).catch((error: unknown) => {
+      console.error('Live update subscription failed', error);
     });
   });
+  socket.on('unsubscribe', (payload) => {
+    const parsed = subscription.safeParse(payload);
+    if (parsed.success) {
+      stopSharing(socket, parsed.data.tripId);
+      Promise.resolve(socket.leave(roomFor(parsed.data.tripId))).catch((error: unknown) => {
+        console.error('Live update unsubscribe failed', error);
+      });
+    }
+  });
+}
+
+/** A device sharing its position with a trip's members, and stopping, which it also does when it disconnects. */
+function handleLocationSharing(socket: TripSocket, tripService: TripService): void {
+  socket.on('shareLocation', (payload, acknowledge) => {
+    shareLocation(socket, tripService, payload, acknowledge ?? (() => undefined)).catch((error: unknown) => {
+      console.error('Location sharing failed', error);
+    });
+  });
+  socket.on('stopSharingLocation', (payload) => {
+    const parsed = subscription.safeParse(payload);
+    if (parsed.success) {
+      stopSharing(socket, parsed.data.tripId);
+    }
+  });
+  socket.on('disconnecting', () => {
+    for (const tripId of [...(socket.data.sharingIn ?? [])]) {
+      stopSharing(socket, tripId);
+    }
+  });
+}
+
+/** Passes on to devices what the other services report: trip changes, suggestions, lost access and live events. */
+function relayServiceEvents(io: TripSyncServer, services: TripSyncServices): void {
+  const { tripService, groupService, disruptionService, liveEvents } = services;
   tripService.onTripChanged((change) => {
     io.to(roomFor(change.trip.id)).emit('tripUpdated', change);
   });
@@ -220,5 +217,27 @@ export function attachTripSync(server: HttpServer | HttpsServer, services: TripS
   liveEvents.subscribe((recipientIds, event) => {
     io.to(recipientIds.map(userRoom)).emit('liveEvent', event);
   });
+}
+
+/**
+ * Trip Sync Service: a Socket.io hub on the API's own server. The app connects with its
+ * session token, subscribes to the trips on screen, and receives `tripUpdated { trip, actorId, summary }`
+ * after every saved adjustment, so every member's device shows the same plan without polling. Members can also share
+ * where they are with the trip's other members while its map is open (`shareLocation`, `memberLocation`), and receive
+ * the disruption suggestions made for the trip (`suggestionAdded`). A traveller who leaves a group, is removed, or whose
+ * group is deleted stops receiving its trips at once (`tripAccessLost`). Every connected device also receives the live
+ * events that concern its traveller (`liveEvent`), such as a friend request or a member joining one of their groups.
+ */
+export function attachTripSync(server: HttpServer | HttpsServer, services: TripSyncServices): TripSyncServer {
+  const io: TripSyncServer = new Server(server);
+  authenticateDevices(io, services.authService);
+  io.on('connection', (socket) => {
+    Promise.resolve(socket.join(userRoom(socket.data.userId))).catch((error: unknown) => {
+      console.error('Live event subscription failed', error);
+    });
+    handleSubscriptions(socket, services.tripService);
+    handleLocationSharing(socket, services.tripService);
+  });
+  relayServiceEvents(io, services);
   return io;
 }

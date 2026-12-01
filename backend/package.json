@@ -47,5 +47,15 @@
     "ts-jest": "^29.4.12",
     "tsx": "^4.23.5",
     "typescript": "~5.9"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": ["<rootDir>/src", "<rootDir>/tests"],
+    "collectCoverageFrom": ["src/**/*.ts", "!src/index.ts", "!src/dev/**"],
+    "collectCoverage": true,
+    "coverageDirectory": "coverage",
+    "coverageReporters": ["text", "lcov", "html", "text-summary"],
+    "coveragePathIgnorePatterns": ["/node_modules/", "/dist/", "/coverage/"]
   }
 }

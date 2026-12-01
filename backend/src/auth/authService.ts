@@ -1,15 +1,59 @@
 import jwt from 'jsonwebtoken';
-import { isValidObjectId } from 'mongoose';
+import { Types, isValidObjectId } from 'mongoose';
 
 import { HttpError } from '../middleware/errorHandler';
+import { escapePattern } from '../shared/mongo';
 import { type GoogleTokenVerifier, GoogleUnavailableError } from './googleTokenVerifier';
-import { type ProfileUpdate, UserModel, type UserProfile, toUserProfile } from './userModel';
+import { type ProfileUpdate, type UserDocument, UserModel, type UserProfile, toUserProfile } from './userModel';
 
 const SESSION_LIFETIME = '7d';
 
 export interface SignInResult {
   token: string;
   user: UserProfile;
+}
+
+/** The user with this id, or null if there is none. */
+export async function findUser(userId: string | Types.ObjectId): Promise<UserDocument | null> {
+  return UserModel.findById(userId);
+}
+
+/** The user's name, or null if there is no such user. */
+export async function findUserName(userId: string | Types.ObjectId): Promise<string | null> {
+  const user = await UserModel.findById(userId, { name: 1 });
+  return user?.name ?? null;
+}
+
+/** The names of the users with these ids, by id; ids with no user are left out. */
+export async function userNames(userIds: readonly Types.ObjectId[]): Promise<Map<string, string>> {
+  const users = await UserModel.find({ _id: { $in: userIds } }, { name: 1 });
+  return new Map(users.map((user) => [user._id.toString(), user.name]));
+}
+
+/** The users with these ids, by name. */
+export async function findUsers(userIds: readonly Types.ObjectId[]): Promise<UserDocument[]> {
+  return UserModel.find({ _id: { $in: userIds } }).sort({ name: 1, _id: 1 });
+}
+
+/** Up to `limit` users other than `exceptId` whose name contains the text, or whose email is exactly it, by name. */
+export async function searchUsers(exceptId: string, text: string, limit: number): Promise<UserDocument[]> {
+  return UserModel.find({
+    _id: { $ne: new Types.ObjectId(exceptId) },
+    $or: [{ name: { $regex: escapePattern(text), $options: 'i' } }, { email: text.toLowerCase() }],
+  })
+    .sort({ name: 1, _id: 1 })
+    .limit(limit);
+}
+
+/** Ids of the private accounts, other than these users'. */
+export async function privateUserIds(exceptIds: readonly Types.ObjectId[]): Promise<Types.ObjectId[]> {
+  const users = await UserModel.find({ isPrivate: true, _id: { $nin: exceptIds } }, { _id: 1 });
+  return users.map((user) => user._id);
+}
+
+/** Makes the account private (details and posts for friends only) or public; null if there is no such user. */
+export async function setUserPrivacy(userId: string, isPrivate: boolean): Promise<UserDocument | null> {
+  return UserModel.findByIdAndUpdate(userId, { $set: { isPrivate } }, { new: true });
 }
 
 /** Auth & Profile Service: exchanges Google ID tokens for TimeTravel sessions and serves profiles. */

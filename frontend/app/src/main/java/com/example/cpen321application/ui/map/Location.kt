@@ -1,7 +1,6 @@
 package com.example.cpen321application.ui.map
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Looper
@@ -57,7 +56,6 @@ fun distanceText(metres: Double): String =
  * Reports the device's position every 10 seconds (or 10 metres) while this is on screen and `enabled`; updates stop when
  * the screen goes away, so nothing is tracked in the background.
  */
-@SuppressLint("MissingPermission")
 @Composable
 fun LocationUpdates(enabled: Boolean, onLocation: (GeoPoint) -> Unit) {
     val context = LocalContext.current
@@ -69,29 +67,40 @@ fun LocationUpdates(enabled: Boolean, onLocation: (GeoPoint) -> Unit) {
                 result.lastLocation?.let { latest(GeoPoint(it.latitude, it.longitude)) }
             }
         }
-        if (enabled) {
+        if (enabled && hasLocationPermission(context)) {
             val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, UPDATE_INTERVAL_MS)
                 .setMinUpdateDistanceMeters(MIN_UPDATE_DISTANCE_M)
                 .build()
-            client.requestLocationUpdates(request, callback, Looper.getMainLooper())
+            try {
+                client.requestLocationUpdates(request, callback, Looper.getMainLooper())
+            } catch (ignored: SecurityException) {
+                // The permission was taken back after the check: no updates until it is given again.
+            }
         }
         onDispose { client.removeLocationUpdates(callback) }
     }
 }
 
 /**
- * Asks once for the device's position, accepting one up to 2 minutes old; `onLocation` gets null if none arrives within
- * 15 seconds.
+ * Asks once for the device's position, accepting one up to 2 minutes old; `onLocation` gets null without location
+ * permission, or if none arrives within 15 seconds.
  */
-@SuppressLint("MissingPermission")
 fun requestCurrentLocation(context: Context, onLocation: (GeoPoint?) -> Unit) {
+    if (!hasLocationPermission(context)) {
+        onLocation(null)
+        return
+    }
     val request = CurrentLocationRequest.Builder()
         .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
         .setMaxUpdateAgeMillis(MAX_LOCATION_AGE_MS)
         .setDurationMillis(LOCATION_TIMEOUT_MS)
         .build()
-    LocationServices.getFusedLocationProviderClient(context)
-        .getCurrentLocation(request, null)
-        .addOnSuccessListener { location -> onLocation(location?.let { GeoPoint(it.latitude, it.longitude) }) }
-        .addOnFailureListener { onLocation(null) }
+    try {
+        LocationServices.getFusedLocationProviderClient(context)
+            .getCurrentLocation(request, null)
+            .addOnSuccessListener { location -> onLocation(location?.let { GeoPoint(it.latitude, it.longitude) }) }
+            .addOnFailureListener { onLocation(null) }
+    } catch (ignored: SecurityException) {
+        onLocation(null)
+    }
 }

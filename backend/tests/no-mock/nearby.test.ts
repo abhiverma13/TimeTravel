@@ -103,6 +103,8 @@ describe('Unmocked: PUT /api/nearby/trips/:tripId', () => {
     const response = await client(olivia).put(`/api/nearby/trips/${tripId}`, body);
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
+    expect(((await client(olivia).get(`/api/trips/${tripId}`)).body as TripDto).openToJoin).toBe(false);
   });
 });
 
@@ -187,6 +189,7 @@ describe('Unmocked: GET /api/nearby/trips', () => {
     const response = await client(vera).get(`/api/nearby/trips${query}`);
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
   });
 });
 
@@ -234,10 +237,12 @@ describe('Unmocked: POST /api/nearby/trips/:tripId/requests', () => {
     ];
 
     expect(responses.map((response) => response.status)).toEqual([404, 409, 409, 400, 404]);
-    expect(responses.slice(0, 3).map((response) => (response.body as { error: string }).error)).toEqual([
+    expect(responses.map((response) => (response.body as { error: string }).error)).toEqual([
       'This trip is not open to join',
       "You are already in this trip's group",
       'You already asked to join this trip',
+      'Invalid request',
+      'This trip is not open to join',
     ]);
     expect(await JoinRequestModel.countDocuments()).toBe(1);
   });
@@ -279,7 +284,9 @@ describe('Unmocked: GET /api/nearby/requests', () => {
     expect(member.status).toBe(403);
     expect(member.body).toEqual({ error: 'Only the group owner sees join requests' });
     expect(outsider.status).toBe(404);
+    expect(outsider.body).toEqual({ error: 'Group not found' });
     expect(malformed.status).toBe(400);
+    expect(malformed.body).toMatchObject({ error: 'Invalid request' });
   });
 });
 
@@ -315,6 +322,7 @@ describe('Unmocked: POST /api/nearby/requests/:requestId/accept', () => {
 
     const response = await client(olivia).post(`/api/nearby/requests/${joinRequest.id}/accept`);
 
+    expect(response.status).toBe(200);
     expect(response.body).toMatchObject({ status: 'accepted' });
     expect(((await client(olivia).get(`/api/groups/${group.id}`)).body as GroupDto).members).toHaveLength(3);
   });
@@ -338,6 +346,7 @@ describe('Unmocked: POST /api/nearby/requests/:requestId/accept', () => {
     expect(member.body).toEqual({ error: 'Only the group owner can answer join requests' });
     expect(outsider.body).toEqual({ error: 'Join request not found' });
     expect(again.body).toEqual({ error: 'This request was already answered' });
+    expect(malformed.body).toEqual({ error: 'Join request not found' });
   });
 });
 
@@ -356,10 +365,38 @@ describe('Unmocked: POST /api/nearby/requests/:requestId/decline', () => {
     const nearby = await client(vera).get(`/api/nearby/trips?${IN_TESTVILLE}`);
     const again = await client(vera).post(`/api/nearby/trips/${tripId}/requests`);
 
+    const veraGroup = await client(vera).get(`/api/groups/${group.id}`);
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ status: 'declined' });
-    expect((await client(vera).get(`/api/groups/${group.id}`)).status).toBe(404);
+    expect(response.body).toMatchObject({ id: joinRequest.id, requester: { id: vera.userId }, status: 'declined' });
+    expect(veraGroup.status).toBe(404);
+    expect(veraGroup.body).toEqual({ error: 'Group not found' });
     expect(trips(nearby).at(0)?.myRequest).toBe('declined');
     expect(again.status).toBe(201);
+    expect(again.body).toMatchObject({ requester: { id: vera.userId }, status: 'pending' });
+  });
+
+  // Input: Max (a member) declines, Wes (outside the group) declines, Olivia declines twice, and a request id that is not an id
+  // Expected status code: 403, 404, 200 then 409, and 404
+  // Expected behavior: only the owner answers, and only once; a refused answer leaves the request pending
+  // Expected output: the matching error
+  test('Who may not decline, and declining twice', async () => {
+    const { olivia, max, vera, wes, client, open, ask } = await openTrip();
+    await open();
+    const joinRequest = await ask(vera);
+
+    const member = await client(max).post(`/api/nearby/requests/${joinRequest.id}/decline`);
+    const outsider = await client(wes).post(`/api/nearby/requests/${joinRequest.id}/decline`);
+    const stillPending = (await JoinRequestModel.findById(joinRequest.id))?.status;
+    const declined = await client(olivia).post(`/api/nearby/requests/${joinRequest.id}/decline`);
+    const again = await client(olivia).post(`/api/nearby/requests/${joinRequest.id}/decline`);
+    const malformed = await client(olivia).post('/api/nearby/requests/not-an-id/decline');
+
+    expect([member.status, outsider.status, declined.status, again.status, malformed.status]).toEqual([403, 404, 200, 409, 404]);
+    expect(member.body).toEqual({ error: 'Only the group owner can answer join requests' });
+    expect(outsider.body).toEqual({ error: 'Join request not found' });
+    expect(stillPending).toBe('pending');
+    expect(declined.body).toMatchObject({ id: joinRequest.id, status: 'declined' });
+    expect(again.body).toEqual({ error: 'This request was already answered' });
+    expect(malformed.body).toEqual({ error: 'Join request not found' });
   });
 });

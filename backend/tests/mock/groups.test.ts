@@ -1,18 +1,12 @@
 import request from 'supertest';
 
+import { UserModel } from '../../src/auth/userModel';
 import { GroupModel } from '../../src/groups/groupModel';
 import type { GroupDto } from '../../src/groups/groupService';
 import { TripModel } from '../../src/trips/tripModel';
+import { duplicateKeyError, simulatedOutage } from '../helpers/failures';
 import { createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
-
-function duplicateKeyError(): Error {
-  return Object.assign(new Error('E11000 duplicate key error collection: groups index: inviteCode_1'), { code: 11000 });
-}
-
-function simulatedOutage(): never {
-  throw new Error('Simulated database outage');
-}
 
 beforeAll(startTestDatabase, DATABASE_STARTUP_TIMEOUT_MS);
 afterEach(async () => {
@@ -32,11 +26,12 @@ describe('Mocked: POST /api/groups', () => {
     const { app, authService } = createTestApp();
     const { authorization } = await signedInUser(authService);
     const create = GroupModel.create.bind(GroupModel);
-    const spy = jest.spyOn(GroupModel, 'create').mockRejectedValueOnce(duplicateKeyError()).mockImplementation(create);
+    const spy = jest.spyOn(GroupModel, 'create').mockRejectedValueOnce(duplicateKeyError('groups', 'inviteCode_1')).mockImplementation(create);
 
     const response = await request(app).post('/api/groups').set(authorization).send({ name: 'Weekend crew' });
 
     expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ name: 'Weekend crew', myRole: 'owner' });
     expect(spy).toHaveBeenCalledTimes(2);
     expect(await GroupModel.countDocuments()).toBe(1);
   });
@@ -49,7 +44,7 @@ describe('Mocked: POST /api/groups', () => {
   test('Invite codes keep colliding', async () => {
     const { app, authService } = createTestApp();
     const { authorization } = await signedInUser(authService);
-    jest.spyOn(GroupModel, 'create').mockRejectedValue(duplicateKeyError());
+    jest.spyOn(GroupModel, 'create').mockRejectedValue(duplicateKeyError('groups', 'inviteCode_1'));
 
     const response = await request(app).post('/api/groups').set(authorization).send({ name: 'Weekend crew' });
 
@@ -71,6 +66,29 @@ describe('Mocked: POST /api/groups', () => {
     const response = await request(app).post('/api/groups').set(authorization).send({ name: 'Weekend crew' });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
+  });
+
+  // Mocked behavior: the owner's account is no longer found once the request is under way (deleted by another request)
+  // Input: a group name from a traveller whose profile interests are museums
+  // Expected status code: 201
+  // Expected behavior: the group is still created, with no interests for the owner and a placeholder name, rather than
+  //                    failing
+  // Expected output: the group, with the owner as "Former traveller" with interests []
+  test("The owner's account disappears while creating the group", async () => {
+    const { app, authService } = createTestApp();
+    const { userId, authorization } = await signedInUser(authService, 'Noah Owner');
+    await UserModel.updateOne({ _id: userId }, { interests: ['museums'] });
+    jest.spyOn(UserModel, 'findById').mockResolvedValueOnce(null);
+    jest.spyOn(UserModel, 'find').mockResolvedValueOnce([]);
+
+    const response = await request(app).post('/api/groups').set(authorization).send({ name: 'Weekend crew' });
+
+    expect(response.status).toBe(201);
+    expect((response.body as GroupDto).members).toEqual([
+      { userId, name: 'Former traveller', role: 'owner', interests: [], vetoedActivityIds: [] },
+    ]);
+    expect(await GroupModel.countDocuments()).toBe(1);
   });
 });
 
@@ -90,6 +108,7 @@ describe('Mocked: GET /api/groups', () => {
     const response = await request(app).get('/api/groups').set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -130,6 +149,7 @@ describe('Mocked: POST /api/groups/join', () => {
     const response = await request(app).post('/api/groups/join').set(joiner.authorization).send({ inviteCode: group.inviteCode });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -149,6 +169,7 @@ describe('Mocked: GET /api/groups/:groupId', () => {
     const response = await request(app).get('/api/groups/64b7f0c2a1b2c3d4e5f60718').set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -191,6 +212,7 @@ describe('Mocked: DELETE /api/groups/:groupId/members/:userId', () => {
     const response = await request(app).delete(`/api/groups/${group.id}/members/${member.userId}`).set(member.authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -211,6 +233,7 @@ describe('Mocked: DELETE /api/groups/:groupId', () => {
     const response = await request(app).delete(`/api/groups/${group.id}`).set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(await GroupModel.countDocuments()).toBe(1);
   });
 });

@@ -15,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Use case 11, Join Group, as designed in documentation/Testing.md section 4.2. Joining needs a group another traveller
+ * Use case 15, Join Group, as designed in documentation/Testing.md section 4.2. Joining needs a group another traveller
  * owns: User B creates one and the run passes its code as `-e userBInviteCode <code>`; without it that test is skipped.
  */
 @RunWith(AndroidJUnit4::class)

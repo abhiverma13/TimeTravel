@@ -3,13 +3,10 @@ import request from 'supertest';
 import { PostModel } from '../../src/posts/postModel';
 import type { PostDetailDto } from '../../src/posts/postService';
 import type { TripDto } from '../../src/trips/tripService';
+import { simulatedOutage } from '../helpers/failures';
 import { createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
 import { seedTestville, storeTestvilleTrip } from '../helpers/testville';
-
-const simulatedOutage = () => {
-  throw new Error('Simulated database outage');
-};
 
 /** Ava's shared Testville trip, and Ben's unchanged copy of it. */
 async function copiedTrip() {
@@ -67,5 +64,26 @@ describe('Mocked: GET /api/posts/:postId/takers', () => {
 
     expect(response.status).toBe(500);
     expect(response.body).toEqual({ error: 'Internal server error' });
+  });
+
+  // Mocked behavior: Ava's original post is no longer found after Ben's linked copy is read (deleted by another request)
+  // Input: Ben shares his unchanged copy of Ava's trip; Ava asks who took the trip of Ben's post
+  // Expected status code: 200
+  // Expected behavior: Ben's post stands in for the original that is gone, rather than failing
+  // Expected output: { takers: [Ben as the planner], hiddenCount: 0 }
+  test('The original post disappears while listing', async () => {
+    const { app, ava, ben, original, copy } = await copiedTrip();
+    const bensPost = (await request(app).post('/api/posts').set(ben.authorization).send({ tripId: copy.id, rating: 4 })).body as PostDetailDto;
+    const findById = PostModel.findById.bind(PostModel);
+    jest.spyOn(PostModel, 'findById').mockImplementationOnce(findById).mockResolvedValueOnce(null);
+
+    const response = await request(app).get(`/api/posts/${bensPost.id}/takers`).set(ava.authorization);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      takers: [expect.objectContaining({ postId: bensPost.id, traveller: { id: ben.userId, name: 'Ben Taker' }, rating: 4, planner: true })],
+      hiddenCount: 0,
+    });
+    expect(bensPost.original?.postId).toBe(original.id);
   });
 });

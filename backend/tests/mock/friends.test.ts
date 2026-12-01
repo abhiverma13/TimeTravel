@@ -2,16 +2,9 @@ import request from 'supertest';
 
 import { UserModel } from '../../src/auth/userModel';
 import { FriendshipModel, pairKey } from '../../src/friends/friendshipModel';
+import { duplicateKeyError, simulatedOutage } from '../helpers/failures';
 import { createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
-
-function simulatedOutage(): never {
-  throw new Error('Simulated database outage');
-}
-
-function duplicateKeyError(): Error {
-  return Object.assign(new Error('E11000 duplicate key error collection: friendships index: pair_1'), { code: 11000 });
-}
 
 // Two signed-in travellers, with server errors kept out of the test output.
 async function twoTravellers() {
@@ -96,7 +89,7 @@ describe('Mocked: POST /api/friends/requests', () => {
     const create = FriendshipModel.create.bind(FriendshipModel);
     jest.spyOn(FriendshipModel, 'create').mockImplementationOnce(async () => {
       await create({ requesterId: ben.userId, recipientId: ava.userId, status: 'pending', pair: pairKey(ava.userId, ben.userId) });
-      throw duplicateKeyError();
+      throw duplicateKeyError('friendships', 'pair_1');
     });
 
     const response = await request(app).post('/api/friends/requests').set(ava.authorization).send({ userId: ben.userId });
@@ -137,6 +130,7 @@ describe('Mocked: POST /api/friends/requests/:userId/accept', () => {
     const response = await request(app).post(`/api/friends/requests/${ben.userId}/accept`).set(ava.authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect((await FriendshipModel.findOne())?.status).toBe('pending');
   });
 });
@@ -156,6 +150,7 @@ describe('Mocked: DELETE /api/friends/:userId', () => {
     const response = await request(app).delete(`/api/friends/${ben.userId}`).set(ava.authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(await FriendshipModel.countDocuments()).toBe(1);
   });
 });

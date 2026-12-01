@@ -2,8 +2,9 @@ import request from 'supertest';
 import mongoose from 'mongoose';
 
 import { ActivityModel, CityCatalogueModel } from '../../src/activities/activityModel';
-import type { ActivityDto } from '../../src/activities/activityService';
-import { ReviewModel } from '../../src/activities/reviewModel';
+import type { ActivityDto, ReviewListItemDto } from '../../src/activities/activityService';
+import { type ReviewDto, ReviewModel } from '../../src/activities/reviewModel';
+import { UserModel } from '../../src/auth/userModel';
 import { TripModel } from '../../src/trips/tripModel';
 import { seedTestville, storeTestvilleTrip } from '../helpers/testville';
 import { createTestApp, seedVancouver, signedInUser } from '../helpers/testApp';
@@ -90,6 +91,7 @@ describe('Mocked: POST /api/activities/:activityId/reviews', () => {
     const response = await request(app).post(`/api/activities/${activityId}/reviews`).set(authorization).send({ rating: 5 });
 
     expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ review: { rating: 5 }, activity: { id: activityId, reviewCount: 1 } });
     expect(await ActivityModel.findById(activityId)).toMatchObject({ reviewCount: 1, reviewRatingSum: 5 });
   });
 
@@ -111,6 +113,7 @@ describe('Mocked: POST /api/activities/:activityId/reviews', () => {
     const response = await request(app).post(`/api/activities/${activityId}/reviews`).set(authorization).send({ rating: 4 });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect((await ActivityModel.findById(activityId))?.reviewCount).toBe(0);
   });
 
@@ -172,7 +175,33 @@ describe('Mocked: POST /api/activities/:activityId/reviews', () => {
       .send({ rating: 5, location: { lat: 49.281, lng: -123.119 } });
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
     expect(await ReviewModel.countDocuments()).toBe(0);
+  });
+
+  // Mocked behavior: the activity is no longer found when its location is read to check the visit (deleted by another
+  //                  request), and is back for the final read
+  // Input: 5 stars with the reviewer's position at Harbour Park, on the day it is in their trip
+  // Expected status code: 201
+  // Expected behavior: the visit cannot be checked, so the review is saved unverified instead of failing
+  // Expected output: review.verified false; verifiedReviewCount 0
+  test('The activity disappears while checking the visit', async () => {
+    const { app, authService, activityService } = createTestApp({ now: () => new Date('2026-10-24T18:00:00Z') });
+    const { userId, authorization } = await signedInUser(authService);
+    await seedTestville(activityService);
+    await storeTestvilleTrip(userId, ['Harbour Park']);
+    const parkId = (await ActivityModel.findOne({ name: 'Harbour Park' }))?._id.toString() ?? '';
+    jest.spyOn(ActivityModel, 'findById').mockResolvedValueOnce(null);
+
+    const response = await request(app)
+      .post(`/api/activities/${parkId}/reviews`)
+      .set(authorization)
+      .send({ rating: 5, location: { lat: 49.281, lng: -123.119 } });
+
+    const body = response.body as { review: ReviewDto; activity: ActivityDto };
+    expect(response.status).toBe(201);
+    expect(body.review).toMatchObject({ rating: 5, verified: false });
+    expect(body.activity).toMatchObject({ id: parkId, reviewCount: 1, verifiedReviewCount: 0 });
   });
 });
 
@@ -197,5 +226,25 @@ describe('Mocked: GET /api/activities/:activityId/reviews', () => {
 
     expect(response.status).toBe(500);
     expect(response.body).toEqual({ error: 'Internal server error' });
+  });
+
+  // Mocked behavior: the reviewer's account is no longer found when the names are read (deleted by another request)
+  // Input: Harbour Park's id, after the traveller reviewed it
+  // Expected status code: 200
+  // Expected behavior: the review is still listed, with a placeholder for its author
+  // Expected output: { reviews: [the review, by "Former traveller"] }
+  test("A reviewer's account disappears while listing", async () => {
+    const { app, authService, activityService } = createTestApp();
+    const { authorization } = await signedInUser(authService);
+    await seedTestville(activityService);
+    const parkId = (await ActivityModel.findOne({ name: 'Harbour Park' }))?._id.toString() ?? '';
+    await request(app).post(`/api/activities/${parkId}/reviews`).set(authorization).send({ rating: 4, comment: 'Lovely' });
+    jest.spyOn(UserModel, 'find').mockResolvedValueOnce([]);
+
+    const response = await request(app).get(`/api/activities/${parkId}/reviews`).set(authorization);
+
+    const { reviews } = response.body as { reviews: ReviewListItemDto[] };
+    expect(response.status).toBe(200);
+    expect(reviews.map((review) => [review.author, review.rating, review.comment])).toEqual([['Former traveller', 4, 'Lovely']]);
   });
 });

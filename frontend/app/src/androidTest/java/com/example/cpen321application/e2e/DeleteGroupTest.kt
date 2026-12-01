@@ -19,7 +19,7 @@ private const val TRIP_DAY_OFFSET = 36L
 // How a trip card writes a one-day trip: "Jan 4 · 4 stops".
 private val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d")
 
-/** Use case 15, Delete Group, as designed in documentation/Testing.md section 4.2. */
+/** Use case 19, Delete Group, as designed in documentation/Testing.md section 4.2. */
 @RunWith(AndroidJUnit4::class)
 class DeleteGroupTest : E2eTest() {
     @Test

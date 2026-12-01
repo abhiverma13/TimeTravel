@@ -69,6 +69,7 @@ describe('Unmocked: POST /api/activities/:activityId/reviews', () => {
     ));
 
     expect(responses.map((response) => response.status).sort()).toEqual([200, 201]);
+    expect(responses.map((response) => (response.body as ReviewBody).review.rating).sort()).toEqual([4, 5]);
     const activity = await ActivityModel.findById(activityId);
     expect(activity?.reviewCount).toBe(1);
     expect([4, 5]).toContain(activity?.reviewRatingSum);
@@ -225,6 +226,7 @@ describe('Unmocked: POST /api/activities/:activityId/reviews', () => {
       const response = await request(app).post(`/api/activities/${activityId}/reviews`).set(authorization).send(invalidBody);
 
       expect(response.status).toBe(400);
+      expect(response.body).toMatchObject({ error: 'Invalid request' });
       expect(await ReviewModel.countDocuments()).toBe(0);
     },
   );
@@ -255,6 +257,7 @@ describe('Unmocked: POST /api/activities/:activityId/reviews', () => {
     const response = await request(app).post(`/api/activities/${activityId}/reviews`).send({ rating: 4 });
 
     expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: 'Missing session token' });
     expect(await ReviewModel.countDocuments()).toBe(0);
   });
 
@@ -326,6 +329,7 @@ describe('Unmocked: POST /api/activities/:activityId/reviews', () => {
     const response = await review({ location: { lat: 91, lng: -123.119 } });
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: 'Invalid request' });
     expect(await ReviewModel.countDocuments()).toBe(0);
   });
 });

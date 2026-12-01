@@ -1,6 +1,6 @@
 import type { Types } from 'mongoose';
 
-import { UserModel } from '../auth/userModel';
+import { findUserName } from '../auth/authService';
 
 export const LIVE_EVENT_TYPES = [
   'friendRequest',
@@ -60,8 +60,8 @@ const SOMEONE = 'Someone';
 /** A traveller's first name for an event's text; "Someone" if they cannot be found. Never throws. */
 export async function firstNameOf(userId: string | Types.ObjectId): Promise<string> {
   try {
-    const user = await UserModel.findById(userId, { name: 1 });
-    return user?.name.split(' ').at(0) ?? SOMEONE;
+    const name = await findUserName(userId);
+    return name?.split(' ').at(0) ?? SOMEONE;
   } catch (error) {
     console.error('Failed to name a live event', error);
     return SOMEONE;

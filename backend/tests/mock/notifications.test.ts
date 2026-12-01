@@ -1,12 +1,9 @@
 import request from 'supertest';
 
 import { NotificationModel } from '../../src/notifications/notificationModel';
+import { simulatedOutage } from '../helpers/failures';
 import { createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
-
-const simulatedOutage = () => {
-  throw new Error('Simulated database outage');
-};
 
 beforeAll(startTestDatabase, DATABASE_STARTUP_TIMEOUT_MS);
 afterEach(async () => {

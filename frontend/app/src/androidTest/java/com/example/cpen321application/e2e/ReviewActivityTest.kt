@@ -24,7 +24,7 @@ private const val STARS = 4
 // Every run writes a review no earlier run could have left, so finding it proves this run saved it.
 private val REVIEW = "Great views, worth the walk (run ${System.currentTimeMillis()})."
 
-/** Use Case 8, Review Activity, as designed in documentation/Testing.md section 4.2. */
+/** Use case 8, Review Activity, as designed in documentation/Testing.md section 4.2. */
 @RunWith(AndroidJUnit4::class)
 class ReviewActivityTest : E2eTest() {
     @Test

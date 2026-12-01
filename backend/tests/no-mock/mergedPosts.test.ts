@@ -183,6 +183,7 @@ describe('Unmocked: GET /api/posts/:postId/takers', () => {
     const unknown = await client(cleo).get('/api/posts/64b7f0c2a1b2c3d4e5f60718/takers');
 
     expect(anonymous.status).toBe(401);
+    expect(anonymous.body).toEqual({ error: 'Missing session token' });
     expect(unknown.status).toBe(404);
     expect(unknown.body).toEqual({ error: 'Post not found' });
   });

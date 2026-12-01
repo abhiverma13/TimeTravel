@@ -1,11 +1,9 @@
 import { Types, isValidObjectId } from 'mongoose';
 
-import { ActivityModel } from '../activities/activityModel';
-import type { ActivityDto } from '../activities/activityService';
-import type { PlacesClient } from '../activities/placesClient';
-import { GroupModel } from '../groups/groupModel';
+import type { ActivityDto, ActivityService } from '../activities/activityService';
+import type { GroupService } from '../groups/groupService';
 import type { RankedCandidate } from '../trips/engine/candidates';
-import { type TripDocument, TripModel } from '../trips/tripModel';
+import type { TripDocument } from '../trips/tripModel';
 import type { TripDto, TripService } from '../trips/tripService';
 import { HttpError } from '../middleware/errorHandler';
 import type { LiveEvents } from '../live/liveEvents';
@@ -21,8 +19,6 @@ const MS_PER_SECOND = 1000;
 const LOOKAHEAD_MS = 36 * MS_PER_HOUR;
 /** A suggestion nobody answers lapses after this long. */
 const SUGGESTION_LIFETIME_MS = 12 * MS_PER_HOUR;
-/** A venue's status is asked of Google at most this often. */
-const STATUS_TTL_MS = 6 * MS_PER_HOUR;
 /** Rain is "likely" from this probability of precipitation up. */
 export const RAIN_LIKELY = 0.6;
 const WET_CONDITIONS = new Set(['Rain', 'Drizzle', 'Thunderstorm', 'Snow']);
@@ -148,8 +144,9 @@ export class DisruptionService {
 
   constructor(
     private readonly tripService: TripService,
+    private readonly groupService: GroupService,
+    private readonly activityService: ActivityService,
     private readonly weatherClient: WeatherClient | null,
-    private readonly placesClient: PlacesClient | null,
     private readonly events: LiveEvents,
     private readonly now: () => Date = () => new Date(),
   ) {}
@@ -161,7 +158,7 @@ export class DisruptionService {
   /** Checks every trip under way (yesterday to two days ahead, to allow for time zones); returns how many suggestions it made. */
   async checkActiveTrips(): Promise<number> {
     const now = this.now().getTime();
-    const trips = await TripModel.find({ endDate: { $gte: isoDay(now - MS_PER_DAY) }, startDate: { $lte: isoDay(now + 2 * MS_PER_DAY) } });
+    const trips = await this.tripService.tripsBetween(isoDay(now - MS_PER_DAY), isoDay(now + 2 * MS_PER_DAY));
     let made = 0;
     for (const trip of trips) {
       try {
@@ -188,7 +185,7 @@ export class DisruptionService {
     });
     const allowed = reason === 'rain' ? isIndoor : () => true;
     const proposal = waiting > 0 ? null : await this.tripService.proposeReplacement(tripId, dayIndex, activityId, allowed);
-    const trip = proposal ? await TripModel.findById(tripId) : null;
+    const trip = proposal ? await this.tripService.findTrip(tripId) : null;
     const disrupted = trip?.days.at(dayIndex)?.stops.find((stop) => stop.activityId.toString() === activityId);
     if (!proposal || !disrupted) {
       return false;
@@ -216,7 +213,7 @@ export class DisruptionService {
         console.error('Failed to push a suggestion', error);
       }
     }
-    const group = trip?.groupId ? await GroupModel.findById(trip.groupId) : null;
+    const group = trip?.groupId ? await this.groupService.findGroup(trip.groupId) : null;
     const members = group ? group.members.map((member) => member.userId) : [trip?.userId ?? ''];
     await this.events.publish(members, {
       type: 'suggestion',
@@ -295,7 +292,7 @@ export class DisruptionService {
     let made = 0;
     for (const stop of upcomingStops(trip, now, forecast?.utcOffsetSeconds ?? 0)) {
       const rain = forecast !== null && stop.outdoor && rainDuring(forecast, stop.start, stop.end);
-      const reason: SuggestionReason | null = rain ? 'rain' : (await this.isClosed(stop.activityId)) ? 'closed' : null;
+      const reason: SuggestionReason | null = rain ? 'rain' : (await this.activityService.isClosed(stop.activityId)) ? 'closed' : null;
       if (reason !== null && (await this.suggest(trip._id, stop.dayIndex, stop.activityId, reason))) {
         made += 1;
       }
@@ -313,26 +310,5 @@ export class DisruptionService {
       console.warn('Weather forecast unavailable; checking closures only', error);
       return null;
     }
-  }
-
-  // Asks Google about a venue at most every 6 hours, keeping the answer on the activity.
-  private async isClosed(activityId: string): Promise<boolean> {
-    const lookup = this.placesClient?.businessStatus?.bind(this.placesClient);
-    const activity = lookup ? await ActivityModel.findById(activityId) : null;
-    if (!lookup || !activity) {
-      return false;
-    }
-    const checkedAt = activity.statusCheckedAt?.getTime() ?? 0;
-    if (this.now().getTime() - checkedAt >= STATUS_TTL_MS) {
-      try {
-        activity.businessStatus = (await lookup(activity.placeId)) ?? undefined;
-        activity.statusCheckedAt = this.now();
-        await activity.save();
-      } catch (error) {
-        // Keep the last known status: a venue known to be closed stays closed while Google cannot be reached.
-        console.warn('Venue status unavailable; using the last known status', error);
-      }
-    }
-    return activity.businessStatus === 'CLOSED_TEMPORARILY' || activity.businessStatus === 'CLOSED_PERMANENTLY';
   }
 }

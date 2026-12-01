@@ -1,10 +1,6 @@
 import { GooglePlacesClient } from '../../src/activities/placesClient';
 import { OpenWeatherClient } from '../../src/disruptions/weatherClient';
-
-// A JSON response as fetch returns it
-function jsonResponse(body: unknown): Response {
-  return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
-}
+import { jsonResponse } from '../helpers/googleFakes';
 
 afterEach(() => {
   jest.restoreAllMocks();

@@ -9,36 +9,37 @@ participant "Activity\nService" as Activities
 database MongoDB
 participant "Google Places API" as Places
 
-Traveller -> App : enters a city, picks an interest, taps Search
-alt the city field is empty
+Traveller -> App : taps Explore, enters a city, picks an interest, taps Search
+break the city field is empty
   App --> Traveller : "Enter a city to explore."; nothing is sent
 end
 App -> Activities : GET /api/activities?city=<city>&interest=<tag>
-alt TimeTravel cannot be reached
+break TimeTravel cannot be reached
   App --> Traveller : "Couldn't reach TimeTravel. Check your connection and try again."
 end
 Activities -> Auth : verifySessionToken(token): userId
-alt session missing or invalid
+break session missing or invalid
   Activities --> App : 401 { error }
   App --> Traveller : returns to Sign In
 end
 Activities -> MongoDB : findCatalogue(cityKey): CityCatalogue | null
-alt catalogue missing or older than 7 days
+opt the city was not loaded in the last 7 days
   loop for each of the 7 interest tags
-    Activities -> Places : POST places:searchText(textQuery "<phrase> in <city>", pageSize 20): Place[]
+    Activities -> Places : POST places:searchText { textQuery: "<phrase> in <city>", pageSize: 20 }: Place[]
   end
-  alt Places fails and nothing is cached
-    Activities --> App : 502 { error: "Could not load activities from Google Places" }
-    App --> Traveller : shows the error; the search can be retried
-  else Places fails but a stale catalogue exists
-    Activities -> Activities : keeps serving the stale catalogue
+  alt Places fails
+    break the city was never loaded
+      Activities --> App : 502 { error: "Could not load activities from Google Places" }
+      App --> Traveller : shows the error; the search can be retried
+    end
+    Activities -> Activities : keeps serving the older copy
   else Places answers
-    Activities -> MongoDB : upsertActivities(places with interest tags, visit length, opening hours)
-    Activities -> MongoDB : saveCatalogue(cityKey, fetchedAt, meanRating)
+    Activities -> MongoDB : upsertActivities(places with interest tags, visit length, opening hours): void
+    Activities -> MongoDB : saveCatalogue(cityKey, fetchedAt, meanRating): void
   end
 end
 Activities -> MongoDB : findActivities(cityKey, interest): Activity[]
-Activities -> Activities : communityScore(activity, cityMeanRating) for each; sort best first
+Activities -> Activities : communityScore(activity, cityMeanRating) for each, best first
 Activities --> App : 200 { city, activities: ActivityDto[] }
 alt no activities in the city
   App --> Traveller : "No activities found for <city>."
@@ -47,8 +48,9 @@ else
 end
 opt the traveller taps Reviews on a card
   App -> Activities : GET /api/activities/{activityId}/reviews
-  Activities -> MongoDB : findReviews(activityId): verified first, then newest, up to 50, with authors' names
+  Activities -> MongoDB : findReviews(activityId): Review[] (verified first, then newest, up to 50)
+  Activities -> Auth : userNames(authorIds): Map<String, String>
   Activities --> App : 200 { reviews: ReviewListItemDto[] }
-  App --> Traveller : the reviews, with a Verified visit badge where it applies
+  App --> Traveller : the reviews, verified ones first with a Verified visit badge
 end
 @enduml

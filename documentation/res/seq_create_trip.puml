@@ -2,7 +2,7 @@
 !include style.iuml
 title Create Trip
 
-actor "Trip Organizer" as Organizer
+actor Traveller
 participant "Android App" as App
 participant "User\nService" as Auth
 participant "Trip\nEngine" as Engine
@@ -12,62 +12,66 @@ database MongoDB
 participant "Google Places API" as Places
 participant "Google Routes API" as Routes
 
-opt the organizer taps Choose places
-  alt no destination yet
-    App --> Organizer : "Enter a destination city."; the list does not open
-  else
-    App -> Activities : GET /api/activities?city=<city>
-    Activities --> App : 200 { city, activities }
-    App --> Organizer : a searchable list; each place can be marked Must-see or Avoid
+opt the traveller taps Choose places
+  break no destination yet
+    App --> Traveller : "Enter a destination city."; the list does not open
+  end
+  App -> Activities : GET /api/activities?city=<city>
+  Activities --> App : 200 { city, activities: ActivityDto[] }
+  App --> Traveller : a searchable list; each place can be marked Must-see or Avoid
+  opt the traveller types 3 characters or more
+    App -> Activities : GET /api/activities/search?city=<city>&query=<text>
+    Activities --> App : 200 { city, activities: ActivityDto[] }
+    App --> Traveller : the matching places, including what Google Places finds
   end
 end
-Organizer -> App : fills in the Trip Builder, taps Generate trip
-alt no city, no dates, longer than 7 days, or a day shorter than 2 hours
-  App --> Organizer : explains what to fix; nothing is sent
+Traveller -> App : fills in the Trip Builder, taps Generate trip
+break no city, no dates, longer than 7 days, or a day shorter than 2 hours
+  App --> Traveller : explains what to fix; nothing is sent
 end
 App -> Engine : POST /api/trips/generate { city, startDate, endDate, dayStart, dayEnd,\n arrivalTime, departureTime, interests, pace, lodging, transportMode, budget,\n mustSeeIds, avoidIds, groupId? }
-alt TimeTravel cannot be reached
-  App --> Organizer : "Couldn't reach TimeTravel. Check your connection and try again."
+break TimeTravel cannot be reached
+  App --> Traveller : "Couldn't reach TimeTravel. Check your connection and try again."
 end
 Engine -> Auth : verifySessionToken(token): userId
 opt a group trip
-  Engine -> Groups : tripPreferences(userId, groupId): interest shares, vetoes
-  alt not a member of the group
+  Engine -> Groups : tripPreferences(userId, groupId): GroupTripPreferences
+  break not a member of the group
     Groups --> Engine : 404
     Engine --> App : 404 { error }
+    App --> Traveller : shows the error under the form
   end
 end
-Engine -> Activities : listActivities(city): ActivityDto[]
-note right of Activities : may refresh the city from Google Places,\nas in Browse Activities
-alt the city has no activities
+Engine -> Activities : listActivities(city, null): ActivityDto[]
+note right of Activities : may load the city from Google Places,\nas in Browse Activities
+break the city has no activities
   Engine --> App : 404 { error: "No activities found for <city>" }
-  App --> Organizer : shows the error under the form
+  App --> Traveller : shows the error under the form
 end
 opt lodging was entered
-  Engine -> Places : POST places:searchText(textQuery "<lodging>, <city>"): Place[]
+  Engine -> Places : POST places:searchText { textQuery: "<lodging>, <city>" }: Place[]
   alt lodging not found or Places fails
-    Engine -> Engine : starts days at the centre of the city's activities and adds a warning
+    Engine -> Engine : starts the days at the centre of the city's activities, with a warning
   end
 end
-Engine -> Engine : selectActivities(budget, avoided and vetoed places left out)
-Engine -> Engine : pruneCandidates(candidates, request): RankedCandidate[]\n(within 25 km, open on the trip's days, best 40, must-sees kept)
-Engine -> MongoDB : findTravelTimes(lodging and best candidates, transportMode)
+Engine -> Engine : leaves out avoided, vetoed and over-budget places, and keeps the best 40\nwithin 25 km that are open on the trip's days, must-sees first (4.8)
+Engine -> MongoDB : findTravelTimes(points, transportMode): TravelTime[]
 opt pairs missing and a Google key is set
-  Engine -> Routes : POST computeRouteMatrix(origins, destinations, travelMode), in batches
+  Engine -> Routes : POST computeRouteMatrix { origins, destinations, travelMode }: RouteMatrixElement[]
   alt Routes fails
-    Engine -> Engine : estimateTravelMinutes(from, to, transportMode) for the missing pairs
+    Engine -> Engine : estimates the missing pairs offline
   else
-    Engine -> MongoDB : saveTravelTimes(pairs, minutes, fetchedAt) (kept 7 days)
+    Engine -> MongoDB : saveTravelTimes(pairs, minutes, fetchedAt): void (kept 7 days)
   end
 end
 loop for each trip day
-  Engine -> Engine : planDay: greedy insertion by score density (3 starts),\nthen reorder and swap moves within 200 ms
+  Engine -> Engine : plans the day: greedy insertion, then reorder and swap moves (4.8)
   alt no activity fits the day
-    Engine -> Engine : leaves the day empty; warns if no day has a stop
+    Engine -> Engine : leaves the day empty, with a warning if no day has a stop
   end
 end
-Engine -> Engine : adds a warning for each must-see that could not be included
+Engine -> Engine : adds a warning for each must-see place that fits no day
 Engine -> MongoDB : saveTrip(userId, groupId, trip, days, warnings): Trip
 Engine --> App : 201 TripDto
-App --> Organizer : day-by-day timeline with travel times, warnings and how the stops were picked
+App --> Traveller : day-by-day timeline with travel times, warnings and how the stops were picked
 @enduml

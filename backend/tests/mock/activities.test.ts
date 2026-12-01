@@ -3,6 +3,7 @@ import request from 'supertest';
 import { ActivityModel } from '../../src/activities/activityModel';
 import { type ActivityDto, CATALOGUE_TTL_MS } from '../../src/activities/activityService';
 import { GooglePlacesClient, type PlaceResult, type PlacesClient } from '../../src/activities/placesClient';
+import { jsonResponse, placesClientReturning } from '../helpers/googleFakes';
 import { createTestApp, seedVancouver, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
 
@@ -22,17 +23,8 @@ const harbourWalk: PlaceResult = {
   openingPeriods: undefined,
 };
 
-/** A Places client whose searchText is a Jest mock returning `places` for every query. */
-function placesClientReturning(places: PlaceResult[]): PlacesClient & { searchText: jest.Mock } {
-  return { searchText: jest.fn(async () => Promise.resolve(places)) };
-}
-
 function failingPlacesClient(): PlacesClient & { searchText: jest.Mock } {
   return { searchText: jest.fn(async () => Promise.reject(new Error('Places quota exceeded'))) };
-}
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
 beforeAll(startTestDatabase, DATABASE_STARTUP_TIMEOUT_MS);
@@ -215,6 +207,7 @@ describe('Mocked: GET /api/activities', () => {
     const response = await request(app).get('/api/activities').query({ city: 'Vancouver' }).set(authorization);
 
     expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
   });
 });
 
@@ -291,6 +284,7 @@ describe('Mocked: GET /api/activities via GooglePlacesClient', () => {
     const response = await request(app).get('/api/activities').query({ city: 'Victoria' }).set(authorization);
 
     expect(response.status).toBe(502);
+    expect(response.body).toEqual({ error: 'Could not load activities from Google Places' });
   });
 
   // Mocked behavior: fetch returns a 200 response whose body does not match the Places schema
@@ -307,6 +301,7 @@ describe('Mocked: GET /api/activities via GooglePlacesClient', () => {
     const response = await request(app).get('/api/activities').query({ city: 'Victoria' }).set(authorization);
 
     expect(response.status).toBe(502);
+    expect(response.body).toEqual({ error: 'Could not load activities from Google Places' });
     expect(await ActivityModel.countDocuments()).toBe(0);
   });
 });
