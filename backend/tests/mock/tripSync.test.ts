@@ -5,7 +5,6 @@ import { ActivityModel } from '../../src/activities/activityModel';
 import { UserModel } from '../../src/auth/userModel';
 import { GroupModel } from '../../src/groups/groupModel';
 import type { GroupDto } from '../../src/groups/groupService';
-import { HttpError } from '../../src/middleware/errorHandler';
 import { TripModel } from '../../src/trips/tripModel';
 import { storeTestvilleTrip, seedTestville } from '../helpers/testville';
 import { connectClient, startLiveServer, subscribeTo } from '../helpers/liveServer';
@@ -103,13 +102,14 @@ describe('Mocked: Socket.io suggestions', () => {
 // Interface Socket.io: shareLocation { tripId, lat, lng } and tripAccessLost { tripId }, after
 // DELETE /api/groups/:groupId/members/:userId
 describe('Mocked: Socket.io losing access to a group trip', () => {
-  // Mocked behavior: the traveller can no longer see the trip, but their device is still subscribed (as between a
-  //                  removal and the hub hearing of it)
+  // Mocked behavior: the trip database no longer finds the trip for the traveller (they can no longer see it), but their
+  //                  device is still subscribed (as between a removal and the hub hearing of it)
   // Input: the device shares its location
   // Expected status code: none; the share is acknowledged with { ok: false }
   // Expected behavior: the position is not passed on; nothing is logged, since this is the traveller's error
   // Expected output: { ok: false, error: "Trip not found" }
   test('Access is checked again for every shared position', async () => {
+    const consoleError = jest.spyOn(console, 'error');
     const testApp = createTestApp();
     const { userId, authorization } = await signedInUser(testApp.authService);
     await seedTestville(testApp.activityService);
@@ -117,11 +117,12 @@ describe('Mocked: Socket.io losing access to a group trip', () => {
     const live = await startLiveServer(testApp);
     const socket = await connectClient(live.url, authorization);
     await subscribeTo(socket, tripId);
-    jest.spyOn(testApp.tripService, 'getTrip').mockRejectedValue(new HttpError(404, 'Trip not found'));
+    jest.spyOn(TripModel, 'findOne').mockResolvedValue(null);
 
     const reply = await socket.emitWithAck('shareLocation', { tripId, lat: 49.28, lng: -123.12 });
 
     expect(reply).toEqual({ ok: false, error: 'Trip not found' });
+    expect(consoleError).not.toHaveBeenCalled();
     socket.disconnect();
     await live.close();
   });

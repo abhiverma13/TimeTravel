@@ -1,5 +1,6 @@
 import request from 'supertest';
 
+import { ActivityModel } from '../../src/activities/activityModel';
 import { TripModel } from '../../src/trips/tripModel';
 import type { TripDto } from '../../src/trips/tripService';
 import { createTestApp, signedInUser } from '../helpers/testApp';
@@ -67,15 +68,17 @@ describe('Mocked: POST /api/trips/:tripId/adjust', () => {
     expect((await TripModel.findById(tripId))?.version).toBe(0);
   });
 
-  // Mocked behavior: reading the city's activity catalogue fails
+  // Mocked behavior: reading the city's activities from the activity database fails
   // Input: lock a stop
   // Expected status code: 500
   // Expected behavior: nothing is saved
   // Expected output: { error: "Internal server error" }
   test('Activity catalogue read fails', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    const { send, activityService, tripId } = await lockParkRequest();
-    jest.spyOn(activityService, 'listActivities').mockRejectedValue(new Error('Simulated database outage'));
+    const { send, tripId } = await lockParkRequest();
+    jest.spyOn(ActivityModel, 'find').mockImplementation(() => {
+      throw new Error('Simulated database outage');
+    });
 
     const response = await send();
 
