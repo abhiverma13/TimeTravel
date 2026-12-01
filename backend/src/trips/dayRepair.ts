@@ -5,7 +5,7 @@ import { HttpError } from '../middleware/errorHandler';
 import { repairDay } from './engine/adjust';
 import { type RankedCandidate, windowsOn } from './engine/candidates';
 import { type DayContext, type SimulatedDay, simulateDay } from './engine/daySchedule';
-import type { Candidate } from './engine/types';
+import type { Candidate, ScheduledStop } from './engine/types';
 import type { TripDay, TripStop } from './tripModel';
 import { clockFromMinutes, minutesFromClock } from './tripCalendar';
 
@@ -92,6 +92,35 @@ function unpinnedCandidateFor(stop: TripStop, inputs: RepairInputs): RankedCandi
   return { ...candidate, utility: candidate.score };
 }
 
+/** What a stop shows of its place: from the activity, or kept from the stop it was before. */
+type StopDetails = Pick<TripStop, 'name' | 'address' | 'location' | 'interests' | 'communityScore'>;
+
+/** Details for a place that is neither in the catalogue nor in the day already. */
+function unknownPlace(): StopDetails {
+  return { name: '', address: '', location: { lat: 0, lng: 0 }, interests: [], communityScore: 0 };
+}
+
+/** A stored stop for a visit the engine scheduled: the place's details, the engine's times, and any marks it had. */
+export function toTripStop(
+  scheduled: ScheduledStop,
+  details: StopDetails,
+  marks?: Pick<TripStop, 'locked' | 'visited'>,
+): TripStop {
+  return {
+    activityId: new Types.ObjectId(scheduled.candidateId),
+    name: details.name,
+    address: details.address,
+    location: details.location,
+    interests: details.interests,
+    startTime: clockFromMinutes(scheduled.startMinute),
+    endTime: clockFromMinutes(scheduled.endMinute),
+    travelMinutes: scheduled.travelMinutes,
+    communityScore: details.communityScore,
+    locked: marks?.locked ?? false,
+    visited: marks?.visited ?? false,
+  };
+}
+
 /** Timed stops for a simulated route, keeping each kept stop's details and lock. */
 export function timedStops(
   simulation: SimulatedDay,
@@ -101,20 +130,7 @@ export function timedStops(
   const previousById = new Map(previous.map((stop) => [stop.activityId.toString(), stop]));
   return simulation.stops.map((scheduled) => {
     const before = previousById.get(scheduled.candidateId);
-    const activity = catalogue.get(scheduled.candidateId);
-    return {
-      activityId: new Types.ObjectId(scheduled.candidateId),
-      name: activity?.name ?? before?.name ?? '',
-      address: activity?.address ?? before?.address ?? '',
-      location: activity?.location ?? before?.location ?? { lat: 0, lng: 0 },
-      interests: activity?.interests ?? before?.interests ?? [],
-      startTime: clockFromMinutes(scheduled.startMinute),
-      endTime: clockFromMinutes(scheduled.endMinute),
-      travelMinutes: scheduled.travelMinutes,
-      communityScore: activity?.communityScore ?? before?.communityScore ?? 0,
-      locked: before?.locked ?? false,
-      visited: before?.visited ?? false,
-    };
+    return toTripStop(scheduled, catalogue.get(scheduled.candidateId) ?? before ?? unknownPlace(), before);
   });
 }
 

@@ -6,15 +6,15 @@ import type { PlacesClient } from '../activities/placesClient';
 import { findUser } from '../auth/authService';
 import type { GroupService, GroupTripPreferences } from '../groups/groupService';
 import { HttpError } from '../middleware/errorHandler';
-import { type TripAdjustment, type RepairInputs, STALE_TRIP, applyAdjustment, replaceStop, timedStops, toCandidate } from './dayRepair';
+import { type TripAdjustment, type RepairInputs, STALE_TRIP, applyAdjustment, replaceStop, timedStops, toCandidate, toTripStop } from './dayRepair';
 import { type RankedCandidate, pruneCandidates } from './engine/candidates';
 import { type SimulatedDay, simulateDay } from './engine/daySchedule';
 import { dayContext, paceSettings, planTrip } from './engine/planner';
-import type { Candidate, GeoPoint, Pace, PlanRequest, TransportMode, CalendarDay } from './engine/types';
+import type { Candidate, GeoPoint, Pace, PlanRequest, TransportMode, CalendarDay, TripPlan } from './engine/types';
 import { type CopiedFrom, type Lodging, type Trip, type TripDay, type TripDocument, TripModel } from './tripModel';
 import { TripPhotoModel } from './tripPhotoModel';
 import { ROUTED_CANDIDATES, type TravelTimeService } from './travelTimes';
-import { addDays, clockFromMinutes, minutesFromClock, tripDays } from './tripCalendar';
+import { addDays, minutesFromClock, tripDays } from './tripCalendar';
 import { type Budget, selectActivities } from './tripOptions';
 
 export const MAX_TRIP_DAYS = 7;
@@ -253,6 +253,53 @@ function plainDay(day: TripDay): TripDay {
   };
 }
 
+/** What a new trip keeps from the request or the shared trip it was made from. */
+type TripSettings = Pick<Trip, 'city' | 'dayStart' | 'dayEnd' | 'pace' | 'transportMode' | 'budget'>;
+
+/** The rest of a new trip: its dates, interests and lodging, its days, and what making it found. */
+type NewTripFields = Pick<
+  Trip,
+  'startDate' | 'endDate' | 'interests' | 'lodging' | 'days' | 'candidateCount' | 'unscheduledCount' | 'warnings'
+> &
+  Partial<Pick<Trip, 'groupId' | 'arrivalTime' | 'departureTime' | 'mustSeeIds' | 'avoidIds' | 'copiedFrom'>>;
+
+/** The engine's planned days as stored days: each scheduled visit becomes a timed stop of its activity. */
+function timedTripDays(plan: TripPlan, activities: readonly ActivityDto[]): TripDay[] {
+  const activitiesById = new Map(activities.map((activity) => [activity.id, activity]));
+  return plan.days.map((day) => ({
+    date: day.date,
+    weekday: day.weekday,
+    returnTravelMinutes: day.returnTravelMinutes,
+    stops: day.stops.flatMap((stop) => {
+      const activity = activitiesById.get(stop.candidateId);
+      return activity === undefined ? [] : [toTripStop(stop, activity)];
+    }),
+  }));
+}
+
+/** What a planned trip stores besides its settings: the request's dates and choices, and what planning made of them. */
+function plannedTripFields(
+  input: GenerateTripInput,
+  plan: TripPlan,
+  planned: Pick<Trip, 'interests' | 'lodging' | 'days' | 'warnings'>,
+): NewTripFields {
+  return {
+    groupId: input.groupId === undefined ? undefined : new Types.ObjectId(input.groupId),
+    startDate: input.startDate,
+    endDate: input.endDate,
+    arrivalTime: input.arrivalTime,
+    departureTime: input.departureTime,
+    interests: planned.interests,
+    mustSeeIds: input.mustSeeIds.map((id) => new Types.ObjectId(id)),
+    avoidIds: input.avoidIds.map((id) => new Types.ObjectId(id)),
+    lodging: planned.lodging,
+    days: planned.days,
+    candidateCount: plan.candidateCount,
+    unscheduledCount: plan.unscheduledCandidateIds.length,
+    warnings: planned.warnings,
+  };
+}
+
 /** Trip planning on top of the Trip Engine: gathers candidates, resolves lodging, stores the plan. */
 export class TripService {
   private readonly listeners: TripListener[] = [];
@@ -302,63 +349,13 @@ export class TripService {
     });
 
     // 4. Turn the engine's minutes back into timed stops, then store the trip with any warnings.
-    const activitiesById = new Map(activities.map((activity) => [activity.id, activity]));
-    const days = plan.days.map((day) => ({
-      date: day.date,
-      weekday: day.weekday,
-      returnTravelMinutes: day.returnTravelMinutes,
-      stops: day.stops.flatMap((stop) => {
-        const activity = activitiesById.get(stop.candidateId);
-        if (activity === undefined) {
-          return [];
-        }
-        return [
-          {
-            activityId: new Types.ObjectId(activity.id),
-            name: activity.name,
-            address: activity.address,
-            location: activity.location,
-            interests: activity.interests,
-            startTime: clockFromMinutes(stop.startMinute),
-            endTime: clockFromMinutes(stop.endMinute),
-            travelMinutes: stop.travelMinutes,
-            communityScore: activity.communityScore,
-            locked: false,
-            visited: false,
-          },
-        ];
-      }),
-    }));
+    const days = timedTripDays(plan, activities);
     if (days.every((day) => day.stops.length === 0)) {
       warnings.push('No activity fits these dates and hours; try longer days or different interests.');
     }
     warnings.push(...missedMustSees(input.mustSeeIds, days, catalogue, excludedIds));
-
-    const trip = await TripModel.create({
-      userId: new Types.ObjectId(userId),
-      groupId: input.groupId === undefined ? undefined : new Types.ObjectId(input.groupId),
-      city: input.city,
-      startDate: input.startDate,
-      endDate: input.endDate,
-      dayStart: input.dayStart,
-      dayEnd: input.dayEnd,
-      arrivalTime: input.arrivalTime,
-      departureTime: input.departureTime,
-      interests,
-      pace: input.pace,
-      transportMode: input.transportMode,
-      budget: input.budget,
-      mustSeeIds: input.mustSeeIds.map((id) => new Types.ObjectId(id)),
-      avoidIds: input.avoidIds.map((id) => new Types.ObjectId(id)),
-      travelTimeSource: times.usesRoutes ? 'google-routes' : 'estimate',
-      lodging,
-      days,
-      candidateCount: plan.candidateCount,
-      unscheduledCount: plan.unscheduledCandidateIds.length,
-      warnings,
-      generationMs: Math.round(performance.now() - startedAt),
-    });
-    return toTripDto(trip);
+    const fields = plannedTripFields(input, plan, { interests, lodging, days, warnings });
+    return this.storeTrip(userId, input, fields, { usesRoutes: times.usesRoutes, startedAt });
   }
 
   /**
@@ -459,27 +456,18 @@ export class TripService {
         returnTravelMinutes: simulation.returnTravelMinutes,
       };
     });
-    const copy = await TripModel.create({
-      userId: new Types.ObjectId(userId),
-      city: snapshot.city,
+    const fields = {
       startDate,
       endDate,
-      dayStart: snapshot.dayStart,
-      dayEnd: snapshot.dayEnd,
       interests: snapshot.interests,
-      pace: snapshot.pace,
-      transportMode: snapshot.transportMode,
-      budget: snapshot.budget,
-      travelTimeSource: times.usesRoutes ? 'google-routes' : 'estimate',
       lodging: snapshot.lodging,
       days,
       candidateCount: sourceStops.length,
       unscheduledCount: warnings.length - 1,
       warnings,
-      generationMs: Math.round(performance.now() - startedAt),
       copiedFrom,
-    });
-    return toTripDto(copy);
+    };
+    return this.storeTrip(userId, snapshot, fields, { usesRoutes: times.usesRoutes, startedAt });
   }
 
   /** Registers a listener for every saved adjustment; the Trip Sync Service pushes each to connected members. */
@@ -589,6 +577,28 @@ export class TripService {
   /** For the Nearby Service: opens a group trip to travellers nearby, or closes it; the caller checked the owner asked. */
   async setOpenToJoin(tripId: Types.ObjectId, openToJoin: boolean): Promise<void> {
     await TripModel.updateOne({ _id: tripId }, { $set: { openToJoin } });
+  }
+
+  /** Stores a new trip of the traveller's, with where its travel times came from and how long making it took. */
+  private async storeTrip(
+    userId: string,
+    settings: TripSettings,
+    fields: NewTripFields,
+    timing: { usesRoutes: boolean; startedAt: number },
+  ): Promise<TripDto> {
+    const trip = await TripModel.create({
+      userId: new Types.ObjectId(userId),
+      city: settings.city,
+      dayStart: settings.dayStart,
+      dayEnd: settings.dayEnd,
+      pace: settings.pace,
+      transportMode: settings.transportMode,
+      budget: settings.budget,
+      ...fields,
+      travelTimeSource: timing.usesRoutes ? 'google-routes' : 'estimate',
+      generationMs: Math.round(performance.now() - timing.startedAt),
+    });
+    return toTripDto(trip);
   }
 
   private async repairInputs(
