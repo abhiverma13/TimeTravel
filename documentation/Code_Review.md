@@ -14,6 +14,7 @@
 | 2026-11-17 | 3.3 | Plan Trip now has five end-to-end tests: the unknown-lodging test was removed (Testing.md 4.2 explains why). |
 | 2026-11-29 | 2.4 | The TLS certificate is read at line 66 of `backend/src/index.ts`, two lines lower after the back-end's dependencies were made one-way. |
 | 2026-11-30 | 2 | After CP3 feedback that `.codacy.yml` excluded a file, Jest's configuration moved into `backend/package.json` and the exclusion is gone, so Codacy checks every file. The justification for the type-aware ESLint findings now cites typescript-eslint's maintainers on why unresolved packages cause them. |
+| 2026-12-01 | 2.1, 2.2, 2.3, 2.4 | Recorded Codacy's run on the final commit `ab1ce9b`: 120 issues, each justified in 2.4. Six findings that the final release's changes added were rewritten so their types no longer depend on our packages, and Codacy's quality gate passes. |
 
 ---
 
@@ -25,7 +26,7 @@ Locally, ESLint with the course's [`.eslintrc.json`](../.eslintrc.json) over `ba
 
 ### 2.1. Commit Hash Where Codacy Ran
 
-`049527f96d34ce8c869de37c5ff209ee59b30573`
+`ab1ce9be336bb2a5c15aedc31647459d5c160196`
 
 ### 2.2. Unfixed Issues per Codacy Category
 
@@ -37,9 +38,9 @@ Locally, ESLint with the course's [`.eslintrc.json`](../.eslintrc.json) over `ba
 
 ### 2.4. Justifications for Unfixed Issues
 
-The 121 open issues have two causes.
+The 120 open issues have two causes.
 
-- **120 issues from ESLint rules that need type information** (`no-unsafe-return` 50, `no-misused-promises` 46, `require-await` 13, `no-unsafe-argument` 10, `no-redundant-type-constituents` 1)
+- **119 issues from ESLint rules that need type information** (`no-unsafe-return` 49, `no-misused-promises` 46, `require-await` 13, `no-unsafe-argument` 10, `no-redundant-type-constituents` 1)
     - **Justification:** these are false positives. The rules need the types of our installed packages ([typescript-eslint, Linting with Type Information](https://typescript-eslint.io/getting-started/typed-linting)); when TypeScript cannot resolve a package, its values get the error type, which these rules then report ([typescript-eslint maintainers, issue #2665](https://github.com/typescript-eslint/typescript-eslint/issues/2665)). Codacy's messages show exactly that for values from `express`, `supertest` and `mongodb-memory-server`: "Unsafe return of an *error typed* value". With the packages installed, the same five rules find nothing: run `npm ci` and then `npm run lint:types` in `backend/`. We checked that this command does report these rules on code that breaks them.
 
 - **1 issue from `security/detect-non-literal-fs-filename`** at [`backend/src/index.ts`](../backend/src/index.ts) line 66
