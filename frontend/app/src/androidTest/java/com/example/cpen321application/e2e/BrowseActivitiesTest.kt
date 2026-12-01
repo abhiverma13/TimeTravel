@@ -19,18 +19,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val CITY = "Vancouver"
-// A search no place's name contains, which Google Places can only answer with places that are not activities.
-private const val NO_SUCH_PLACE = "zzqqxx"
 
 // A card's score sticker, such as "4.7".
 private val SCORE = Regex("""\d\.\d""")
 
 /**
- * Use Case 1, Browse & Search Activities, as designed in documentation/Testing.md section 4.2: the main success scenario,
- * the interest filter, the place search and each failure scenario the phone can trigger are separate tests.
+ * Use Case 1, Browse Activities, as designed in documentation/Testing.md section 4.2: the main success scenario, the
+ * interest filter and each failure scenario the phone can trigger are separate tests.
  */
 @RunWith(AndroidJUnit4::class)
-class BrowseSearchActivitiesTest : E2eTest() {
+class BrowseActivitiesTest : E2eTest() {
     // 1-2. Explore shows the city field, the Search button and the interest filters.
     private fun openExplore() {
         startOnHome()
@@ -79,33 +77,6 @@ class BrowseSearchActivitiesTest : E2eTest() {
         clickTag(TestTags.EXPLORE_SEARCH_BUTTON)
         waitFor(hasTestTag(TestTags.EXPLORE_ERROR))
         compose.onNode(hasText("Enter a city to explore.")).assertIsDisplayed()
-    }
-
-    // 6-8. A place search lists matching places, and clearing it shows the best-rated list again.
-    @Test
-    fun searchesPlacesByName() {
-        openExplore()
-        searchCity()
-
-        typeInto(TestTags.EXPLORE_PLACE_SEARCH, "park")
-        waitFor(hasTestTag(TestTags.EXPLORE_PLACE_RESULTS), timeoutMs = 25_000L)
-        waitFor(hasTestTag(TestTags.ACTIVITY_CARD))
-        val matching = hasAnyAncestor(hasTestTag(TestTags.ACTIVITY_CARD)) and hasText("park", substring = true, ignoreCase = true)
-        assertTrue(compose.onAllNodes(matching).fetchSemanticsNodes().isNotEmpty())
-
-        tagged(TestTags.EXPLORE_PLACE_SEARCH).performTextClearance()
-        waitFor(hasText("Best-rated in $CITY", ignoreCase = true))
-    }
-
-    // 8a. No place matches.
-    @Test
-    fun saysWhenNoPlaceMatches() {
-        openExplore()
-        searchCity()
-
-        typeInto(TestTags.EXPLORE_PLACE_SEARCH, NO_SUCH_PLACE)
-        waitFor(hasText("No places match \"$NO_SUCH_PLACE\" in $CITY."), timeoutMs = 25_000L)
-        compose.onNode(hasText("No places match \"$NO_SUCH_PLACE\" in $CITY.")).assertIsDisplayed()
     }
 
     // The score stickers of the cards on screen, top to bottom.

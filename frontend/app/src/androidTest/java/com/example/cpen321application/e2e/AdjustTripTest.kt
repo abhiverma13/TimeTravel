@@ -21,9 +21,9 @@ import org.junit.runner.RunWith
 private const val FIRST_DAY_OFFSET = 10L
 private const val OPTIONS_FOR = "Options for "
 
-/** Use Case 4, View & Adjust Trip, as designed in documentation/Testing.md section 4.2. */
+/** Use Case 4, Adjust Trip, as designed in documentation/Testing.md section 4.2. */
 @RunWith(AndroidJUnit4::class)
-class ViewAdjustTripTest : E2eTest() {
+class AdjustTripTest : E2eTest() {
     @Test
     fun locksMovesAndRemovesStops() {
         val firstDay = LocalDate.now().plusDays(FIRST_DAY_OFFSET)
