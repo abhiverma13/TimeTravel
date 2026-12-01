@@ -3,16 +3,9 @@ import request from 'supertest';
 import { GroupModel } from '../../src/groups/groupModel';
 import type { GroupDto } from '../../src/groups/groupService';
 import { TripModel } from '../../src/trips/tripModel';
+import { duplicateKeyError, simulatedOutage } from '../helpers/failures';
 import { createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
-
-function duplicateKeyError(): Error {
-  return Object.assign(new Error('E11000 duplicate key error collection: groups index: inviteCode_1'), { code: 11000 });
-}
-
-function simulatedOutage(): never {
-  throw new Error('Simulated database outage');
-}
 
 beforeAll(startTestDatabase, DATABASE_STARTUP_TIMEOUT_MS);
 afterEach(async () => {
@@ -32,7 +25,7 @@ describe('Mocked: POST /api/groups', () => {
     const { app, authService } = createTestApp();
     const { authorization } = await signedInUser(authService);
     const create = GroupModel.create.bind(GroupModel);
-    const spy = jest.spyOn(GroupModel, 'create').mockRejectedValueOnce(duplicateKeyError()).mockImplementation(create);
+    const spy = jest.spyOn(GroupModel, 'create').mockRejectedValueOnce(duplicateKeyError('groups', 'inviteCode_1')).mockImplementation(create);
 
     const response = await request(app).post('/api/groups').set(authorization).send({ name: 'Weekend crew' });
 
@@ -50,7 +43,7 @@ describe('Mocked: POST /api/groups', () => {
   test('Invite codes keep colliding', async () => {
     const { app, authService } = createTestApp();
     const { authorization } = await signedInUser(authService);
-    jest.spyOn(GroupModel, 'create').mockRejectedValue(duplicateKeyError());
+    jest.spyOn(GroupModel, 'create').mockRejectedValue(duplicateKeyError('groups', 'inviteCode_1'));
 
     const response = await request(app).post('/api/groups').set(authorization).send({ name: 'Weekend crew' });
 

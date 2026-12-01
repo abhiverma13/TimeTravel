@@ -7,6 +7,7 @@ import type { TripDto, TripSummaryDto } from '../../src/trips/tripService';
 import { TripModel } from '../../src/trips/tripModel';
 import { createTestApp, seedVancouver, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
+import { allStops } from '../helpers/trips';
 import { seedTestville } from '../helpers/testville';
 
 // 2026-10-26 is a Monday, when the Museum of Anthropology (demo data) is closed.
@@ -21,10 +22,6 @@ const MUSEUM_WEEKEND = {
 };
 
 const TESTVILLE_DAY = { city: 'Testville', startDate: '2026-10-24', endDate: '2026-10-24', dayStart: '09:00', dayEnd: '18:00' };
-
-function allStops(trip: TripDto): TripDto['days'][number]['stops'] {
-  return trip.days.flatMap((day) => day.stops);
-}
 
 async function testvilleId(name: string): Promise<string> {
   return (await ActivityModel.findOne({ name }))?._id.toString() ?? '';

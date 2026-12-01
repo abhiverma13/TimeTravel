@@ -12,6 +12,7 @@ import type { JoinRequestDto } from '../../src/nearby/nearbyService';
 import { NotificationModel } from '../../src/notifications/notificationModel';
 import { PostModel } from '../../src/posts/postModel';
 import type { PostDetailDto } from '../../src/posts/postService';
+import { simulatedOutage } from '../helpers/failures';
 import { connectClient, startLiveServer } from '../helpers/liveServer';
 import { type TestApp, createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
@@ -34,9 +35,7 @@ function failNameLookups(): void {
 
 // Makes storing each event as a notification fail, as if the Notification DB rejected the write.
 function failNotificationWrites(): void {
-  jest.spyOn(NotificationModel, 'insertMany').mockImplementation(() => {
-    throw new Error('Simulated database outage');
-  });
+  jest.spyOn(NotificationModel, 'insertMany').mockImplementation(simulatedOutage);
 }
 
 // Makes pushing each event fail, as if a device could not be reached.

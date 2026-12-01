@@ -6,6 +6,7 @@ import { DEMO_VANCOUVER_PLACES } from '../../src/dev/demoVancouverPlaces';
 import { MAX_CANDIDATES } from '../../src/trips/engine/candidates';
 import type { TripDto } from '../../src/trips/tripService';
 import { createTestApp, signedInUser } from '../helpers/testApp';
+import { percentile } from '../helpers/percentile';
 import { DATABASE_STARTUP_TIMEOUT_MS, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
 
 /*
@@ -30,11 +31,6 @@ function largeCatalogue(): TaggedPlace[] {
     foundBy: [INTEREST_TAGS[index % INTEREST_TAGS.length] ?? 'landmarks'],
   }));
   return [...DEMO_VANCOUVER_PLACES, ...synthetic];
-}
-
-function percentile(sortedValues: readonly number[], fraction: number): number {
-  const index = Math.min(sortedValues.length - 1, Math.ceil(fraction * sortedValues.length) - 1);
-  return sortedValues.at(index) ?? Number.NaN;
 }
 
 beforeAll(startTestDatabase, DATABASE_STARTUP_TIMEOUT_MS);

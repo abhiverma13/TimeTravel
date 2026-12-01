@@ -1,29 +1,17 @@
 import request from 'supertest';
 
-import type { GeoPoint } from '../../src/trips/engine/types';
 import { TripModel } from '../../src/trips/tripModel';
 import type { TripDto } from '../../src/trips/tripService';
 import type { RoutesClient } from '../../src/trips/routesClient';
 import { CommentModel, PostModel } from '../../src/posts/postModel';
 import type { CommentDto, PostDetailDto } from '../../src/posts/postService';
+import { simulatedOutage } from '../helpers/failures';
+import { routesTaking } from '../helpers/googleFakes';
 import { createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
 import { seedTestville, storeTestvilleTrip } from '../helpers/testville';
 
 type Traveller = Awaited<ReturnType<typeof signedInUser>>;
-
-function simulatedOutage(): never {
-  throw new Error('Simulated database outage');
-}
-
-// A Google Routes client that says every trip takes this many minutes.
-function routesTaking(minutes: number): RoutesClient {
-  return {
-    computeMatrix: jest.fn(async (origins: readonly GeoPoint[], destinations: readonly GeoPoint[]) =>
-      Promise.resolve(origins.flatMap((_, originIndex) => destinations.map((__, destinationIndex) => ({ originIndex, destinationIndex, minutes })))),
-    ),
-  };
-}
 
 // Ava's shared Testville trip, and Ben to react to it; server errors are kept out of the test output.
 async function sharedPost(routesClient?: RoutesClient) {
@@ -223,7 +211,7 @@ describe('Mocked: POST /api/posts/:postId/copy', () => {
   // Expected behavior: the copy is re-timed with Google Routes travel times
   // Expected output: every leg takes 9 minutes; travelTimeSource "google-routes"
   test('The copy uses Google Routes travel times', async () => {
-    const { ben, post, as } = await sharedPost(routesTaking(9));
+    const { ben, post, as } = await sharedPost(routesTaking(9).client);
 
     const response = await as(ben).post(`/api/posts/${post.id}/copy`, { startDate: '2026-11-02' });
 

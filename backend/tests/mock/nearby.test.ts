@@ -5,15 +5,12 @@ import type { GroupDto } from '../../src/groups/groupService';
 import { TripModel } from '../../src/trips/tripModel';
 import { JoinRequestModel } from '../../src/nearby/joinRequestModel';
 import type { JoinRequestDto, NearbyTripDto } from '../../src/nearby/nearbyService';
+import { simulatedOutage } from '../helpers/failures';
 import { createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
 import { seedTestville, storeTestvilleTrip } from '../helpers/testville';
 
 const IN_TESTVILLE = 'lat=49.281&lng=-123.119';
-
-function simulatedOutage(): never {
-  throw new Error('Simulated database outage');
-}
 
 // Olivia's group trip in Testville, opened to travellers nearby, and Vera nearby; server errors stay out of the output.
 async function openTrip() {

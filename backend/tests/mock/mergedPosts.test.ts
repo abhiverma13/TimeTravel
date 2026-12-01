@@ -3,13 +3,10 @@ import request from 'supertest';
 import { PostModel } from '../../src/posts/postModel';
 import type { PostDetailDto } from '../../src/posts/postService';
 import type { TripDto } from '../../src/trips/tripService';
+import { simulatedOutage } from '../helpers/failures';
 import { createTestApp, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
 import { seedTestville, storeTestvilleTrip } from '../helpers/testville';
-
-const simulatedOutage = () => {
-  throw new Error('Simulated database outage');
-};
 
 /** Ava's shared Testville trip, and Ben's unchanged copy of it. */
 async function copiedTrip() {

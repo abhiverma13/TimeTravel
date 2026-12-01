@@ -3,6 +3,7 @@ import request from 'supertest';
 import { ActivityModel, PlaceSearchModel } from '../../src/activities/activityModel';
 import { type ActivityDto, CATALOGUE_TTL_MS } from '../../src/activities/activityService';
 import type { PlaceResult, PlacesClient } from '../../src/activities/placesClient';
+import { placesClientReturning } from '../helpers/googleFakes';
 import { createTestApp, seedVancouver, signedInUser } from '../helpers/testApp';
 import { DATABASE_STARTUP_TIMEOUT_MS, clearTestDatabase, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
 
@@ -25,11 +26,6 @@ const sushiBar: PlaceResult = {
 
 // A place Google also finds for the search, but in Seattle, too far from Vancouver to belong to it
 const seattleSushi: PlaceResult = { ...sushiBar, placeId: 'place-seattle-sushi', name: 'Seattle Sushi', location: { lat: 47.6062, lng: -122.3321 } };
-
-/** A Places client whose searchText is a Jest mock returning `places` for every query. */
-function placesClientReturning(places: PlaceResult[]): PlacesClient & { searchText: jest.Mock } {
-  return { searchText: jest.fn(async () => Promise.resolve(places)) };
-}
 
 beforeAll(startTestDatabase, DATABASE_STARTUP_TIMEOUT_MS);
 afterEach(async () => {

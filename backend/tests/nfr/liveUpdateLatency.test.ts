@@ -4,6 +4,7 @@ import type { GroupDto } from '../../src/groups/groupService';
 import type { TripDto } from '../../src/trips/tripService';
 import { connectClient, nextUpdate, startLiveServer, subscribeTo } from '../helpers/liveServer';
 import { createTestApp, seedVancouver, signedInUser } from '../helpers/testApp';
+import { percentile } from '../helpers/percentile';
 import { DATABASE_STARTUP_TIMEOUT_MS, startTestDatabase, stopTestDatabase } from '../helpers/testDatabase';
 
 /*
@@ -14,11 +15,6 @@ import { DATABASE_STARTUP_TIMEOUT_MS, startTestDatabase, stopTestDatabase } from
 const LIMIT_MS = 2000;
 const RUNS = 20;
 const MEMBERS = 4;
-
-function percentile(sortedValues: readonly number[], fraction: number): number {
-  const index = Math.min(sortedValues.length - 1, Math.ceil(fraction * sortedValues.length) - 1);
-  return sortedValues.at(index) ?? Number.NaN;
-}
 
 beforeAll(startTestDatabase, DATABASE_STARTUP_TIMEOUT_MS);
 afterAll(stopTestDatabase);
