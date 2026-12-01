@@ -5,35 +5,39 @@ title Adjust Trip
 actor Traveller
 participant "Android App" as App
 participant "Trip\nEngine" as Engine
+participant "Activity\nService" as Activities
 participant "Trip Sync\nService" as Sync
 database MongoDB
-participant "Other members'\nAndroid Apps" as Party
 
 Traveller -> App : opens a trip (View Trip)
 App -> Engine : GET /api/trips/{tripId}
 Engine --> App : 200 TripDto
-App -> Sync : Socket.io connect (auth: session token), then subscribe { tripId }
-Sync -> Engine : getTrip(userId, tripId) (may this traveller listen?)
+App -> Sync : Socket.io connect (auth: { token }), then subscribe { tripId }
+Sync -> Engine : getTrip(userId, tripId): TripDto (may this traveller listen?)
 Sync --> App : acknowledgement { ok: true }
 App --> Traveller : the timeline, marked "Live"
-Traveller -> App : locks, unlocks, moves, removes or marks a stop visited, or taps Re-plan on a day
-App -> Engine : POST /api/trips/{tripId}/adjust\n{ action, version, dayIndex, activityId, toIndex?, fromTime? }
-Engine -> MongoDB : findTrip(tripId), listActivities(city), cached travel times
-alt the version is not the latest
+Traveller -> App : locks, unlocks, moves or removes a stop, or taps Re-plan on a day
+App -> Engine : POST /api/trips/{tripId}/adjust\n{ action, version, dayIndex, activityId?, toIndex?, fromTime? }
+break TimeTravel cannot be reached
+  App --> Traveller : "Couldn't reach TimeTravel. Check your connection and try again."; the plan stays as it was
+end
+Engine -> MongoDB : findTrip(tripId): Trip
+break the version is not the latest
   Engine --> App : 409 { error }
   App -> Engine : GET /api/trips/{tripId}
-  App --> Traveller : "Someone changed this plan first. Here is the latest version."
-else no feasible day keeps the change
-  Engine --> App : 422 { error: "<stop> cannot go there: a stop would miss its opening hours or the day would run late" }
-  App --> Traveller : explains why; the plan stays as it was
-else
-  Engine -> Engine : repairs the day: locked stops keep their times,\na removed stop's time goes to another activity
-  Engine -> MongoDB : saveDay(if version unchanged), version + 1
-  Engine -> Sync : trip changed (trip, actorId, summary)
-  Sync -> App : tripUpdated { trip, actorId, summary }
-  Sync -> Party : tripUpdated { trip, actorId, summary }
   Engine --> App : 200 TripDto
-  App --> Traveller : the timeline shows the change
-  Party --> Party : shows the change with "Ava removed English Bay Beach"
+  App --> Traveller : "Someone changed this plan first. Here is the latest version."
 end
+Engine -> Activities : listActivities(city, null): ActivityDto[]
+Engine -> MongoDB : findTravelTimes(points, transportMode): TravelTime[] (no new Google calls)
+Engine -> Engine : repairs the day: locked stops keep their times,\na removed stop's time goes to another activity
+break no feasible day keeps the change
+  Engine --> App : 422 { error: "<stop> cannot go there: a stop would miss its opening hours or the day would run late" }
+  App --> Traveller : shows the message; the plan stays as it was
+end
+Engine -> MongoDB : saveDay(tripId, dayIndex, day) if the version is unchanged, version + 1: boolean
+Engine -> Sync : tripChanged({ trip, actorId, summary })
+Sync -> App : tripUpdated { trip, actorId, summary } to every device in the trip's room
+Engine --> App : 200 TripDto
+App --> Traveller : the timeline shows the change; on the other travellers' devices,\n"Ava removed English Bay Beach" too
 @enduml
