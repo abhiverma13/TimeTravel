@@ -1,6 +1,6 @@
-@startuml seq_rate_review_activity
+@startuml seq_rate_activity
 !include style.iuml
-title Rate & Review Activity
+title Rate Activity
 
 actor Traveller
 participant "Android App" as App
@@ -14,8 +14,7 @@ App --> Traveller : rating dialog (Submit disabled until a star is chosen)
 opt the traveller taps Cancel
   App --> Traveller : closes the dialog; nothing is saved
 end
-Traveller -> App : chooses 1-5 stars, optional review and tags, taps Submit
-note right of App : the review field stops accepting characters at 500
+Traveller -> App : chooses 1-5 stars and optional tags, taps Submit
 opt location is allowed
   App -> App : reads the device's current position (Fused Location Provider)
 end

@@ -488,7 +488,7 @@ export class TripService {
   }
 
   /**
-   * View & Adjust Trip: locks, unlocks, removes or moves a stop, or re-plans a day, then notifies listeners.
+   * Adjust Trip: locks, unlocks, removes or moves a stop, or re-plans a day, then notifies listeners.
    * Refused with 409 when the trip changed since `change.version`, so concurrent edits never overwrite each other.
    */
   async adjustTrip(userId: string, tripId: string, change: TripAdjustment): Promise<TripDto> {

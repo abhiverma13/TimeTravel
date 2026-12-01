@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="2998" viewBox="0 0 1420 2998">
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="3430" viewBox="0 0 1420 3430">
 <defs>
 <marker id="general" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="18" markerHeight="18" orient="auto"><path d="M 1 1 L 15 8 L 1 15 Z" fill="#FFFFFF" stroke="#2F5D46" stroke-width="1.8"/></marker>
 </defs>
-<rect width="1420" height="2998" fill="#FFFFFF"/>
-<rect x="250" y="30" width="822" height="2948" fill="#FFFFFF" stroke="#1C382C" stroke-width="2.6"/>
+<rect width="1420" height="3430" fill="#FFFFFF"/>
+<rect x="250" y="30" width="822" height="3380" fill="#FFFFFF" stroke="#1C382C" stroke-width="2.6"/>
 <text x="270.0" y="68.0" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="bold" fill="#1C382C" text-anchor="start">TimeTravel</text>
 <path d="M 270 110 L 270 82 L 444 82 L 454 110 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
 <rect x="270" y="110" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
@@ -12,33 +12,33 @@
 <rect x="270" y="308" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
 <text x="280.0" y="300.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F2 Profile management</text>
 <path d="M 270 506 L 270 478 L 408 478 L 418 506 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
-<rect x="270" y="506" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
+<rect x="270" y="506" width="782" height="292" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
 <text x="280.0" y="498.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F3 Activities</text>
-<path d="M 270 704 L 270 676 L 435 676 L 445 704 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
-<rect x="270" y="704" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
-<text x="280.0" y="696.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F4 Trip planning</text>
-<path d="M 270 902 L 270 874 L 371 874 L 381 902 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
-<rect x="270" y="902" width="782" height="436" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
-<text x="280.0" y="894.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F5 Groups</text>
-<path d="M 270 1388 L 270 1360 L 518 1360 L 528 1388 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
-<rect x="270" y="1388" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
-<text x="280.0" y="1380.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F6 Disruption suggestions</text>
-<path d="M 270 1586 L 270 1558 L 380 1558 L 390 1586 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
-<rect x="270" y="1586" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
-<text x="280.0" y="1578.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F7 Friends</text>
-<path d="M 270 1784 L 270 1756 L 398 1756 L 408 1784 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
-<rect x="270" y="1784" width="782" height="436" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
-<text x="280.0" y="1776.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F8 Trip feed</text>
-<path d="M 270 2270 L 270 2242 L 389 2242 L 399 2270 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
-<rect x="270" y="2270" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
-<text x="280.0" y="2262.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F9 Trip map</text>
-<path d="M 270 2468 L 270 2440 L 435 2440 L 445 2468 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
-<rect x="270" y="2468" width="782" height="292" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
-<text x="280.0" y="2460.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F10 Nearby trips</text>
-<path d="M 270 2810 L 270 2782 L 426 2782 L 436 2810 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
-<rect x="270" y="2810" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
-<text x="280.0" y="2802.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F11 Trip photos</text>
-<path d="M 215.0 244.0 L 215.0 2944.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 270 848 L 270 820 L 435 820 L 445 848 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
+<rect x="270" y="848" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
+<text x="280.0" y="840.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F4 Trip planning</text>
+<path d="M 270 1046 L 270 1018 L 371 1018 L 381 1046 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
+<rect x="270" y="1046" width="782" height="436" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
+<text x="280.0" y="1038.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F5 Groups</text>
+<path d="M 270 1532 L 270 1504 L 518 1504 L 528 1532 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
+<rect x="270" y="1532" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
+<text x="280.0" y="1524.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F6 Disruption suggestions</text>
+<path d="M 270 1730 L 270 1702 L 380 1702 L 390 1730 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
+<rect x="270" y="1730" width="782" height="292" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
+<text x="280.0" y="1722.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F7 Friends</text>
+<path d="M 270 2072 L 270 2044 L 398 2044 L 408 2072 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
+<rect x="270" y="2072" width="782" height="436" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
+<text x="280.0" y="2064.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F8 Trip feed</text>
+<path d="M 270 2558 L 270 2530 L 389 2530 L 399 2558 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
+<rect x="270" y="2558" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
+<text x="280.0" y="2550.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F9 Trip map</text>
+<path d="M 270 2756 L 270 2728 L 435 2728 L 445 2756 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
+<rect x="270" y="2756" width="782" height="436" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
+<text x="280.0" y="2748.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F10 Nearby trips</text>
+<path d="M 270 3242 L 270 3214 L 426 3214 L 436 3242 Z" fill="#EEF2EE" stroke="#A9B3AA" stroke-width="1.3"/>
+<rect x="270" y="3242" width="782" height="148" fill="#FFFFFF" stroke="#A9B3AA" stroke-width="1.3"/>
+<text x="280.0" y="3234.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2F5D46" text-anchor="start">F11 Trip photos</text>
+<path d="M 215.0 244.0 L 215.0 3376.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <path d="M 215.0 244.0 L 656.0 244.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="215.0" cy="244.0" r="4" fill="#6F8572"/>
 <path d="M 402.0 244.0 L 402.0 228.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
@@ -49,131 +49,155 @@
 <path d="M 402.0 442.0 L 402.0 426.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="402.0" cy="442.0" r="4" fill="#6F8572"/>
 <path d="M 656.0 442.0 L 656.0 426.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 640.0 L 656.0 640.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 640.0 L 910.0 640.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="215.0" cy="640.0" r="4" fill="#6F8572"/>
 <path d="M 402.0 640.0 L 402.0 624.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="402.0" cy="640.0" r="4" fill="#6F8572"/>
 <path d="M 656.0 640.0 L 656.0 624.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 838.0 L 402.0 838.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="215.0" cy="838.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 838.0 L 402.0 822.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 1036.0 L 910.0 1036.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="215.0" cy="1036.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 1036.0 L 402.0 1020.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="402.0" cy="1036.0" r="4" fill="#6F8572"/>
-<path d="M 656.0 1036.0 L 656.0 1020.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="656.0" cy="1036.0" r="4" fill="#6F8572"/>
-<path d="M 910.0 1036.0 L 910.0 1020.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 1324.0 L 402.0 1324.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="215.0" cy="1324.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 1324.0 L 402.0 1308.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 1522.0 L 402.0 1522.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="215.0" cy="1522.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 1522.0 L 402.0 1506.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 1720.0 L 910.0 1720.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="215.0" cy="1720.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 1720.0 L 402.0 1704.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="402.0" cy="1720.0" r="4" fill="#6F8572"/>
-<path d="M 656.0 1720.0 L 656.0 1704.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="656.0" cy="1720.0" r="4" fill="#6F8572"/>
-<path d="M 910.0 1720.0 L 910.0 1704.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 1918.0 L 910.0 1918.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="215.0" cy="1918.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 1918.0 L 402.0 1902.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="402.0" cy="1918.0" r="4" fill="#6F8572"/>
-<path d="M 656.0 1918.0 L 656.0 1902.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="656.0" cy="1918.0" r="4" fill="#6F8572"/>
-<path d="M 910.0 1918.0 L 910.0 1902.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 2062.0 L 910.0 2062.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="215.0" cy="2062.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 2062.0 L 402.0 2046.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="402.0" cy="2062.0" r="4" fill="#6F8572"/>
-<path d="M 656.0 2062.0 L 656.0 2046.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="656.0" cy="2062.0" r="4" fill="#6F8572"/>
-<path d="M 910.0 2062.0 L 910.0 2046.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 2206.0 L 402.0 2206.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="656.0" cy="640.0" r="4" fill="#6F8572"/>
+<path d="M 910.0 640.0 L 910.0 624.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 784.0 L 402.0 784.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="784.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 784.0 L 402.0 768.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 982.0 L 402.0 982.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="982.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 982.0 L 402.0 966.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 1180.0 L 910.0 1180.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="1180.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 1180.0 L 402.0 1164.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="1180.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 1180.0 L 656.0 1164.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="656.0" cy="1180.0" r="4" fill="#6F8572"/>
+<path d="M 910.0 1180.0 L 910.0 1164.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 1468.0 L 656.0 1468.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="1468.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 1468.0 L 402.0 1452.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="1468.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 1468.0 L 656.0 1452.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 1666.0 L 656.0 1666.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="1666.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 1666.0 L 402.0 1650.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="1666.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 1666.0 L 656.0 1650.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 1864.0 L 910.0 1864.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="1864.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 1864.0 L 402.0 1848.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="1864.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 1864.0 L 656.0 1848.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="656.0" cy="1864.0" r="4" fill="#6F8572"/>
+<path d="M 910.0 1864.0 L 910.0 1848.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 2008.0 L 402.0 2008.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="2008.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 2008.0 L 402.0 1992.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 2206.0 L 910.0 2206.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="215.0" cy="2206.0" r="4" fill="#6F8572"/>
 <path d="M 402.0 2206.0 L 402.0 2190.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 2404.0 L 910.0 2404.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="215.0" cy="2404.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 2404.0 L 402.0 2388.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="402.0" cy="2404.0" r="4" fill="#6F8572"/>
-<path d="M 656.0 2404.0 L 656.0 2388.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="656.0" cy="2404.0" r="4" fill="#6F8572"/>
-<path d="M 910.0 2404.0 L 910.0 2388.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 2602.0 L 656.0 2602.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="215.0" cy="2602.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 2602.0 L 402.0 2586.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="402.0" cy="2602.0" r="4" fill="#6F8572"/>
-<path d="M 656.0 2602.0 L 656.0 2586.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 215.0 2944.0 L 656.0 2944.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="215.0" cy="2944.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 2944.0 L 402.0 2928.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="402.0" cy="2944.0" r="4" fill="#6F8572"/>
-<path d="M 656.0 2944.0 L 656.0 2928.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 160.0 718.0 L 160.0 2626.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<line x1="207" y1="718" x2="223" y2="718" stroke="#FFFFFF" stroke-width="8"/>
-<path d="M 160.0 718.0 L 910.0 718.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="160.0" cy="718.0" r="4" fill="#6F8572"/>
-<path d="M 656.0 718.0 L 656.0 734.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="656.0" cy="718.0" r="4" fill="#6F8572"/>
-<path d="M 910.0 718.0 L 910.0 734.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<line x1="207" y1="1060" x2="223" y2="1060" stroke="#FFFFFF" stroke-width="8"/>
-<path d="M 160.0 1060.0 L 910.0 1060.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="160.0" cy="1060.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 1060.0 L 402.0 1076.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="402.0" cy="1060.0" r="4" fill="#6F8572"/>
-<path d="M 656.0 1060.0 L 656.0 1076.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="656.0" cy="1060.0" r="4" fill="#6F8572"/>
-<path d="M 910.0 1060.0 L 910.0 1076.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<line x1="207" y1="2626" x2="223" y2="2626" stroke="#FFFFFF" stroke-width="8"/>
-<path d="M 160.0 2626.0 L 656.0 2626.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="160.0" cy="2626.0" r="4" fill="#6F8572"/>
-<path d="M 402.0 2626.0 L 402.0 2642.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="402.0" cy="2626.0" r="4" fill="#6F8572"/>
-<path d="M 656.0 2626.0 L 656.0 2642.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="2206.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 2206.0 L 656.0 2190.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="656.0" cy="2206.0" r="4" fill="#6F8572"/>
+<path d="M 910.0 2206.0 L 910.0 2190.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 2350.0 L 910.0 2350.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="2350.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 2350.0 L 402.0 2334.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="2350.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 2350.0 L 656.0 2334.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="656.0" cy="2350.0" r="4" fill="#6F8572"/>
+<path d="M 910.0 2350.0 L 910.0 2334.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 2494.0 L 910.0 2494.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="2494.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 2494.0 L 402.0 2478.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="2494.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 2494.0 L 656.0 2478.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="656.0" cy="2494.0" r="4" fill="#6F8572"/>
+<path d="M 910.0 2494.0 L 910.0 2478.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 2692.0 L 910.0 2692.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="2692.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 2692.0 L 402.0 2676.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="2692.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 2692.0 L 656.0 2676.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="656.0" cy="2692.0" r="4" fill="#6F8572"/>
+<path d="M 910.0 2692.0 L 910.0 2676.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 2890.0 L 656.0 2890.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="2890.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 2890.0 L 402.0 2874.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="2890.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 2890.0 L 656.0 2874.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 215.0 3376.0 L 656.0 3376.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="215.0" cy="3376.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 3376.0 L 402.0 3360.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="3376.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 3376.0 L 656.0 3360.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 160.0 862.0 L 160.0 3058.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<line x1="207" y1="862" x2="223" y2="862" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M 160.0 862.0 L 910.0 862.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="160.0" cy="862.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 862.0 L 656.0 878.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="656.0" cy="862.0" r="4" fill="#6F8572"/>
+<path d="M 910.0 862.0 L 910.0 878.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<line x1="207" y1="1204" x2="223" y2="1204" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M 160.0 1204.0 L 910.0 1204.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="160.0" cy="1204.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 1204.0 L 402.0 1220.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="1204.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 1204.0 L 656.0 1220.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="656.0" cy="1204.0" r="4" fill="#6F8572"/>
+<path d="M 910.0 1204.0 L 910.0 1220.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<line x1="207" y1="2914" x2="223" y2="2914" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M 160.0 2914.0 L 910.0 2914.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="160.0" cy="2914.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 2914.0 L 402.0 2930.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="402.0" cy="2914.0" r="4" fill="#6F8572"/>
+<path d="M 656.0 2914.0 L 656.0 2930.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="656.0" cy="2914.0" r="4" fill="#6F8572"/>
+<path d="M 910.0 2914.0 L 910.0 2930.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<line x1="207" y1="3058" x2="223" y2="3058" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M 160.0 3058.0 L 402.0 3058.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="160.0" cy="3058.0" r="4" fill="#6F8572"/>
+<path d="M 402.0 3058.0 L 402.0 3074.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="80" cy="466" r="19" fill="#FFFFFF" stroke="#2F5D46" stroke-width="3"/>
 <path d="M 80.0 485.0 L 80.0 544.0" fill="none" stroke="#2F5D46" stroke-width="3" stroke-linejoin="round"/>
 <path d="M 46.0 508.0 L 114.0 508.0" fill="none" stroke="#2F5D46" stroke-width="3" stroke-linejoin="round"/>
 <path d="M 52.0 590.0 L 80.0 544.0 L 108.0 590.0" fill="none" stroke="#2F5D46" stroke-width="3" stroke-linejoin="round"/>
 <text x="80.0" y="618.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="bold" fill="#1C382C" text-anchor="middle">Traveller</text>
-<circle cx="80" cy="942" r="19" fill="#FFFFFF" stroke="#2F5D46" stroke-width="3"/>
-<path d="M 80.0 961.0 L 80.0 1020.0" fill="none" stroke="#2F5D46" stroke-width="3" stroke-linejoin="round"/>
-<path d="M 46.0 984.0 L 114.0 984.0" fill="none" stroke="#2F5D46" stroke-width="3" stroke-linejoin="round"/>
-<path d="M 52.0 1066.0 L 80.0 1020.0 L 108.0 1066.0" fill="none" stroke="#2F5D46" stroke-width="3" stroke-linejoin="round"/>
-<text x="80.0" y="1094.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="bold" fill="#1C382C" text-anchor="middle">Trip Organizer</text>
+<circle cx="80" cy="1086" r="19" fill="#FFFFFF" stroke="#2F5D46" stroke-width="3"/>
+<path d="M 80.0 1105.0 L 80.0 1164.0" fill="none" stroke="#2F5D46" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 46.0 1128.0 L 114.0 1128.0" fill="none" stroke="#2F5D46" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 52.0 1210.0 L 80.0 1164.0 L 108.0 1210.0" fill="none" stroke="#2F5D46" stroke-width="3" stroke-linejoin="round"/>
+<text x="80.0" y="1238.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="bold" fill="#1C382C" text-anchor="middle">Trip Organizer</text>
 <path d="M 116.0 508.0 L 215.0 508.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="215.0" cy="508.0" r="4" fill="#6F8572"/>
-<path d="M 116.0 984.0 L 160.0 984.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="160.0" cy="984.0" r="4" fill="#6F8572"/>
-<path d="M 80.0 920.0 L 80.0 634.0" fill="none" stroke="#2F5D46" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#general)"/>
+<path d="M 116.0 1128.0 L 160.0 1128.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="160.0" cy="1128.0" r="4" fill="#6F8572"/>
+<path d="M 80.0 1064.0 L 80.0 634.0" fill="none" stroke="#2F5D46" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#general)"/>
 <path d="M 1164.0 184.0 L 768.0 184.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
 <rect x="1164" y="148" width="236" height="72" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
 <rect x="1164" y="148" width="8" height="72" fill="#2F5D46"/>
 <text x="1286.0" y="164.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="normal" fill="#5A6B5E" text-anchor="middle">«external»</text>
 <text x="1286.0" y="188.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1C382C" text-anchor="middle">Google Identity</text>
 <text x="1286.0" y="208.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1C382C" text-anchor="middle">Services</text>
-<path d="M 1164.0 580.0 L 768.0 580.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 1164.0 594.0 L 1128.0 594.0 L 1128.0 1448.0 L 508.2 1448.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<path d="M 1128.0 764.0 L 1016.2 764.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="1128.0" cy="764.0" r="4" fill="#6F8572"/>
+<path d="M 1164.0 580.0 L 1022.0 580.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1164.0 594.0 L 1128.0 594.0 L 1128.0 1592.0 L 762.2 1592.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1128.0 710.0 L 508.2 710.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1128.0" cy="710.0" r="4" fill="#6F8572"/>
+<path d="M 1128.0 908.0 L 1016.2 908.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1128.0" cy="908.0" r="4" fill="#6F8572"/>
 <rect x="1164" y="544" width="236" height="72" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
 <rect x="1164" y="544" width="8" height="72" fill="#2F5D46"/>
 <text x="1286.0" y="568.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="normal" fill="#5A6B5E" text-anchor="middle">«external»</text>
 <text x="1286.0" y="596.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1C382C" text-anchor="middle">Google Places API</text>
-<line x1="1120" y1="1264" x2="1136" y2="1264" stroke="#FFFFFF" stroke-width="8"/>
-<path d="M 1164.0 1264.0 L 514.0 1264.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<line x1="1120" y1="1248" x2="1136" y2="1248" stroke="#FFFFFF" stroke-width="8"/>
-<path d="M 1164.0 1248.0 L 1102.0 1248.0 L 1102.0 792.0 L 1016.2 792.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<rect x="1164" y="1228" width="236" height="72" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<rect x="1164" y="1228" width="8" height="72" fill="#2F5D46"/>
-<text x="1286.0" y="1252.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="normal" fill="#5A6B5E" text-anchor="middle">«external»</text>
-<text x="1286.0" y="1280.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1C382C" text-anchor="middle">Google Routes API</text>
-<path d="M 1164.0 1476.0 L 508.2 1476.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
-<rect x="1164" y="1440" width="236" height="72" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<rect x="1164" y="1440" width="8" height="72" fill="#2F5D46"/>
-<text x="1286.0" y="1464.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="normal" fill="#5A6B5E" text-anchor="middle">«external»</text>
-<text x="1286.0" y="1492.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1C382C" text-anchor="middle">OpenWeather API</text>
+<line x1="1120" y1="1408" x2="1136" y2="1408" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M 1164.0 1408.0 L 768.0 1408.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<line x1="1120" y1="1392" x2="1136" y2="1392" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M 1164.0 1392.0 L 1102.0 1392.0 L 1102.0 936.0 L 1016.2 936.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1164" y="1372" width="236" height="72" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<rect x="1164" y="1372" width="8" height="72" fill="#2F5D46"/>
+<text x="1286.0" y="1396.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="normal" fill="#5A6B5E" text-anchor="middle">«external»</text>
+<text x="1286.0" y="1424.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1C382C" text-anchor="middle">Google Routes API</text>
+<path d="M 1164.0 1620.0 L 762.2 1620.0" fill="none" stroke="#6F8572" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1164" y="1584" width="236" height="72" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<rect x="1164" y="1584" width="8" height="72" fill="#2F5D46"/>
+<text x="1286.0" y="1608.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="normal" fill="#5A6B5E" text-anchor="middle">«external»</text>
+<text x="1286.0" y="1636.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="bold" fill="#1C382C" text-anchor="middle">OpenWeather API</text>
 <ellipse cx="402" cy="184" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
 <text x="402.0" y="190.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">2. Sign Out</text>
 <ellipse cx="656" cy="184" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
@@ -184,86 +208,105 @@
 <text x="656.0" y="376.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">4. Set Account</text>
 <text x="656.0" y="399.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Privacy</text>
 <ellipse cx="402" cy="580" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="574.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">6. Rate &amp; Review</text>
-<text x="402.0" y="597.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Activity</text>
+<text x="402.0" y="586.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">7. Rate Activity</text>
 <ellipse cx="656" cy="580" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="656.0" y="574.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">5. Browse &amp; Search</text>
-<text x="656.0" y="597.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Activities</text>
-<ellipse cx="402" cy="778" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="772.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">8. Add Place</text>
-<text x="402.0" y="795.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">to Trip</text>
-<ellipse cx="656" cy="778" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="656.0" y="784.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">9. Delete Trip</text>
-<ellipse cx="910" cy="778" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="910.0" y="784.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">7. Create Trip</text>
-<ellipse cx="402" cy="976" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="982.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">11. Join Group</text>
-<ellipse cx="656" cy="976" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="656.0" y="970.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">12. Set Group</text>
-<text x="656.0" y="993.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Preferences</text>
-<ellipse cx="910" cy="976" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="910.0" y="982.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">13. Leave Group</text>
+<text x="656.0" y="586.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">8. Review Activity</text>
+<ellipse cx="910" cy="580" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="910.0" y="586.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">5. Browse Activities</text>
+<ellipse cx="402" cy="724" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="730.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">6. Search Activities</text>
+<ellipse cx="402" cy="922" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="916.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">10. Add Place</text>
+<text x="402.0" y="939.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">to Trip</text>
+<ellipse cx="656" cy="922" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="928.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">11. Delete Trip</text>
+<ellipse cx="910" cy="922" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="910.0" y="928.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">9. Create Trip</text>
 <ellipse cx="402" cy="1120" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="1126.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">10. Create Group</text>
+<text x="402.0" y="1126.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">13. Join Group</text>
 <ellipse cx="656" cy="1120" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="656.0" y="1126.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">14. Remove Member</text>
+<text x="656.0" y="1114.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">14. Set Group</text>
+<text x="656.0" y="1137.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Preferences</text>
 <ellipse cx="910" cy="1120" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="910.0" y="1126.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">15. Delete Group</text>
+<text x="910.0" y="1126.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">15. Leave Group</text>
 <ellipse cx="402" cy="1264" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="1258.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">16. View &amp; Adjust</text>
-<text x="402.0" y="1281.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Trip</text>
-<ellipse cx="402" cy="1462" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="1449.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">17. Accept or Decline</text>
-<text x="402.0" y="1468.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">Disruption</text>
-<text x="402.0" y="1487.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">Suggestion</text>
-<ellipse cx="402" cy="1660" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="1666.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">18. Add Friend</text>
-<ellipse cx="656" cy="1660" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="656.0" y="1654.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">19. Accept or Decline</text>
-<text x="656.0" y="1677.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Friend Request</text>
-<ellipse cx="910" cy="1660" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="910.0" y="1666.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">20. Remove Friend</text>
-<ellipse cx="402" cy="1858" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="1864.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">21. Share Trip</text>
-<ellipse cx="656" cy="1858" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="656.0" y="1864.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">22. Browse Feed</text>
-<ellipse cx="910" cy="1858" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="910.0" y="1852.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">23. Like or</text>
-<text x="910.0" y="1875.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Unlike Post</text>
-<ellipse cx="402" cy="2002" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="1996.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">24. Add or Remove</text>
-<text x="402.0" y="2019.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Comment</text>
-<ellipse cx="656" cy="2002" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="656.0" y="2008.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">25. Delete Post</text>
-<ellipse cx="910" cy="2002" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="910.0" y="1996.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">26. Copy Shared</text>
-<text x="910.0" y="2019.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Trip</text>
+<text x="402.0" y="1270.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">12. Create Group</text>
+<ellipse cx="656" cy="1264" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="1270.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">16. Remove Member</text>
+<ellipse cx="910" cy="1264" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="910.0" y="1270.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">17. Delete Group</text>
+<ellipse cx="402" cy="1408" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="1414.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">18. View Trip</text>
+<ellipse cx="656" cy="1408" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="1414.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">19. Adjust Trip</text>
+<ellipse cx="402" cy="1606" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="1593.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">21. Decline</text>
+<text x="402.0" y="1612.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">Disruption</text>
+<text x="402.0" y="1631.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">Suggestion</text>
+<ellipse cx="656" cy="1606" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="1593.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">20. Accept</text>
+<text x="656.0" y="1612.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">Disruption</text>
+<text x="656.0" y="1631.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">Suggestion</text>
+<ellipse cx="402" cy="1804" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="1810.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">22. Add Friend</text>
+<ellipse cx="656" cy="1804" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="1798.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">23. Accept Friend</text>
+<text x="656.0" y="1821.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Request</text>
+<ellipse cx="910" cy="1804" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="910.0" y="1798.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">24. Decline Friend</text>
+<text x="910.0" y="1821.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Request</text>
+<ellipse cx="402" cy="1948" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="1954.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">25. Remove Friend</text>
 <ellipse cx="402" cy="2146" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="2140.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">27. See Who Took</text>
-<text x="402.0" y="2163.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">a Trip</text>
-<ellipse cx="402" cy="2344" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="2350.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">28. View Trip Map</text>
-<ellipse cx="656" cy="2344" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="656.0" y="2338.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">29. Tick Off Stops</text>
-<text x="656.0" y="2361.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">on Arrival</text>
-<ellipse cx="910" cy="2344" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="910.0" y="2338.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">30. Share Location</text>
-<text x="910.0" y="2361.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">with Group</text>
-<ellipse cx="402" cy="2542" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="2536.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">31. Find Nearby</text>
-<text x="402.0" y="2559.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Trips</text>
-<ellipse cx="656" cy="2542" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="656.0" y="2536.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">32. Ask to Join</text>
-<text x="656.0" y="2559.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Trip</text>
-<ellipse cx="402" cy="2686" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="2673.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">33. Open or Close Trip</text>
-<text x="402.0" y="2692.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">to Nearby</text>
-<text x="402.0" y="2711.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">Travellers</text>
-<ellipse cx="656" cy="2686" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="656.0" y="2680.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">34. Accept or Decline</text>
-<text x="656.0" y="2703.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Join Request</text>
-<ellipse cx="402" cy="2884" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="402.0" y="2890.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">35. Add Trip Photo</text>
-<ellipse cx="656" cy="2884" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
-<text x="656.0" y="2890.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">36. Remove Trip Photo</text>
+<text x="402.0" y="2152.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">26. Share Trip</text>
+<ellipse cx="656" cy="2146" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="2152.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">27. Browse Feed</text>
+<ellipse cx="910" cy="2146" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="910.0" y="2152.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">28. Like Post</text>
+<ellipse cx="402" cy="2290" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="2296.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">29. Unlike Post</text>
+<ellipse cx="656" cy="2290" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="2296.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">30. Add Comment</text>
+<ellipse cx="910" cy="2290" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="910.0" y="2296.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">31. Remove Comment</text>
+<ellipse cx="402" cy="2434" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="2440.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">32. Delete Post</text>
+<ellipse cx="656" cy="2434" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="2428.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">33. Copy Shared</text>
+<text x="656.0" y="2451.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Trip</text>
+<ellipse cx="910" cy="2434" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="910.0" y="2428.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">34. See Who Took</text>
+<text x="910.0" y="2451.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">a Trip</text>
+<ellipse cx="402" cy="2632" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="2638.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">35. View Trip Map</text>
+<ellipse cx="656" cy="2632" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="2626.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">36. Tick Off Stops</text>
+<text x="656.0" y="2649.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">on Arrival</text>
+<ellipse cx="910" cy="2632" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="910.0" y="2626.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">37. Share Location</text>
+<text x="910.0" y="2649.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">with Group</text>
+<ellipse cx="402" cy="2830" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="2824.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">38. Find Nearby</text>
+<text x="402.0" y="2847.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Trips</text>
+<ellipse cx="656" cy="2830" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="2824.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">39. Ask to Join</text>
+<text x="656.0" y="2847.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Trip</text>
+<ellipse cx="402" cy="2974" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="2961.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">40. Open Trip to</text>
+<text x="402.0" y="2980.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">Nearby</text>
+<text x="402.0" y="2999.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">Travellers</text>
+<ellipse cx="656" cy="2974" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="2961.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">41. Close Trip to</text>
+<text x="656.0" y="2980.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">Nearby</text>
+<text x="656.0" y="2999.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="normal" fill="#1C382C" text-anchor="middle">Travellers</text>
+<ellipse cx="910" cy="2974" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="910.0" y="2968.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">42. Accept Join</text>
+<text x="910.0" y="2991.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Request</text>
+<ellipse cx="402" cy="3118" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="3112.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">43. Decline Join</text>
+<text x="402.0" y="3135.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">Request</text>
+<ellipse cx="402" cy="3316" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="402.0" y="3322.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">44. Add Trip Photo</text>
+<ellipse cx="656" cy="3316" rx="112" ry="44" fill="#FFFFFF" stroke="#2F5D46" stroke-width="2.2"/>
+<text x="656.0" y="3322.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="normal" fill="#1C382C" text-anchor="middle">45. Remove Trip Photo</text>
 </svg>

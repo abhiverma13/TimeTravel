@@ -1,6 +1,6 @@
-@startuml seq_accept_decline_suggestion
+@startuml seq_accept_suggestion
 !include style.iuml
-title Accept or Decline Disruption Suggestion
+title Accept Disruption Suggestion
 
 actor "Trip member" as Member
 participant "Members'\nAndroid Apps" as Apps
@@ -48,25 +48,18 @@ loop for each trip (one trip's failure does not stop the others)
   end
 end
 
-alt the member taps Accept
-  Member -> Apps : Accept
-  Apps -> Disruption : POST /api/suggestions/{suggestionId}/accept
-  Disruption -> Engine : applyProposedDay(userId, tripId, proposal, dayIndex, summary): TripDto
-  alt the trip changed since the suggestion, or it expired
-    Engine --> Disruption : 409
-    Disruption -> MongoDB : markSuggestion(expired)
-    Disruption --> Apps : 409 { error: "The trip changed since this suggestion; it no longer applies" }
-  else
-    Engine -> MongoDB : saveDay(if version unchanged), version + 1
-    Engine -> Sync : trip changed (trip, actorId, summary)
-    Sync -> Apps : Socket.io tripUpdated { trip, actorId, summary }
-    Disruption -> MongoDB : markSuggestion(accepted)
-    Disruption --> Apps : 200 TripDto
-  end
-else the member taps Decline
-  Member -> Apps : Decline
-  Apps -> Disruption : POST /api/suggestions/{suggestionId}/decline
-  Disruption -> MongoDB : markSuggestion(declined)
-  Disruption --> Apps : 204; the trip stays as it is
+Member -> Apps : Accept
+Apps -> Disruption : POST /api/suggestions/{suggestionId}/accept
+Disruption -> Engine : applyProposedDay(userId, tripId, proposal, dayIndex, summary): TripDto
+alt the trip changed since the suggestion, or it expired
+  Engine --> Disruption : 409
+  Disruption -> MongoDB : markSuggestion(expired)
+  Disruption --> Apps : 409 { error: "The trip changed since this suggestion; it no longer applies" }
+else
+  Engine -> MongoDB : saveDay(if version unchanged), version + 1
+  Engine -> Sync : trip changed (trip, actorId, summary)
+  Sync -> Apps : Socket.io tripUpdated { trip, actorId, summary }
+  Disruption -> MongoDB : markSuggestion(accepted)
+  Disruption --> Apps : 200 TripDto
 end
 @enduml

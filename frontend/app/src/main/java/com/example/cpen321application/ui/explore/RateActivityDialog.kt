@@ -57,7 +57,7 @@ private val StarSize = 38.dp
 // Visit lengths a traveller can report, in minutes, with their labels.
 private val VISIT_LENGTH_LABELS = listOf(30 to "30 min", 60 to "1 h", 120 to "2 h", 180 to "3 h", 240 to "4 h+")
 
-/** Rate & Review Activity: a 1-5 star rating, an optional comment, and optional structured tags. */
+/** Rate Activity and Review Activity: a 1-5 star rating, an optional comment, and optional structured tags. */
 @Composable
 fun RateActivityDialog(
     activity: TravelActivity,

@@ -38,7 +38,7 @@ opt a group trip
   end
 end
 Engine -> Activities : listActivities(city): ActivityDto[]
-note right of Activities : may refresh the city from Google Places,\nas in Browse & Search Activities
+note right of Activities : may refresh the city from Google Places,\nas in Browse Activities
 alt the city has no activities
   Engine --> App : 404 { error: "No activities found for <city>" }
   App --> Organizer : shows the error under the form

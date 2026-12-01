@@ -95,7 +95,7 @@ class TimeTravelRepository(
 
     suspend fun trip(tripId: String): Result<Trip> = apiCall { api.trip(tripId) }
 
-    /** View & Adjust Trip: locks, unlocks, removes or moves a stop, or re-plans a day; returns the new plan. */
+    /** Adjust Trip: locks, unlocks, removes or moves a stop, or re-plans a day; returns the new plan. */
     suspend fun adjustTrip(tripId: String, request: AdjustRequest): Result<Trip> =
         apiCall { api.adjustTrip(tripId, request) }
 

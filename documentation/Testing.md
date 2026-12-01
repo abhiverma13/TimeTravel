@@ -42,6 +42,7 @@
 | 2026-11-29 | 2.3, 2.4, 2.5 | New coverage screenshots, and a high-level explanation of the uncovered branches, after the final action items asked for 100% coverage or an explanation of what is left. |
 | 2026-11-29 | 2.1.1, 2.5 | Added the tests of the four trip photo interfaces. The error handler's uncovered lines moved to 33-34. |
 | 2026-11-29 | 2.3, 2.4, 2.5 | New coverage screenshots with the trip photos, whose code moved the uncovered lines of `tripService.ts` to 313, 535 and 542. |
+| 2026-11-30 | 4.1, 4.2 | The use cases joined by "and" or "or" were split, so the end-to-end tests were too: `BrowseSearchActivitiesTest` became `BrowseActivitiesTest` and `SearchActivitiesTest`, `RateReviewActivityTest` became `RateActivityTest` and `ReviewActivityTest`, and `ViewAdjustTripTest` became `ViewTripTest` and `AdjustTripTest`, each checking the same steps as before. Their logs are from a new run. |
 
 ---
 
@@ -262,7 +263,7 @@ Without mocks, the external service clients are not reached: Google Places (`pla
 
 [`frontend/app/src/androidTest/java/com/example/cpen321application/e2e/`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/)
 
-There is one test class per use case. They cover every use case of three features: **Activities** (Browse & Search Activities, Rate & Review Activity), **Trip planning** (Create Trip, Add Place to Trip, Delete Trip) and **Groups** (Create Group, Join Group, Set Group Preferences, Leave Group, Remove Member, Delete Group, View & Adjust Trip). Shared steps (waiting for the back-end, picking dates and times, scrolling) are in [`androidTest/.../testing/E2eTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/testing/E2eTest.kt), outside the `e2e` folder so the course script does not run it as a test.
+There is one test class per use case. They cover every use case of three features: **Activities** (Browse Activities, Search Activities, Rate Activity, Review Activity), **Trip planning** (Create Trip, Add Place to Trip, Delete Trip) and **Groups** (Create Group, Join Group, Set Group Preferences, Leave Group, Remove Member, Delete Group, View Trip, Adjust Trip). Shared steps (waiting for the back-end, picking dates and times, scrolling) are in [`androidTest/.../testing/E2eTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/testing/E2eTest.kt), outside the `e2e` folder so the course script does not run it as a test.
 
 The tests find elements by stable test tags ([`ui/common/TestTags.kt`](../frontend/app/src/main/java/com/example/cpen321application/ui/common/TestTags.kt)), so they depend on wording only where they check it. As the course requires, each test starts on the home screen signed in and runs against the real back-end without mocks. Each test creates the trips it needs, and dates are computed from the day it runs.
 
@@ -318,7 +319,7 @@ Without the code, the tests that need User B are skipped; the others run as usua
     11-29 21:05:48.846 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
     ```
 
-- **Use Case: Add Place to Trip** (use case 8 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`AddPlaceToTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/AddPlaceToTripTest.kt)
+- **Use Case: Add Place to Trip** (use case 10 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`AddPlaceToTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/AddPlaceToTripTest.kt)
 
   Two tests. Each first reads Vancouver's best-rated place in Explore and creates a two-day Vancouver trip 21 days ahead with that place marked: Avoid in `addsAPlaceToADayOfATrip`, so the plan leaves it out, and Must-see in `refusesAPlaceAlreadyInTheTrip` (3a), so the plan has it.
 
@@ -346,7 +347,7 @@ Without the code, the tests that need User B are skipped; the others run as usua
     11-29 21:57:33.456 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
     ```
 
-- **Use Case: Delete Trip** (use case 9 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`DeleteTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/DeleteTripTest.kt)
+- **Use Case: Delete Trip** (use case 11 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`DeleteTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/DeleteTripTest.kt)
 
   Two tests. Each first creates a one-day Vancouver trip on a day no other test uses (30 and 31 days ahead), so the trip cards for that day are this test's.
 
@@ -373,9 +374,9 @@ Without the code, the tests that need User B are skipped; the others run as usua
     11-29 21:57:58.931 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
     ```
 
-- **Use Case: Browse & Search Activities** ([formal specification](Requirements_and_Design.md#uc1)): [`BrowseSearchActivitiesTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/BrowseSearchActivitiesTest.kt)
+- **Use Case: Browse Activities** ([formal specification](Requirements_and_Design.md#uc1)): [`BrowseActivitiesTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/BrowseActivitiesTest.kt)
 
-  Five tests, each starting on the home screen: `listsACitysActivitiesBestFirst` (1 to 5), `filtersByOneInterest` (3 with an interest), `refusesAnEmptyCity` (3a), `searchesPlacesByName` (6 to 8) and `saysWhenNoPlaceMatches` (8a).
+  Three tests, each starting on the home screen: `listsACitysActivitiesBestFirst` (1 to 5), `filtersByOneInterest` (3 with an interest) and `refusesAnEmptyCity` (3a).
 
   - **Expected Behaviors:**
 
@@ -388,28 +389,72 @@ Without the code, the tests that need User B are skipped; the others run as usua
     | 3. The traveller enters a city, optionally selects an interest filter, and taps Search. | Replace the text in `exploreCityField` with "Vancouver" and click `exploreSearchButton`. In `filtersByOneInterest`, then click the "Museums" filter. |
     | 4. The system loads the city's activities. | Wait until a node tagged `activityCard` is displayed (up to 25 s). |
     | 5. The app lists the activities, best community score first. | Check "Best-rated in Vancouver" is displayed, and the score stickers of the cards shown never increase from top to bottom. In `filtersByOneInterest`, check every card shown has the "Museums" chip. |
-    | 6. The traveller types at least 3 characters in "Search places in &lt;city&gt;". | Replace the text in `explorePlaceSearch` with "park". |
-    | 7. The system finds the city's places whose name contains the text, and what Google Places finds for it. | Wait until `explorePlaceResults` is displayed (up to 25 s). |
-    | 8. The app lists the places under "Places matching "&lt;text&gt;"". Clearing the search shows the best-rated list again. | Check a card shown contains "park". Clear `explorePlaceSearch`. Wait until "Best-rated in Vancouver" is displayed. |
-    | 8a. No place matches. | Replace the text in `explorePlaceSearch` with "zzqqxx". |
-    | 8a1. The app shows "No places match "&lt;text&gt;" in &lt;city&gt;." | Wait until "No places match "zzqqxx" in Vancouver." is displayed (up to 25 s). |
 
-    Failure scenarios 4a, 4b and 7a (Google Places cannot be reached), 4c (TimeTravel cannot be reached) and 5a (a city with no activities: Google Places finds some for any real city) need Google Places or the back-end to fail, which tests against the real back-end cannot cause. The back-end interface tests cover them with mocks.
+    Failure scenarios 4a and 4b (Google Places cannot be reached), 4c (TimeTravel cannot be reached) and 5a (a city with no activities: Google Places finds some for any real city) need Google Places or the back-end to fail, which tests against the real back-end cannot cause. The back-end interface tests cover them with mocks.
 
   - **Test Logs:**
     ```
-    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.BrowseSearchActivitiesTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.BrowseActivitiesTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
     $ adb logcat -d -s TestRunner
-    11-29 21:52:00.725 I TestRunner: run started: 5 tests
-    11-29 21:52:12.278 I TestRunner: finished: searchesPlacesByName(com.example.cpen321application.e2e.BrowseSearchActivitiesTest)
-    11-29 21:52:16.716 I TestRunner: finished: listsACitysActivitiesBestFirst(com.example.cpen321application.e2e.BrowseSearchActivitiesTest)
-    11-29 21:52:21.805 I TestRunner: finished: saysWhenNoPlaceMatches(com.example.cpen321application.e2e.BrowseSearchActivitiesTest)
-    11-29 21:52:25.065 I TestRunner: finished: refusesAnEmptyCity(com.example.cpen321application.e2e.BrowseSearchActivitiesTest)
-    11-29 21:52:29.239 I TestRunner: finished: filtersByOneInterest(com.example.cpen321application.e2e.BrowseSearchActivitiesTest)
-    11-29 21:52:29.257 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored
+    12-01 03:09:12.477 I TestRunner: run started: 3 tests
+    12-01 03:09:32.577 I TestRunner: finished: listsACitysActivitiesBestFirst(com.example.cpen321application.e2e.BrowseActivitiesTest)
+    12-01 03:09:41.247 I TestRunner: finished: refusesAnEmptyCity(com.example.cpen321application.e2e.BrowseActivitiesTest)
+    12-01 03:09:51.147 I TestRunner: finished: filtersByOneInterest(com.example.cpen321application.e2e.BrowseActivitiesTest)
+    12-01 03:09:51.174 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
     ```
 
-- **Use Case: Rate & Review Activity** ([formal specification](Requirements_and_Design.md#uc2)): [`RateReviewActivityTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/RateReviewActivityTest.kt)
+- **Use Case: Search Activities** (use case 6 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`SearchActivitiesTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/SearchActivitiesTest.kt)
+
+  Two tests, each starting from Vancouver's activities in Explore (Browse Activities, steps 1 to 5): `searchesPlacesByName` (1 to 3) and `saysWhenNoPlaceMatches` (3a).
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | 1. The traveller types at least 3 characters in "Search places in &lt;city&gt;". | Replace the text in `explorePlaceSearch` with "park". |
+    | 2. The system finds the city's places whose name contains the text, and asks Google Places for it unless the same search was made for this city in the last 7 days. New places within 50 km of the city join the city. | Wait until `explorePlaceResults` is displayed (up to 25 s). |
+    | 3. The app lists the places under "Places matching "&lt;text&gt;"". Clearing the search shows the best-rated list again. | Check a card shown contains "park". Clear `explorePlaceSearch`. Wait until "Best-rated in Vancouver" is displayed. |
+    | 3a. No place matches. | Replace the text in `explorePlaceSearch` with "zzqqxx". |
+    | 3a1. The app shows "No places match "&lt;text&gt;" in &lt;city&gt;." | Wait until "No places match "zzqqxx" in Vancouver." is displayed (up to 25 s). |
+
+    When Google Places cannot be reached, the system searches only the places it already knows; tests against the real back-end cannot cause that, so the back-end interface tests cover it with mocks.
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.SearchActivitiesTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    12-01 03:09:56.370 I TestRunner: run started: 2 tests
+    12-01 03:10:25.027 I TestRunner: finished: searchesPlacesByName(com.example.cpen321application.e2e.SearchActivitiesTest)
+    12-01 03:10:34.931 I TestRunner: finished: saysWhenNoPlaceMatches(com.example.cpen321application.e2e.SearchActivitiesTest)
+    12-01 03:10:34.952 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
+    ```
+
+- **Use Case: Rate Activity** ([formal specification](Requirements_and_Design.md#uc2)): [`RateActivityTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/RateActivityTest.kt)
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | 1. On an activity's card in Explore & review, the traveller taps Rate. | Click the tab tagged `tabExplore`. Replace the text in `exploreCityField` with "Vancouver" and click `exploreSearchButton`. Wait until a node tagged `activityCard` is displayed (up to 25 s) and read the first card's activity name. Click the first `rateButton`. |
+    | 2. The app opens a rating dialog with five stars, a review field and optional tags. Submit is disabled. | Check the text "Rate &lt;activity&gt;" is displayed. Check `submitRatingButton` is not enabled. |
+    | 2. Cancel closes the dialog without saving. | Click "Cancel". Wait until `submitRatingButton` no longer exists. Click the first `rateButton` again. |
+    | 3. The traveller selects a star rating. Submit becomes enabled. | Click `ratingStar4`. Check `submitRatingButton` is enabled. |
+    | 4. The traveller optionally selects tags, then taps Submit. | Click the "Morning" and "Outdoor" chips. Click `submitRatingButton`. |
+    | 5. The system saves the rating and recomputes the activity's score and tags. | Wait until the text "Thanks! Your review of &lt;activity&gt; was saved." is displayed (up to 25 s, so the app can read the device's location first). |
+    | 6. The app closes the dialog, updates the card and shows the confirmation. | Wait until `submitRatingButton` no longer exists. |
+
+    Failure scenarios 5a (the activity no longer exists) and 5b (TimeTravel cannot be reached) need the activity deleted mid-dialog or the back-end stopped, which tests against the real back-end cannot cause. The back-end interface tests cover them (404 for a missing activity, and database failures with mocks).
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.RateActivityTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    12-01 03:10:38.996 I TestRunner: run started: 1 tests
+    12-01 03:11:07.897 I TestRunner: finished: ratesAnActivityWithTags(com.example.cpen321application.e2e.RateActivityTest)
+    12-01 03:11:08.035 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+    ```
+
+- **Use Case: Review Activity** (use case 8 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`ReviewActivityTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/ReviewActivityTest.kt)
 
   Each run writes a review with its own run time in it, so the last check (the review is listed) cannot pass on a review an earlier run left on the shared back-end.
 
@@ -417,30 +462,26 @@ Without the code, the tests that need User B are skipped; the others run as usua
 
     | **Scenario Steps** | **Test Case Steps** |
     | ------------------ | ------------------- |
-    | 1. On an activity's card in Explore & review, the traveller taps Rate. | Click the tab tagged `tabExplore`. Replace the text in `exploreCityField` with "Vancouver" and click `exploreSearchButton`. Wait until a node tagged `activityCard` is displayed (up to 10 s) and read the first card's activity name. Click the first `rateButton`. |
-    | 2. The app opens a rating dialog with five stars, a review field and optional tags. Submit is disabled. | Check the text "Rate &lt;activity&gt;" is displayed. Check `submitRatingButton` is not enabled. |
-    | 2. Cancel closes the dialog without saving. | Click "Cancel". Wait until `submitRatingButton` no longer exists. Click the first `rateButton` again. |
-    | 3. The traveller selects a star rating. Submit becomes enabled. | Click `ratingStar4`. Check `submitRatingButton` is enabled. |
-    | 4a. The traveller types more than 500 characters. | Type 520 characters into `reviewField`. |
-    | 4a1. The review field stops accepting characters at 500. | Check `reviewField` holds exactly 500 characters. |
-    | 4. The traveller optionally writes a review and selects tags, then taps Submit. | Replace the text in `reviewField` with "Great views, worth the walk.". Click the "Morning" and "Outdoor" chips. Click `submitRatingButton`. |
-    | 5. The system saves the review and recomputes the activity's score and tags. | Wait until the text "Thanks! Your review of &lt;activity&gt; was saved." is displayed (up to 25 s, so the app can read the device's location first). |
-    | 6. The app closes the dialog, updates the card and shows the confirmation. | Wait until `submitRatingButton` no longer exists. Click the `reviewsButton` on the card of &lt;activity&gt;. Check "Reviews of &lt;activity&gt;" and "Great views, worth the walk." are displayed. Click "Close". |
+    | 1. On an activity's card in Explore & review, the traveller taps Rate. | Click the tab tagged `tabExplore`, search "Vancouver" and read the first card's activity name. Click the first `rateButton`. |
+    | 2. The app opens the rating dialog, and the traveller selects a star rating. | Check the text "Rate &lt;activity&gt;" is displayed. Click `ratingStar4`. |
+    | 3a. The traveller types more than 500 characters. | Type 520 characters into `reviewField`. |
+    | 3a1. The review field stops accepting characters at 500. | Check `reviewField` holds exactly 500 characters. |
+    | 3. The traveller writes a review and taps Submit. | Replace the text in `reviewField` with "Great views, worth the walk (run &lt;time&gt;).". Click `submitRatingButton`. |
+    | 4. The system saves the review with the rating. | Wait until the text "Thanks! Your review of &lt;activity&gt; was saved." is displayed (up to 25 s). |
+    | 5. The app closes the dialog, and the review is listed in the activity's reviews for every traveller. | Wait until `submitRatingButton` no longer exists. Click the `reviewsButton` on the card of &lt;activity&gt;. Check "Reviews of &lt;activity&gt;" and the review are displayed. Click "Close". |
 
-    Failure scenarios 5a (the activity no longer exists) and 5b (TimeTravel cannot be reached) need the activity deleted mid-dialog or the back-end stopped, which tests against the real back-end cannot cause. The back-end interface tests cover them (404 for a missing activity, and database failures with mocks).
+    A missing activity or an unreachable TimeTravel fails as in Rate Activity (5a, 5b); the back-end interface tests cover both.
 
   - **Test Logs:**
     ```
-    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.RateReviewActivityTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
-
-    com.example.cpen321application.e2e.RateReviewActivityTest:.
-
-    Time: 14.58
-
-    OK (1 test)
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.ReviewActivityTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    12-01 03:11:12.170 I TestRunner: run started: 1 tests
+    12-01 03:11:42.250 I TestRunner: finished: writesAReviewOthersCanRead(com.example.cpen321application.e2e.ReviewActivityTest)
+    12-01 03:11:42.305 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
     ```
 
-- **Use Case: Create Group** (use case 10 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`CreateGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/CreateGroupTest.kt)
+- **Use Case: Create Group** (use case 12 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`CreateGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/CreateGroupTest.kt)
 
   Two tests: `createsAGroupWithAnInviteCode` (1 to 4) and `refusesAGroupWithoutAName` (2a). The first deletes its group at the end.
 
@@ -465,7 +506,7 @@ Without the code, the tests that need User B are skipped; the others run as usua
     11-29 22:03:25.770 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
     ```
 
-- **Use Case: Join Group** (use case 11 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`JoinGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/JoinGroupTest.kt)
+- **Use Case: Join Group** (use case 13 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`JoinGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/JoinGroupTest.kt)
 
   Three tests: `joinsAGroupWithItsCode` (1 to 3, with User B), `refusesAShortCode` (2a) and `refusesAnUnknownCode` (3a). The first leaves the group again at the end.
 
@@ -492,7 +533,7 @@ Without the code, the tests that need User B are skipped; the others run as usua
     11-29 22:06:19.363 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
     ```
 
-- **Use Case: Set Group Preferences** (use case 12 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`SetGroupPreferencesTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/SetGroupPreferencesTest.kt)
+- **Use Case: Set Group Preferences** (use case 14 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`SetGroupPreferencesTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/SetGroupPreferencesTest.kt)
 
   Two tests, each on a group it creates and deletes at the end: `savesInterestsForTheGroup` (1 and 2) and `vetoesAStopAndClearsTheVetoes` (3 to 5).
 
@@ -516,7 +557,7 @@ Without the code, the tests that need User B are skipped; the others run as usua
     11-29 22:06:45.417 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
     ```
 
-- **Use Case: Leave Group** (use case 13 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`LeaveGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/LeaveGroupTest.kt)
+- **Use Case: Leave Group** (use case 15 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`LeaveGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/LeaveGroupTest.kt)
 
   Two tests, each in User B's group: `leavesAGroup` (1 to 4) and `cancelKeepsTheMembership` (2a). The second leaves the group at the end.
 
@@ -543,7 +584,7 @@ Without the code, the tests that need User B are skipped; the others run as usua
     11-29 22:07:07.571 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
     ```
 
-- **Use Case: Remove Member** (use case 14 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`RemoveMemberTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/RemoveMemberTest.kt)
+- **Use Case: Remove Member** (use case 16 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`RemoveMemberTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/RemoveMemberTest.kt)
 
   One test, `removesAMemberAfterCancellingOnce` (1 to 4, with 2a on the way), with User B. It creates a group, then waits up to 3 minutes for User B to join it, and deletes the group at the end.
 
@@ -570,7 +611,7 @@ Without the code, the tests that need User B are skipped; the others run as usua
     11-29 22:10:24.123 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
     ```
 
-- **Use Case: Delete Group** (use case 15 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`DeleteGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/DeleteGroupTest.kt)
+- **Use Case: Delete Group** (use case 17 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`DeleteGroupTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/DeleteGroupTest.kt)
 
   Two tests: `deletesAGroupAndItsTrips` (1 to 4) and `cancelKeepsTheGroup` (2a). The first gives its new group a one-day Vancouver trip 36 days ahead, so it can check the trip goes with the group.
 
@@ -595,33 +636,51 @@ Without the code, the tests that need User B are skipped; the others run as usua
     11-29 22:10:47.598 I TestRunner: run finished: 2 tests, 0 failed, 0 ignored
     ```
 
-- **Use Case: View & Adjust Trip** ([formal specification](Requirements_and_Design.md#uc4)): [`ViewAdjustTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/ViewAdjustTripTest.kt)
+- **Use Case: View Trip** (use case 18 in [3.4](Requirements_and_Design.md#34-use-case-description)): [`ViewTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/ViewTripTest.kt)
+
+  - **Expected Behaviors:**
+
+    | **Scenario Steps** | **Test Case Steps** |
+    | ------------------ | ------------------- |
+    | (Set-up: a trip to view.) | Click `homeCreateTrip`. Replace the text in `tripCityField` with "Vancouver". Choose a day 12 days from today as the first and last day. Click `generateButton`, wait until a node tagged `tripDay` is displayed, and go back to home. |
+    | 1. The traveller opens a trip from the home screen's recent trips. | Click the first node tagged `recentTrip` (the newest trip). |
+    | 2. The app shows the trip's day-by-day timeline, connects to live updates and shows "Live". | Wait until a stop's "HH:MM to HH:MM" line is displayed and `liveStatus` shows "LIVE". Scroll the timeline to the heading "Day 1 of 1", then to "Back at lodging by". |
+
+    A missing trip (or one whose group the traveller is not in) shows "Trip not found", and a lost live connection shows "Offline: live updates will resume when you reconnect."; both need a second account or a lost network, so the back-end interface tests cover their server side (404 and the live connection).
+
+  - **Test Logs:**
+    ```
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.ViewTripTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    12-01 03:11:46.816 I TestRunner: run started: 1 tests
+    12-01 03:12:16.112 I TestRunner: finished: showsATripsTimelineLive(com.example.cpen321application.e2e.ViewTripTest)
+    12-01 03:12:16.305 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+    ```
+
+- **Use Case: Adjust Trip** ([formal specification](Requirements_and_Design.md#uc4)): [`AdjustTripTest.kt`](../frontend/app/src/androidTest/java/com/example/cpen321application/e2e/AdjustTripTest.kt)
 
   - **Expected Behaviors:**
 
     | **Scenario Steps** | **Test Case Steps** |
     | ------------------ | ------------------- |
     | (Set-up: a trip to adjust.) | Click `homeCreateTrip`. Replace the text in `tripCityField` with "Vancouver". Choose a start date 10 days from today and an end date a day later. Open the "Start" dropdown and choose 11:00. Click `generateButton`, wait until a node tagged `tripDay` is displayed, and go back to home. |
-    | 1. The traveller opens a trip from the home screen's recent trips. | Click the first node tagged `recentTrip` (the newest trip). |
-    | 2. The app shows the trip timeline, connects to live updates and shows "Live". | Wait until `liveStatus` shows "LIVE" and a stop's "HH:MM to HH:MM" line is displayed. Read the first two stops' names (from their menu buttons, "Options for &lt;stop&gt;") and the first stop's times. |
-    | 3. The traveller opens a stop's menu and locks it. | Click the first `stopActionsButton`, then `stopActionLock`. |
-    | 4-5. The system re-plans; locked stops keep their times, and the traveller's app shows the change. | Wait until a node tagged `stopLocked` is displayed. Check the first stop's times are unchanged. |
-    | 4a. No feasible plan keeps the requested change. | Click the second `stopActionsButton`, then `stopActionMoveEarlier`. (The second stop would have to fit before the locked first stop, which starts as soon as the day does.) |
-    | 4a1. The app explains why and keeps the previous plan. | Wait until the text "&lt;second stop&gt; cannot go there" is displayed. Check the first two stops are still &lt;first stop&gt; and &lt;second stop&gt;. |
-    | 3. The traveller removes a stop. | Click the second `stopActionsButton`, then `stopActionRemove`. |
-    | 4-5. The removed stop's time goes to another activity; locked stops keep their times. | Wait until no button "Options for &lt;second stop&gt;" exists. Check the first stop is still &lt;first stop&gt;, with the same times. |
-    | 3. The traveller unlocks a stop. | Click the first `stopActionsButton`, then `stopActionLock` (now "Unlock"). |
-    | 4-5. The stop is no longer locked. | Wait until no node tagged `stopLocked` exists. |
+    | 1. The traveller opens a trip, and the app shows its timeline with "Live". | Click the first node tagged `recentTrip` (the newest trip). Wait until `liveStatus` shows "LIVE" and a stop's "HH:MM to HH:MM" line is displayed. Read the first two stops' names (from their menu buttons, "Options for &lt;stop&gt;") and the first stop's times. |
+    | 2. The traveller opens a stop's menu and locks it. | Click the first `stopActionsButton`, then `stopActionLock`. |
+    | 3-4. The system re-plans; locked stops keep their times, and the traveller's app shows the change. | Wait until a node tagged `stopLocked` is displayed. Check the first stop's times are unchanged. |
+    | 3a. No feasible plan keeps the requested change. | Click the second `stopActionsButton`, then `stopActionMoveEarlier`. (The second stop would have to fit before the locked first stop, which starts as soon as the day does.) |
+    | 3a1. The app explains why and keeps the previous plan. | Wait until the text "&lt;second stop&gt; cannot go there" is displayed. Check the first two stops are still &lt;first stop&gt; and &lt;second stop&gt;. |
+    | 2. The traveller removes a stop. | Click the second `stopActionsButton`, then `stopActionRemove`. |
+    | 3-4. The removed stop's time goes to another activity; locked stops keep their times. | Wait until no button "Options for &lt;second stop&gt;" exists. Check the first stop is still &lt;first stop&gt;, with the same times. |
+    | 2. The traveller unlocks a stop. | Click the first `stopActionsButton`, then `stopActionLock` (now "Unlock"). |
+    | 3-4. The stop is no longer locked. | Wait until no node tagged `stopLocked` exists. |
 
-    Step 5 for the other members needs a second device; the Socket.io interface tests and the NFR 2 test cover it. Failure scenarios 2a (missing trip or not a member), 2b (lost connection) and 4b (another member changed the trip first) need a second account, a lost network or a concurrent edit; the back-end interface tests cover their server side (404, the live connection, and 409 for an out-of-date version).
+    Step 4 for the other members needs a second device; the Socket.io interface tests and the NFR 2 test cover it. Failure scenario 3b (another member changed the trip first) needs a concurrent edit; the back-end interface tests cover its server side (409 for an out-of-date version).
 
   - **Test Logs:**
     ```
-    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.ViewAdjustTripTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
-
-    com.example.cpen321application.e2e.ViewAdjustTripTest:.
-
-    Time: 16.343
-
-    OK (1 test)
+    $ adb shell am instrument -w -e class com.example.cpen321application.e2e.AdjustTripTest com.example.cpen321application.test/androidx.test.runner.AndroidJUnitRunner
+    $ adb logcat -d -s TestRunner
+    12-01 03:12:20.736 I TestRunner: run started: 1 tests
+    12-01 03:12:55.092 I TestRunner: finished: locksMovesAndRemovesStops(com.example.cpen321application.e2e.AdjustTripTest)
+    12-01 03:12:55.149 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
     ```

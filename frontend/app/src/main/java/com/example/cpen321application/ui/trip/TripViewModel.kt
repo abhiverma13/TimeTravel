@@ -45,7 +45,7 @@ data class TripDependencies(
 )
 
 /**
- * View & Adjust Trip: shows one personal or group plan, keeps it live while it is on screen, and sends the
+ * View Trip and Adjust Trip: shows one personal or group plan, keeps it live while it is on screen, and sends the
  * traveller's adjustments. Every member's change arrives here within seconds.
  */
 class TripViewModel(private val dependencies: TripDependencies, private val tripId: String) : ViewModel() {
