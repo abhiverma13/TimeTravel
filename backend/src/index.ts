@@ -20,7 +20,7 @@ import { TripService } from './trips/tripService';
 import { GoogleRoutesClient } from './trips/routesClient';
 import { TravelTimeService } from './trips/travelTimes';
 import { groupTrips } from './trips/groupTrips';
-import { isScheduledOn } from './trips/visits';
+import { scheduledVisitCheck } from './trips/visits';
 import { LiveEvents } from './live/liveEvents';
 import { attachTripSync } from './sync/tripSync';
 
@@ -35,20 +35,20 @@ async function main(): Promise<void> {
     console.warn('GOOGLE_PLACES_API_KEY is not set: only cities already in the database can be browsed');
   }
   const placesClient = env.googlePlacesApiKey ? new GooglePlacesClient(env.googlePlacesApiKey) : null;
-  const activityService = new ActivityService(placesClient, isScheduledOn);
   const liveEvents = new LiveEvents();
   const groupService = new GroupService(groupTrips, liveEvents);
+  const activityService = new ActivityService(placesClient, scheduledVisitCheck(groupService));
   // The same Google Cloud key serves Places and Routes (Routes API must be enabled for it).
   const routesClient = env.googlePlacesApiKey ? new GoogleRoutesClient(env.googlePlacesApiKey) : null;
   const tripService = new TripService(activityService, placesClient, groupService, new TravelTimeService(routesClient));
   const friendService = new FriendService(liveEvents);
   const postService = new PostService(tripService, friendService, liveEvents);
-  const nearbyService = new NearbyService(groupService, liveEvents);
+  const nearbyService = new NearbyService(groupService, tripService, liveEvents);
   if (!env.openWeatherApiKey) {
     console.warn('OPENWEATHER_API_KEY is not set: trips under way are checked for closed venues only');
   }
   const weatherClient = env.openWeatherApiKey ? new OpenWeatherClient(env.openWeatherApiKey) : null;
-  const disruptionService = new DisruptionService(tripService, weatherClient, placesClient, liveEvents);
+  const disruptionService = new DisruptionService(tripService, groupService, activityService, weatherClient, liveEvents);
   const notificationService = new NotificationService(liveEvents);
   const app = createApp({
     authService,

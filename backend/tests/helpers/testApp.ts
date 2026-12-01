@@ -15,7 +15,7 @@ import { TripService } from '../../src/trips/tripService';
 import type { RoutesClient } from '../../src/trips/routesClient';
 import { TravelTimeService } from '../../src/trips/travelTimes';
 import { groupTrips } from '../../src/trips/groupTrips';
-import { isScheduledOn } from '../../src/trips/visits';
+import { scheduledVisitCheck } from '../../src/trips/visits';
 import { NearbyService } from '../../src/nearby/nearbyService';
 import { NotificationService } from '../../src/notifications/notificationService';
 import { PostService } from '../../src/posts/postService';
@@ -57,14 +57,14 @@ export function createTestApp(options: TestAppOptions = {}): TestApp {
     TEST_JWT_SECRET,
   );
   const placesClient = options.placesClient ?? null;
-  const activityService = new ActivityService(placesClient, isScheduledOn, options.now);
   const liveEvents = new LiveEvents(options.now);
   const groupService = new GroupService(groupTrips, liveEvents);
+  const activityService = new ActivityService(placesClient, scheduledVisitCheck(groupService), options.now);
   const tripService = new TripService(activityService, placesClient, groupService, new TravelTimeService(options.routesClient ?? null));
   const friendService = new FriendService(liveEvents);
   const postService = new PostService(tripService, friendService, liveEvents);
-  const nearbyService = new NearbyService(groupService, liveEvents, options.now);
-  const disruptionService = new DisruptionService(tripService, options.weatherClient ?? null, placesClient, liveEvents, options.now);
+  const nearbyService = new NearbyService(groupService, tripService, liveEvents, options.now);
+  const disruptionService = new DisruptionService(tripService, groupService, activityService, options.weatherClient ?? null, liveEvents, options.now);
   const notificationService = new NotificationService(liveEvents);
   return {
     app: createApp({

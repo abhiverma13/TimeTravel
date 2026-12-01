@@ -4,9 +4,8 @@ import type { Server as HttpsServer } from 'node:https';
 import { Server, type Socket } from 'socket.io';
 import { z } from 'zod';
 
-import type { AuthService } from '../auth/authService';
+import { type AuthService, findUser } from '../auth/authService';
 import type { DisruptionService, SuggestionDto } from '../disruptions/disruptionService';
-import { UserModel } from '../auth/userModel';
 import type { GroupService, MembersLeft } from '../groups/groupService';
 import type { TripChange, TripService } from '../trips/tripService';
 import type { LiveEvent, LiveEvents } from '../live/liveEvents';
@@ -111,7 +110,7 @@ async function shareLocation(socket: TripSocket, tripService: TripService, paylo
   }
   try {
     await tripService.getTrip(socket.data.userId, tripId);
-    socket.data.name ??= (await UserModel.findById(socket.data.userId))?.name ?? 'A traveller';
+    socket.data.name ??= (await findUser(socket.data.userId))?.name ?? 'A traveller';
   } catch (error) {
     if (error instanceof HttpError) {
       acknowledge({ ok: false, error: error.message });

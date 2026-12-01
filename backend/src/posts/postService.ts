@@ -1,7 +1,7 @@
 import { Types, isValidObjectId } from 'mongoose';
 
 import type { InterestTag } from '../shared/interestTags';
-import { UserModel } from '../auth/userModel';
+import { userNames } from '../auth/authService';
 import type { Audience, FriendService } from '../friends/friendService';
 import type { Pace, TransportMode } from '../trips/engine/types';
 import type { TripDto, TripService } from '../trips/tripService';
@@ -118,11 +118,6 @@ function cityKey(city: string): string {
   return city.trim().toLowerCase();
 }
 
-async function authorNames(authorIds: readonly Types.ObjectId[]): Promise<Map<string, string>> {
-  const users = await UserModel.find({ _id: { $in: authorIds } }, { name: 1 });
-  return new Map(users.map((user) => [user._id.toString(), user.name]));
-}
-
 // One traveller's posts (linked copies included, as their history), or a feed of cards: originals and posts of their
 // own, never a linked copy. Friends' cards are their posts and the originals they took; everyone's leave out private
 // strangers.
@@ -216,7 +211,7 @@ export class PostService {
     const posts = await PostModel.find(filter).sort({ createdAt: -1, _id: -1 }).limit(FEED_PAGE_SIZE);
     const originals = await PostModel.find({ _id: { $in: posts.flatMap((post) => post.originalPostId ?? []) } }, { authorId: 1 });
     const [names, commentCounts, ratings] = await Promise.all([
-      authorNames([...posts, ...originals].map((post) => post.authorId)),
+      userNames([...posts, ...originals].map((post) => post.authorId)),
       this.commentCounts(posts),
       linkedRatings(posts),
     ]);
@@ -258,7 +253,7 @@ export class PostService {
     const { hiddenIds } = await this.friendService.audience(viewerId);
     const hidden = new Set(hiddenIds.map((id) => id.toString()));
     const visible = [original, ...copies].filter((post) => !hidden.has(post.authorId.toString()));
-    const names = await authorNames(visible.map((post) => post.authorId));
+    const names = await userNames(visible.map((post) => post.authorId));
     const takers = visible.map((post) => ({
       postId: post._id.toString(),
       traveller: author(post.authorId, names),
@@ -294,7 +289,7 @@ export class PostService {
   async listComments(viewerId: string, postId: string): Promise<CommentDto[]> {
     const post = await this.requireVisible(viewerId, postId);
     const comments = await CommentModel.find({ postId: post._id }).sort({ createdAt: 1, _id: 1 }).limit(COMMENT_LIMIT);
-    const names = await authorNames(comments.map((comment) => comment.authorId));
+    const names = await userNames(comments.map((comment) => comment.authorId));
     return comments.map((comment) => this.toCommentDto(viewerId, comment, names));
   }
 
@@ -307,7 +302,7 @@ export class PostService {
       postId,
       text: `${await firstNameOf(viewerId)} commented on your ${post.trip.city} trip`,
     });
-    return this.toCommentDto(viewerId, comment, await authorNames([comment.authorId]));
+    return this.toCommentDto(viewerId, comment, await userNames([comment.authorId]));
   }
 
   /** The comment's author, or the post's author, deletes a comment. */
@@ -326,7 +321,7 @@ export class PostService {
   /** Copies the shared trip into the caller's own trips, starting on `startDate`. */
   async copyPost(viewerId: string, postId: string, startDate: string): Promise<TripDto> {
     const post = await this.requireVisible(viewerId, postId);
-    const names = await authorNames([post.authorId]);
+    const names = await userNames([post.authorId]);
     const note = `Copied from ${author(post.authorId, names).name}'s ${post.trip.city} trip.`;
     // A copy of a copy links back to the first trip, so all of them share one card.
     const original = post.originalPostId ? ((await PostModel.findById(post.originalPostId)) ?? post) : post;
@@ -390,7 +385,7 @@ export class PostService {
 
   private async toDetail(viewerId: string, post: PostDocument): Promise<PostDetailDto> {
     const original = post.originalPostId ? await PostModel.findById(post.originalPostId, { authorId: 1 }) : null;
-    const names = await authorNames(original ? [post.authorId, original.authorId] : [post.authorId]);
+    const names = await userNames(original ? [post.authorId, original.authorId] : [post.authorId]);
     const commentCount = await CommentModel.countDocuments({ postId: post._id });
     const linked = (await linkedRatings([post])).get(post._id.toString()) ?? [];
     const { trip } = post;

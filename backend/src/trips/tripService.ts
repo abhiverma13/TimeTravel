@@ -3,7 +3,7 @@ import { Types, isValidObjectId } from 'mongoose';
 import type { ActivityDto, ActivityService } from '../activities/activityService';
 import type { InterestTag } from '../activities/interests';
 import type { PlacesClient } from '../activities/placesClient';
-import { UserModel } from '../auth/userModel';
+import { findUser } from '../auth/authService';
 import type { GroupService, GroupTripPreferences } from '../groups/groupService';
 import { HttpError } from '../middleware/errorHandler';
 import { type TripAdjustment, type RepairInputs, STALE_TRIP, applyAdjustment, replaceStop, timedStops, toCandidate } from './dayRepair';
@@ -563,6 +563,34 @@ export class TripService {
     return dto;
   }
 
+  /** The trip, for a service that decides access itself (or acts for the system); null if there is none. */
+  async findTrip(tripId: string | Types.ObjectId): Promise<TripDocument | null> {
+    return isValidObjectId(tripId) ? await TripModel.findById(tripId) : null;
+  }
+
+  /** For the Disruption Service: every trip that has not ended before `from` and starts by `to` (YYYY-MM-DD). */
+  async tripsBetween(from: string, to: string): Promise<TripDocument[]> {
+    return TripModel.find({ endDate: { $gte: from }, startDate: { $lte: to } });
+  }
+
+  /**
+   * For the Nearby Service: the group trips open to travellers nearby, other than these groups', that have not ended
+   * by `today` and start by `lastStart`.
+   */
+  async openTrips(excludedGroupIds: Types.ObjectId[], today: string, lastStart: string): Promise<TripDocument[]> {
+    return TripModel.find({
+      openToJoin: true,
+      groupId: { $exists: true, $nin: excludedGroupIds },
+      endDate: { $gte: today },
+      startDate: { $lte: lastStart },
+    });
+  }
+
+  /** For the Nearby Service: opens a group trip to travellers nearby, or closes it; the caller checked the owner asked. */
+  async setOpenToJoin(tripId: Types.ObjectId, openToJoin: boolean): Promise<void> {
+    await TripModel.updateOne({ _id: tripId }, { $set: { openToJoin } });
+  }
+
   private async repairInputs(
     trip: TripDocument,
     days: readonly TripDay[],
@@ -604,7 +632,7 @@ export class TripService {
   }
 
   private async notify(userId: string, trip: TripDto, summary: string): Promise<void> {
-    const actor = await UserModel.findById(userId);
+    const actor = await findUser(userId);
     const firstName = actor?.name.split(' ').at(0) ?? 'Someone';
     for (const listener of this.listeners) {
       try {

@@ -1,6 +1,6 @@
 import mongoose, { Types, isValidObjectId } from 'mongoose';
 
-import { UserModel } from '../auth/userModel';
+import { userNames } from '../auth/authService';
 import { type GeoPoint, haversineKm } from '../shared/geo';
 import { HttpError } from '../middleware/errorHandler';
 import { escapePattern, isDuplicateKeyError } from '../shared/mongo';
@@ -27,6 +27,8 @@ export const MAX_SEARCH_DISTANCE_KM = 50;
 /** How many times a review save is tried when another save of the same review gets in first. */
 const REVIEW_SAVE_ATTEMPTS = 3;
 const FORMER_TRAVELLER = 'Former traveller';
+/** A venue's status is asked of Google at most this often. */
+const STATUS_TTL_MS = 6 * 60 * 60 * 1000;
 
 /** A place together with the interest searches that returned it. */
 export interface TaggedPlace extends PlaceResult {
@@ -301,8 +303,7 @@ export class ActivityService {
     const reviews = await ReviewModel.find({ activityId: new Types.ObjectId(activityId) })
       .sort({ verified: -1, updatedAt: -1, _id: -1 })
       .limit(REVIEW_LIST_LIMIT);
-    const users = await UserModel.find({ _id: { $in: reviews.map((review) => review.userId) } }, { name: 1 });
-    const names = new Map(users.map((user) => [user._id.toString(), user.name]));
+    const names = await userNames(reviews.map((review) => review.userId));
     return reviews.map((review) => ({ ...toReviewDto(review), author: names.get(review.userId.toString()) ?? FORMER_TRAVELLER }));
   }
 
@@ -320,6 +321,30 @@ export class ActivityService {
     };
     await CityCatalogueModel.updateOne({ cityKey }, { $set: catalogue, $unset: { refreshFailedAt: 1 } }, { upsert: true });
     return catalogue;
+  }
+
+  /**
+   * Whether the venue is closed, for the Disruption Service. Google is asked at most every 6 hours and its answer is
+   * kept on the activity; without Google, or for an unknown activity, it counts as open.
+   */
+  async isClosed(activityId: string): Promise<boolean> {
+    const lookup = this.placesClient?.businessStatus?.bind(this.placesClient);
+    const activity = lookup ? await ActivityModel.findById(activityId) : null;
+    if (!lookup || !activity) {
+      return false;
+    }
+    const checkedAt = activity.statusCheckedAt?.getTime() ?? 0;
+    if (this.now().getTime() - checkedAt >= STATUS_TTL_MS) {
+      try {
+        activity.businessStatus = (await lookup(activity.placeId)) ?? undefined;
+        activity.statusCheckedAt = this.now();
+        await activity.save();
+      } catch (error) {
+        // Keep the last known status: a venue known to be closed stays closed while Google cannot be reached.
+        console.warn('Venue status unavailable; using the last known status', error);
+      }
+    }
+    return activity.businessStatus === 'CLOSED_TEMPORARILY' || activity.businessStatus === 'CLOSED_PERMANENTLY';
   }
 
   private async ensureCatalogue(cityKey: string, city: string): Promise<CityCatalogue> {

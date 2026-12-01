@@ -1,6 +1,6 @@
 import { Types, isValidObjectId } from 'mongoose';
 
-import { UserModel } from '../auth/userModel';
+import { findUserName, userNames } from '../auth/authService';
 import { HttpError } from '../middleware/errorHandler';
 import { type TripPhotoDocument, TripPhotoModel } from './tripPhotoModel';
 import type { TripService } from './tripService';
@@ -51,16 +51,15 @@ export class TripPhotoService {
       throw new HttpError(409, `A trip can have at most ${String(MAX_PHOTOS_PER_TRIP)} photos`);
     }
     const photo = await TripPhotoModel.create({ tripId: new Types.ObjectId(trip.id), userId: new Types.ObjectId(userId), ...image });
-    const user = await UserModel.findById(userId, { name: 1 });
-    return toDto(photo, userId, new Map([[userId, user?.name ?? FORMER_TRAVELLER]]));
+    const name = await findUserName(userId);
+    return toDto(photo, userId, new Map([[userId, name ?? FORMER_TRAVELLER]]));
   }
 
   /** The trip's photos, newest first, without their images. */
   async listPhotos(userId: string, tripId: string): Promise<TripPhotoDto[]> {
     const trip = await this.tripService.getTrip(userId, tripId);
     const photos = await TripPhotoModel.find({ tripId: trip.id }, { data: 0 }).sort({ createdAt: -1, _id: -1 });
-    const users = await UserModel.find({ _id: { $in: photos.map((photo) => photo.userId) } }, { name: 1 });
-    const names = new Map(users.map((user) => [user._id.toString(), user.name]));
+    const names = await userNames(photos.map((photo) => photo.userId));
     return photos.map((photo) => toDto(photo, userId, names));
   }
 

@@ -1,8 +1,9 @@
 import { Types, isValidObjectId } from 'mongoose';
 
-import { type UserDocument, UserModel } from '../auth/userModel';
+import { findUser, findUsers, privateUserIds, searchUsers, setUserPrivacy } from '../auth/authService';
+import type { UserDocument } from '../auth/userModel';
 import { HttpError } from '../middleware/errorHandler';
-import { escapePattern, isDuplicateKeyError } from '../shared/mongo';
+import { isDuplicateKeyError } from '../shared/mongo';
 import { type LiveEvents, firstNameOf } from '../live/liveEvents';
 import { type FriendshipDocument, FriendshipModel, pairKey } from './friendshipModel';
 
@@ -75,13 +76,7 @@ export class FriendService {
 
   /** Travellers whose name contains the text, or whose email is exactly it, by name; not the caller. */
   async searchTravellers(viewerId: string, text: string): Promise<TravellerDto[]> {
-    const users = await UserModel.find({
-      _id: { $ne: new Types.ObjectId(viewerId) },
-      $or: [{ name: { $regex: escapePattern(text), $options: 'i' } }, { email: text.toLowerCase() }],
-    })
-      .sort({ name: 1, _id: 1 })
-      .limit(SEARCH_LIMIT);
-    return this.toTravellers(viewerId, users);
+    return this.toTravellers(viewerId, await searchUsers(viewerId, text, SEARCH_LIMIT));
   }
 
   async getTraveller(viewerId: string, userId: string): Promise<TravellerProfileDto> {
@@ -97,7 +92,7 @@ export class FriendService {
     const me = await this.requireUser(userId);
     const friendships = await FriendshipModel.find({ $or: [{ requesterId: me._id }, { recipientId: me._id }] });
     const otherIds = friendships.map((friendship) => (friendship.requesterId.equals(me._id) ? friendship.recipientId : friendship.requesterId));
-    const travellers = await this.toTravellers(userId, await UserModel.find({ _id: { $in: otherIds } }).sort({ name: 1, _id: 1 }));
+    const travellers = await this.toTravellers(userId, await findUsers(otherIds));
     return {
       isPrivate: me.isPrivate,
       friends: travellers.filter((traveller) => traveller.friendship === 'friends'),
@@ -170,7 +165,7 @@ export class FriendService {
   }
 
   async setPrivacy(userId: string, isPrivate: boolean): Promise<{ isPrivate: boolean }> {
-    const user = await UserModel.findByIdAndUpdate(userId, { $set: { isPrivate } }, { new: true });
+    const user = await setUserPrivacy(userId, isPrivate);
     if (!user) {
       throw new HttpError(404, 'User not found');
     }
@@ -183,8 +178,7 @@ export class FriendService {
     const otherOf = (friendship: (typeof friendships)[number]) =>
       friendship.requesterId.equals(viewer) ? friendship.recipientId : friendship.requesterId;
     const friendIds = [viewer, ...friendships.map(otherOf)];
-    const hidden = await UserModel.find({ isPrivate: true, _id: { $nin: friendIds } }, { _id: 1 });
-    return { friendIds, hiddenIds: hidden.map((user) => user._id) };
+    return { friendIds, hiddenIds: await privateUserIds(friendIds) };
   }
 
   /** Whether the viewer may see this traveller's posts: their own, a friend's, or a public account's. */
@@ -192,7 +186,7 @@ export class FriendService {
     if (viewerId === authorId) {
       return true;
     }
-    const author = await UserModel.findById(authorId);
+    const author = await findUser(authorId);
     if (author?.isPrivate !== true) {
       return author !== null;
     }
@@ -200,7 +194,7 @@ export class FriendService {
   }
 
   private async requireUser(userId: string): Promise<UserDocument> {
-    const user = isValidObjectId(userId) ? await UserModel.findById(userId) : null;
+    const user = isValidObjectId(userId) ? await findUser(userId) : null;
     if (!user) {
       throw new HttpError(404, 'Traveller not found');
     }
