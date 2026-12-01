@@ -167,6 +167,25 @@ describe('Mocked: Disruption timer: checkActiveTrips()', () => {
     expect(await disruptionService.checkActiveTrips()).toBe(0);
     expect(forecasts.forecast).not.toHaveBeenCalled();
   });
+
+  // Mocked behavior: rain is forecast, and the trip is no longer found when the replacement is worked out (deleted by a
+  //                  traveller after the timer listed it)
+  // Input: the timer runs on Saturday morning
+  // Expected status code: none (timer)
+  // Expected behavior: nothing is proposed for a trip that is gone, and nothing is logged
+  // Expected output: no suggestions made, pushed or stored
+  test('The trip is deleted during the check', async () => {
+    const consoleError = jest.spyOn(console, 'error');
+    const { disruptionService, pushed } = await tripUnderWay({ weatherClient: weather(async () => Promise.resolve(forecastWithRain(0.9))) });
+    jest.spyOn(TripModel, 'findById').mockResolvedValueOnce(null);
+
+    const made = await disruptionService.checkActiveTrips();
+
+    expect(made).toBe(0);
+    expect(pushed).toEqual([]);
+    expect(await SuggestionModel.countDocuments()).toBe(0);
+    expect(consoleError).not.toHaveBeenCalled();
+  });
 });
 
 // Interface GET /api/suggestions

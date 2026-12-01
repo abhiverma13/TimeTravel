@@ -1,5 +1,6 @@
 import request from 'supertest';
 
+import { UserModel } from '../../src/auth/userModel';
 import { GroupModel } from '../../src/groups/groupModel';
 import type { GroupDto } from '../../src/groups/groupService';
 import { TripModel } from '../../src/trips/tripModel';
@@ -66,6 +67,28 @@ describe('Mocked: POST /api/groups', () => {
 
     expect(response.status).toBe(500);
     expect(response.body).toEqual({ error: 'Internal server error' });
+  });
+
+  // Mocked behavior: the owner's account is no longer found once the request is under way (deleted by another request)
+  // Input: a group name from a traveller whose profile interests are museums
+  // Expected status code: 201
+  // Expected behavior: the group is still created, with no interests for the owner and a placeholder name, rather than
+  //                    failing
+  // Expected output: the group, with the owner as "Former traveller" with interests []
+  test("The owner's account disappears while creating the group", async () => {
+    const { app, authService } = createTestApp();
+    const { userId, authorization } = await signedInUser(authService, 'Noah Owner');
+    await UserModel.updateOne({ _id: userId }, { interests: ['museums'] });
+    jest.spyOn(UserModel, 'findById').mockResolvedValueOnce(null);
+    jest.spyOn(UserModel, 'find').mockResolvedValueOnce([]);
+
+    const response = await request(app).post('/api/groups').set(authorization).send({ name: 'Weekend crew' });
+
+    expect(response.status).toBe(201);
+    expect((response.body as GroupDto).members).toEqual([
+      { userId, name: 'Former traveller', role: 'owner', interests: [], vetoedActivityIds: [] },
+    ]);
+    expect(await GroupModel.countDocuments()).toBe(1);
   });
 });
 

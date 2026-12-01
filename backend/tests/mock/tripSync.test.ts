@@ -5,6 +5,7 @@ import { ActivityModel } from '../../src/activities/activityModel';
 import { UserModel } from '../../src/auth/userModel';
 import { GroupModel } from '../../src/groups/groupModel';
 import type { GroupDto } from '../../src/groups/groupService';
+import type { MemberLocation } from '../../src/sync/tripSync';
 import { TripModel } from '../../src/trips/tripModel';
 import { storeTestvilleTrip, seedTestville } from '../helpers/testville';
 import { connectClient, startLiveServer, subscribeTo } from '../helpers/liveServer';
@@ -70,6 +71,34 @@ describe('Mocked: Socket.io location sharing', () => {
     expect(reply).toEqual({ ok: false, error: 'Internal server error' });
     expect(consoleError).toHaveBeenCalledWith('Location sharing failed', expect.any(Error));
     socket.disconnect();
+    await live.close();
+  });
+
+  // Mocked behavior: the sharer's account is no longer found when their name is looked up (deleted by another request)
+  // Input: a traveller with their trip open on two devices shares their location from one
+  // Expected status code: none; the share is acknowledged with { ok: true }
+  // Expected behavior: the position still reaches the other device, under a placeholder name
+  // Expected output: memberLocation { tripId, userId, name: "A traveller", lat, lng }
+  test("The sharer's account disappears", async () => {
+    const testApp = createTestApp();
+    const { userId, authorization } = await signedInUser(testApp.authService);
+    await seedTestville(testApp.activityService);
+    const tripId = await storeTestvilleTrip(userId, ['Harbour Park']);
+    const live = await startLiveServer(testApp);
+    const phone = await connectClient(live.url, authorization);
+    const tablet = await connectClient(live.url, authorization);
+    await subscribeTo(phone, tripId);
+    await subscribeTo(tablet, tripId);
+    jest.spyOn(UserModel, 'findById').mockResolvedValueOnce(null);
+
+    const located = new Promise<MemberLocation>((resolve) => tablet.once('memberLocation', resolve));
+    const reply: unknown = await phone.emitWithAck('shareLocation', { tripId, lat: 49.28, lng: -123.12 });
+    const location = await located;
+
+    expect(reply).toEqual({ ok: true });
+    expect(location).toMatchObject({ tripId, userId, name: 'A traveller', lat: 49.28, lng: -123.12 });
+    phone.disconnect();
+    tablet.disconnect();
     await live.close();
   });
 });

@@ -21,16 +21,17 @@ import { seedTestville, storeTestvilleTrip } from '../helpers/testville';
 // Two days before the Testville trip (Saturday 2026-10-24), so it can be opened to travellers nearby.
 const TWO_DAYS_BEFORE = new Date('2026-10-22T12:00:00Z');
 
-// Makes every lookup of a traveller's name for an event's text fail (the lookups with a projection); reading the
-// travellers themselves still works.
-function failNameLookups(): void {
+// Answers every lookup of a traveller's name for an event's text (the lookups with a projection) with `lookup`;
+// reading the travellers themselves still works.
+function stubNameLookups(lookup: () => Promise<null>): void {
   const findById = UserModel.findById.bind(UserModel);
-  jest.spyOn(UserModel, 'findById').mockImplementation(((id: string, projection?: object) => {
-    if (projection !== undefined) {
-      throw new Error('Simulated database outage');
-    }
-    return findById(id);
-  }) as never);
+  jest.spyOn(UserModel, 'findById').mockImplementation(((id: string, projection?: object) =>
+    projection === undefined ? findById(id) : lookup()) as never);
+}
+
+// Makes every lookup of a traveller's name for an event's text fail.
+function failNameLookups(): void {
+  stubNameLookups(simulatedOutage);
 }
 
 // Makes storing each event as a notification fail, as if the Notification DB rejected the write.
@@ -98,6 +99,32 @@ describe('Mocked: Socket.io live events for friends', () => {
     expect(response.status).toBe(201);
     expect(event).toMatchObject({ type: 'friendRequest', actorId: ava.userId, text: 'Someone sent you a friend request' });
     expect(consoleError).toHaveBeenCalledWith('Failed to name a live event', expect.any(Error));
+    benSocket.disconnect();
+    await live.close();
+  });
+
+  // Mocked behavior: the traveller who acted is no longer found when their name is looked up (their account was deleted
+  //                  by another request)
+  // Input: Ava asks Ben to be friends while Ben's device is connected
+  // Expected status code: 201
+  // Expected behavior: the event still reaches Ben, naming "Someone"; nothing is logged, since nothing failed
+  // Expected output: liveEvent friendRequest with the text "Someone sent you a friend request"
+  test('The traveller who acted disappears', async () => {
+    const consoleError = jest.spyOn(console, 'error');
+    const testApp = createTestApp();
+    const ava = await signedInUser(testApp.authService, 'Ava Traveller');
+    const ben = await signedInUser(testApp.authService, 'Ben Traveller');
+    const live = await startLiveServer(testApp);
+    const benSocket = await connectClient(live.url, ben.authorization);
+    stubNameLookups(async () => Promise.resolve(null));
+
+    const received = nextLiveEvent(benSocket);
+    const response = await request(testApp.app).post('/api/friends/requests').set(ava.authorization).send({ userId: ben.userId });
+    const event = await received;
+
+    expect(response.status).toBe(201);
+    expect(event).toMatchObject({ type: 'friendRequest', actorId: ava.userId, text: 'Someone sent you a friend request' });
+    expect(consoleError).not.toHaveBeenCalled();
     benSocket.disconnect();
     await live.close();
   });
