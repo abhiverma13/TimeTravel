@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 
 private const val INVITE_CODE_LENGTH = 6
 
-/** Use case 10, Create Group, as designed in documentation/Testing.md section 4.2. */
+/** Use case 14, Create Group, as designed in documentation/Testing.md section 4.2. */
 @RunWith(AndroidJUnit4::class)
 class CreateGroupTest : E2eTest() {
     @Test

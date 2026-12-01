@@ -116,17 +116,32 @@ abstract class E2eTest {
 
     /**
      * Creates a trip to `city` in the Trip Builder, from the home screen, and waits for its plan. `avoid` and `mustSee`
-     * name a place to mark in "Choose places". The trip is left open.
+     * name a place to mark in "Choose places", and `arrive` is an arrival time on the first day. The trip is left open.
      */
-    fun createTrip(city: String, firstDay: LocalDate, lastDay: LocalDate, avoid: String? = null, mustSee: String? = null) {
+    fun createTrip(
+        city: String,
+        firstDay: LocalDate,
+        lastDay: LocalDate,
+        avoid: String? = null,
+        mustSee: String? = null,
+        arrive: String? = null,
+    ) {
         clickTag(TestTags.HOME_CREATE_TRIP)
-        fillTripBuilder(city, firstDay, lastDay, avoid, mustSee)
+        fillTripBuilder(city, firstDay, lastDay, avoid, mustSee, arrive)
     }
 
     /** Fills in the open Trip Builder, generates the trip and waits for its plan. */
-    fun fillTripBuilder(city: String, firstDay: LocalDate, lastDay: LocalDate, avoid: String? = null, mustSee: String? = null) {
+    fun fillTripBuilder(
+        city: String,
+        firstDay: LocalDate,
+        lastDay: LocalDate,
+        avoid: String? = null,
+        mustSee: String? = null,
+        arrive: String? = null,
+    ) {
         typeInto(TestTags.TRIP_CITY_FIELD, city)
         chooseTripDates(firstDay, lastDay)
+        arrive?.let { chooseTime("Arrive", it) }
         avoid?.let { markPlace(it, "Avoid") }
         mustSee?.let { markPlace(it, "Must-see") }
         clickTag(TestTags.GENERATE_BUTTON)

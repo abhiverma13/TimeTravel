@@ -18,7 +18,7 @@ private const val USER_B_WAIT_MS = 180_000L
 private const val SERVER_WAIT_MS = 10_000L
 
 /**
- * Use case 14, Remove Member, as designed in documentation/Testing.md section 4.2. The test creates a group and waits for
+ * Use case 18, Remove Member, as designed in documentation/Testing.md section 4.2. The test creates a group and waits for
  * User B to join it with the invite code on the emulator's screen (also written to logcat under TimeTravelE2E). It runs
  * only when the run has a User B (`-e userBInviteCode <code>`).
  */

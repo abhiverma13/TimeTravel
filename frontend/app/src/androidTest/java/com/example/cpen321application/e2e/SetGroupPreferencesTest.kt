@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 private const val CITY = "Vancouver"
 private const val TRIP_DAY_OFFSET = 35L
 
-/** Use case 12, Set Group Preferences, as designed in documentation/Testing.md section 4.2. */
+/** Use case 16, Set Group Preferences, as designed in documentation/Testing.md section 4.2. */
 @RunWith(AndroidJUnit4::class)
 class SetGroupPreferencesTest : E2eTest() {
     @Test

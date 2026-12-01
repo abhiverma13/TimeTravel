@@ -17,7 +17,7 @@ private const val CITY = "Vancouver"
 private const val NO_SUCH_PLACE = "zzqqxx"
 
 /**
- * Use Case 6, Search Activities, as designed in documentation/Testing.md section 4.2: the main success scenario and the
+ * Use case 6, Search Activities, as designed in documentation/Testing.md section 4.2: the main success scenario and the
  * failure scenario the phone can trigger are separate tests. Each starts from the city's activities in Explore.
  */
 @RunWith(AndroidJUnit4::class)

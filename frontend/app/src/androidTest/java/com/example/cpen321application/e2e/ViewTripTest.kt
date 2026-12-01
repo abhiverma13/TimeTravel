@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 
 private const val FIRST_DAY_OFFSET = 12L
 
-/** Use Case 18, View Trip, as designed in documentation/Testing.md section 4.2. */
+/** Use case 10, View Trip, as designed in documentation/Testing.md section 4.2. */
 @RunWith(AndroidJUnit4::class)
 class ViewTripTest : E2eTest() {
     @Test

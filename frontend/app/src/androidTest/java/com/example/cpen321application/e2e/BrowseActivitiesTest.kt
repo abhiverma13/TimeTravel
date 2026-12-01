@@ -25,7 +25,7 @@ private val SCORE = Regex("""\d\.\d""")
 
 /**
  * Use Case 1, Browse Activities, as designed in documentation/Testing.md section 4.2: the main success scenario, the
- * interest filter and each failure scenario the phone can trigger are separate tests.
+ * interest filter, the reviews and each failure scenario the phone can trigger are separate tests.
  */
 @RunWith(AndroidJUnit4::class)
 class BrowseActivitiesTest : E2eTest() {
@@ -77,6 +77,20 @@ class BrowseActivitiesTest : E2eTest() {
         clickTag(TestTags.EXPLORE_SEARCH_BUTTON)
         waitFor(hasTestTag(TestTags.EXPLORE_ERROR))
         compose.onNode(hasText("Enter a city to explore.")).assertIsDisplayed()
+    }
+
+    // 6. Reviews on an activity lists its reviews.
+    @Test
+    fun opensAnActivitysReviews() {
+        openExplore()
+        searchCity()
+
+        val activity = bestRatedName()
+        val card = hasTestTag(TestTags.ACTIVITY_CARD) and hasAnyDescendant(hasText(activity))
+        click(hasTestTag(TestTags.REVIEWS_BUTTON) and hasAnyAncestor(card))
+        waitFor(hasText("Reviews of $activity"))
+        compose.onNode(hasText("Reviews of $activity")).assertIsDisplayed()
+        clickText("Close")
     }
 
     // The score stickers of the cards on screen, top to bottom.

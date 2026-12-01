@@ -26,7 +26,7 @@ private const val SERVER_WAIT_MS = 10_000L
 // How a trip card writes a one-day trip: "Dec 29 · 4 stops".
 private val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d")
 
-/** Use case 9, Delete Trip, as designed in documentation/Testing.md section 4.2. Each test creates a one-day trip first. */
+/** Use case 13, Delete Trip, as designed in documentation/Testing.md section 4.2. Each test creates a one-day trip first. */
 @RunWith(AndroidJUnit4::class)
 class DeleteTripTest : E2eTest() {
     @Test

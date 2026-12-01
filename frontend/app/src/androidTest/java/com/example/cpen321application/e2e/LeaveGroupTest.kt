@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Use case 13, Leave Group, as designed in documentation/Testing.md section 4.2. Leaving needs a group another traveller
+ * Use case 17, Leave Group, as designed in documentation/Testing.md section 4.2. Leaving needs a group another traveller
  * owns: User B creates one and the run passes its code as `-e userBInviteCode <code>`; without it the tests are skipped.
  */
 @RunWith(AndroidJUnit4::class)

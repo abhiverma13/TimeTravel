@@ -17,6 +17,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val CITY = "Vancouver"
+private const val CITY_WITHOUT_TRIPS = "Victoria"
+private const val NO_TRIP_NOTE = "You have no trips to this city yet. Create one first, then add places to it."
 private const val FIRST_DAY_OFFSET = 21L
 
 // How the trip list and the day choices write dates: "Dec 20 to Dec 21", "Sunday, Dec 20".
@@ -24,8 +26,9 @@ private val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d")
 private val DAY_CHOICE: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, MMM d")
 
 /**
- * Use case 8, Add Place to Trip, as designed in documentation/Testing.md section 4.2. Each test creates a two-day trip
- * to Vancouver with the city's best-rated place marked, then adds that place to the trip's first day from Explore.
+ * Use case 12, Add Place to Trip, as designed in documentation/Testing.md section 4.2. The first two tests create a two-day
+ * trip to Vancouver with the city's best-rated place marked, then add that place to the trip's first day from Explore;
+ * the third explores a city with no trip.
  */
 @RunWith(AndroidJUnit4::class)
 class AddPlaceToTripTest : E2eTest() {
@@ -63,6 +66,19 @@ class AddPlaceToTripTest : E2eTest() {
         addToFirstDay(place)
         waitFor(hasText("That place is already in this trip"))
         compose.onNode(hasText("That place is already in this trip")).assertIsDisplayed()
+        clickText("Cancel")
+    }
+
+    // 2a. The traveller has no trip to the city: Victoria, which no test plans a trip to.
+    @Test
+    fun saysWhenThereIsNoTripToTheCity() {
+        startOnHome()
+        exploreCity(CITY_WITHOUT_TRIPS)
+        val place = bestRatedName()
+        val card = hasTestTag(TestTags.ACTIVITY_CARD) and hasAnyDescendant(hasText(place))
+        click(hasTestTag(TestTags.ADD_TO_TRIP_BUTTON) and hasAnyAncestor(card))
+        waitFor(hasText(NO_TRIP_NOTE))
+        compose.onNode(hasText(NO_TRIP_NOTE)).assertIsDisplayed()
         clickText("Cancel")
     }
 
