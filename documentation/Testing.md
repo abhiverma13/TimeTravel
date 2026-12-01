@@ -126,7 +126,7 @@ The tests without mocks run against a real in-memory MongoDB (`backend/tests/hel
 
 #### 2.1.2. Commit Hash Where Tests Run
 
-`f5247d570ee36bddaffa76cc6701072542748d99`
+`69346a58cc137582592b5e510527c488848bb65d`
 
 #### 2.1.3. Explanation on How to Run the Tests
 
