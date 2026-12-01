@@ -14,7 +14,7 @@
 | 2026-11-17 | 3.3 | Plan Trip now has five end-to-end tests: the unknown-lodging test was removed (Testing.md 4.2 explains why). |
 | 2026-11-29 | 2.4 | The TLS certificate is read at line 66 of `backend/src/index.ts`, two lines lower after the back-end's dependencies were made one-way. |
 | 2026-11-30 | 2 | After CP3 feedback that `.codacy.yml` excluded a file, Jest's configuration moved into `backend/package.json` and the exclusion is gone, so Codacy checks every file. The justification for the type-aware ESLint findings now cites typescript-eslint's maintainers on why unresolved packages cause them. |
-| 2026-12-01 | 2.1, 2.2, 2.3, 2.4 | Recorded Codacy's run on the final commit `ab1ce9b`: 120 issues, each justified in 2.4. Six findings that the final release's changes added were rewritten so their types no longer depend on our packages, and Codacy's quality gate passes. |
+| 2026-12-01 | 2.1, 2.2, 2.3, 2.4 | Recorded Codacy's run on the final commit `6f8e9a9`: 120 issues, each justified in 2.4. Six findings that the final release's changes added were rewritten so their types no longer depend on our packages, and Codacy's quality gate passes. |
 
 ---
 
@@ -26,7 +26,7 @@ Locally, ESLint with the course's [`.eslintrc.json`](../.eslintrc.json) over `ba
 
 ### 2.1. Commit Hash Where Codacy Ran
 
-`ab1ce9be336bb2a5c15aedc31647459d5c160196`
+`6f8e9a9b04a2534a35ecf6c5654ec504f12ca53c`
 
 ### 2.2. Unfixed Issues per Codacy Category
 
